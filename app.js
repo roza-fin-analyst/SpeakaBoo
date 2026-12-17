@@ -1,5 +1,5 @@
 'use strict';
-window.SPEAKABOO_PWA = true; window.SPEAKABOO_APP_URL = 'https://roza-fin-analyst.github.io/SpeakaBoo/';
+window.SPEAKABOO_PWA = true; window.SPEAKABOO_APP_URL = 'https://roza-fin-analyst.github.io/Dari/';
 /* =====================================================================
    SPEAKABOO — CONTENT DATA
    Everything a language needs lives in one COURSES entry with the same
@@ -4116,7 +4116,7 @@ function norm(s) {
   return String(s || '').normalize('NFC').toLowerCase()
     .replace(/[áàâä]/g, 'a').replace(/[éèêë]/g, 'e').replace(/[íìîï]/g, 'i').replace(/[óòôö]/g, 'o').replace(/[úùûü]/g, 'u')
     .replace(/[\s.,!?¿¡~'"’‘“”…·،؟؛:()\-]/g, '')
-    .replace(/[ً-ْـ]/g, '')
+    .replace(/[ً-ْٰـ]/g, '').replace(/ٱ/g, 'ا')
     .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
 }
 const normPattern = p => p.replace(/\s/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
@@ -4340,8 +4340,16 @@ const course = () => COURSES[P().lang];
 if (window.I18N) I18N.prepCourses(COURSES);
 const VOCAB_INDEX = {};
 for (const c of Object.values(COURSES)) for (const u of [...c.letterUnits, ...c.units]) for (const w of (u.words || [])) VOCAB_INDEX[w.id] ||= { ...w, lang: c.code, unit: u.id };
-const vocabPool = c => [...c.units, ...c.letterUnits].flatMap(u => u.words || []);
-const unitList = (c, track) => track === 'letters' ? c.letterUnits : c.units;
+/* Quran & prayer track (quran.js): Arabic only, its own path beside the alphabet, always free. */
+if (window.QURAN_AR && COURSES.ar) {
+  const Q = QURAN_AR(!!(window.I18N && I18N.BN)), c = COURSES.ar;
+  c.quranInfo = Q; c.quranSections = Q.sections;
+  c.quranUnits = Q.units.map((u, i) => Object.assign(u, { index: i, track: 'quran', lang: 'ar', story: null, culture: null, poolC: [], poolV: [] }));
+  c.quranUnits.forEach(u => u.words.forEach(w => { w.id = `ar:${w.t}`; w.pic = ''; VOCAB_INDEX[w.id] ||= { ...w, lang: 'ar', unit: u.id }; }));
+}
+const QPOOL = { on: false };                                   // true while a Quran & prayer lesson is being built
+const vocabPool = c => (QPOOL.on && c.quranUnits ? c.quranUnits : [...c.units, ...c.letterUnits]).flatMap(u => u.words || []);
+const unitList = (c, track) => track === 'letters' ? c.letterUnits : track === 'quran' ? (c.quranUnits || []) : c.units;
 
 /** All learned words of one language as [{t,r,en,box}] (lesson SRS + chat words, de-duplicated by text) */
 function learnedWords(p, code) {
@@ -5812,7 +5820,7 @@ Access.allows = function (what, ctx) {
   if (s.mode === 'local' || s.mode === 'premium' || s.mode === 'owner') return true;
   if (!s.ok) return false;
   const p = P(), t = dayKey();
-  if (what === 'season') return !ctx || ctx.track === 'letters' || (ctx.s || 0) < TRIAL.seasons;
+  if (what === 'season') return !ctx || ctx.track === 'letters' || ctx.track === 'quran' || (ctx.s || 0) < TRIAL.seasons;
   if (what === 'drill') return TRIAL.drills.includes(ctx);
   if (what === 'call') return !!TRIAL.callBoo;
   if (what === 'talk') { if (!p) return true; if (!p.talkDay || p.talkDay.day !== t) p.talkDay = { day: t, n: 0 }; return p.talkDay.n < TRIAL.talkPerDay; }
@@ -6895,7 +6903,7 @@ const DAYPARTS = {
 };
 const NP = (t, r, en, when) => ({ t, r, en, when });
 /** One-letter weekday labels, Sunday first (Bangla in Bangla mode). */
-const WEEK_LETTERS = window.I18N && I18N.BN ? ['র', 'সো', 'ম', 'বু', 'বৃ', 'শু', 'শ'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const WEEK_LETTERS = window.I18N && I18N.BN ? ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'শুক্র', 'শনি'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const MOMENTS = {
   ko: {
     morning: [
@@ -7210,7 +7218,7 @@ const ICON_LEAFY = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c-
 const UI = { tab: 'now', manage: false, creating: false, confirmDel: null, draft: { name: '', mascot: 'mandu', lang: 'ko' }, meConfirm: null };
 const attrs = c => `lang="${c.code}" dir="${c.dir}"`;
 const IN_ARTIFACT = !!window.claude;                              // opened inside claude.ai (mic blocked there)
-const APP_URL = window.SPEAKABOO_APP_URL || '';                        // the hosted app link (set at build time)
+const APP_URL = location.protocol === 'https:' && !window.claude ? location.origin + location.pathname : (window.SPEAKABOO_APP_URL || ''); // the live link: wherever the app is hosted now
 const IS_STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let installPrompt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
@@ -7412,8 +7420,8 @@ function showProfiles() { Store.data.active = null; Store.save(); UI.manage = fa
 /* =====================================================================
    APP SHELL & NAVIGATION
    ===================================================================== */
-const TABS = [['now', 'Today', 'sunI'], ['learn', 'Manor', 'route'], ['letters', 'Letters', 'letters'], ['chat', 'Haunts', 'chat'], ['practice', 'Train', 'bag'], ['quests', 'Passport', 'target'], ['profile', 'Me', 'user']];
-const NAV_HIDDEN = ['letters', 'quests'];
+const TABS = [['now', 'Today', 'sunI'], ['learn', 'Manor', 'route'], ['letters', 'Letters', 'letters'], ['quran', 'Quran & prayer', 'letters'], ['chat', 'Haunts', 'chat'], ['practice', 'Train', 'bag'], ['quests', 'Passport', 'target'], ['profile', 'Me', 'user']];
+const NAV_HIDDEN = ['letters', 'quran', 'quests'];
 
 function enterApp(id) {
   Store.data.active = id; Store.save();
@@ -7451,7 +7459,7 @@ function langChipHTML() {
 }
 function renderChrome() {
   const p = P(); if (!p || $('#app').hidden) return;
-  const navBtns = cls => TABS.filter(([id]) => !NAV_HIDDEN.includes(id)).map(([id, label, ic]) => `<button class="${cls}" data-tab="${id}" ${(UI.tab === 'letters' ? 'learn' : UI.tab) === id ? 'aria-current="page"' : ''}>${ICON[ic]}<span>${label}</span></button>`).join('');
+  const navBtns = cls => TABS.filter(([id]) => !NAV_HIDDEN.includes(id)).map(([id, label, ic]) => `<button class="${cls}" data-tab="${id}" ${(UI.tab === 'letters' || UI.tab === 'quran' ? 'learn' : UI.tab) === id ? 'aria-current="page"' : ''}>${ICON[ic]}<span>${label}</span></button>`).join('');
   $('#rail').innerHTML = `<div class="logo">${BRAND_SVG}<span>GabBoo<small>Peek. Speak. Repeat.</small></span></div>${navBtns('nav-i')}
     <button class="who-btn" data-tab="profile"><div class="mascot" data-art="${p.mascot}"></div><span><b>${esc(p.name)}</b><small>My profile</small></span></button>`;
   $('#topbar').innerHTML = `${langChipHTML()}<span class="spacer"></span>${statsHTML(p)}`;
@@ -7473,8 +7481,8 @@ function showTab(tab) {
   UI.tab = tab;
   TABS.forEach(([id]) => { $('#tab-' + id).hidden = id !== tab; });
   const sec = $('#tab-' + tab); if (sec) { sec.classList.remove('tab-in'); void sec.offsetWidth; sec.classList.add('tab-in'); }
-  $$('[data-tab]').forEach(b => { if (b.dataset.tab === (tab === 'letters' ? 'learn' : tab === 'quests' ? 'profile' : tab)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  ({ now: renderNow, learn: renderLearn, letters: renderLetters, practice: renderPractice, chat: renderChat, quests: renderQuests, profile: renderProfile })[tab]();
+  $$('[data-tab]').forEach(b => { if (b.dataset.tab === (tab === 'letters' || tab === 'quran' ? 'learn' : tab === 'quests' ? 'profile' : tab)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  ({ now: renderNow, learn: renderLearn, letters: renderLetters, quran: () => renderPath('quran'), practice: renderPractice, chat: renderChat, quests: renderQuests, profile: renderProfile })[tab]();
 }
 function questHTML(q) {
   return `<div class="quest ${q.done ? 'done' : ''}"><div class="qi">${q.done ? ICON.check : ICON.target}</div>
@@ -7485,7 +7493,7 @@ function questHTML(q) {
    LEARN PATH & LETTERS PATH (same renderer, two tracks)
    ===================================================================== */
 const UNIT_COLORS = 4;
-function findUnit(uid) { const c = course(); return [...c.units, ...c.letterUnits].find(x => x.id === uid); }
+function findUnit(uid) { const c = course(); return [...c.units, ...c.letterUnits, ...(c.quranUnits || [])].find(x => x.id === uid); }
 function unitUnlocked(u) { if (Tester.on()) return true; const us = unitList(course(), u.track); return u.index === 0 || unitProgress(P(), course().code, us[u.index - 1].id) >= UNIT_LESSONS; }
 function currentLesson(track = 'main') {
   const c = course(), p = P();
@@ -7532,13 +7540,14 @@ function mansionHTML(units, sections, cur, p, c) {
 function renderLearn() { renderPath('main'); }
 function renderLetters() { renderPath('letters'); }
 function renderPath(track) {
-  const c = course(), p = P(), tab = $(track === 'letters' ? '#tab-letters' : '#tab-learn');
-  const units = unitList(c, track), sections = track === 'letters' ? c.letterSections : c.sections;
+  const c = course(), p = P(), tab = $(track === 'letters' ? '#tab-letters' : track === 'quran' ? '#tab-quran' : '#tab-learn');
+  const units = unitList(c, track), sections = track === 'letters' ? c.letterSections : track === 'quran' ? c.quranSections : c.sections;
   const showInstall = track === 'main' && !IS_STANDALONE && !IN_ARTIFACT && !p.hideInstall && innerWidth < 900;
   let html = `<div class="pad metro">${false && showInstall ? `<div class="install-banner">${ICON.download}<p>Add GabBoo to your home screen</p><button class="btn primary sm" data-install>Install</button><button class="icon-btn" data-hide-install aria-label="Dismiss">${ICON.x}</button></div>` : ''}`;
   if (track === 'letters') html += `<div class="skip-card letters-intro"><div class="mascot" data-li-m></div><div><b>${({ ko: 'Learn to read Hangeul', ar: 'Learn the Arabic script', es: 'Master Spanish sounds' })[c.code]} (optional)</b><small>Do these whenever you like. The main course shows ${c.code === 'es' ? 'pronunciation hints' : 'romanization'} everywhere, so you never have to finish this first.</small><button class="btn primary sm" data-adventure="LETTER_EXPLORER" style="margin-top:8px">Play Letter Explorer</button></div></div>`;
   if (track === 'main') html += trialBannerHTML() + journeyHeadHTML();
-  if (c.letterUnits.length) html += `<div class="seg track-seg" role="tablist"><button role="tab" data-tab="learn" class="${track === 'main' ? 'on' : ''}">Course</button>${lettersOpen() ? `<button role="tab" data-tab="letters" class="${track === 'letters' ? 'on' : ''}">${c.code === 'ko' ? 'Hangeul' : c.code === 'ar' ? 'Alphabet' : 'Sounds'}</button>` : `<button role="tab" class="locked" data-letters-locked>${ICON.lock || ''}${c.code === 'ko' ? 'Hangeul' : 'Alphabet'}</button>`}</div>`;
+  if (track === 'quran') html += `<div class="skip-card letters-intro quran-intro" data-noi18n><div class="mascot" data-li-m></div><div><b>${esc(c.quranInfo.label)}</b><small>${esc(c.quranInfo.intro)}</small><small class="q-voice">${esc(c.quranInfo.voiceNote)}</small></div></div>`;
+  if (c.letterUnits.length) html += `<div class="seg track-seg" role="tablist"><button role="tab" data-tab="learn" class="${track === 'main' ? 'on' : ''}">Course</button>${lettersOpen() ? `<button role="tab" data-tab="letters" class="${track === 'letters' ? 'on' : ''}">${c.code === 'ko' ? 'Hangeul' : c.code === 'ar' ? 'Alphabet' : 'Sounds'}</button>` : `<button role="tab" class="locked" data-letters-locked>${ICON.lock || ''}${c.code === 'ko' ? 'Hangeul' : 'Alphabet'}</button>`}${(c.quranUnits || []).length ? `<button role="tab" data-tab="quran" class="${track === 'quran' ? 'on' : ''}" data-noi18n>${esc(c.quranInfo.label)}</button>` : ''}</div>`;
 
   let lastS = -1;
   const cur = currentLesson(track);
@@ -7567,7 +7576,7 @@ function renderPath(track) {
     }
     html += `</div></section>`;
   });
-  html += `<p class="unit-end">${track === 'letters' ? 'That’s the whole alphabet season.' : 'New chapters are on the way. Meanwhile, Talk and Practice keep your streak alive.'}</p></div>`;
+  html += `<p class="unit-end">${track === 'quran' ? 'More suras and duas are on the way.' : track === 'letters' ? 'That’s the whole alphabet season.' : 'New chapters are on the way. Meanwhile, Talk and Practice keep your streak alive.'}</p></div>`;
   tab.innerHTML = html;
   $$('[data-path-m]', tab).forEach(el => paintMascot(el, el.dataset.pathM, el.dataset.mood, false));
   $$('[data-tm]', tab).forEach(el => paintMascot(el, el.dataset.tm, 'happy', false));
@@ -7660,7 +7669,8 @@ for (const c of Object.values(COURSES)) for (const u of c.units) for (const s of
 const enTokens = s => s.replace(/[.!?।]|,(?!\d)/g, '').split(' ').filter(Boolean).map((w, i) => (i === 0 && w !== 'I' && !EN_PROPER.has(w)) ? w.toLowerCase() : w);
 const koTokens = s => s.replace(/[.,!?¿¡،؟]/g, '').split(' ').filter(Boolean);
 function decompose(ch) { const c = ch.charCodeAt(0) - 0xAC00; if (c < 0 || c > 11171) return null; return { i: HG.I[Math.floor(c / 588)], m: HG.M[Math.floor(c % 588 / 28)], f: HG.F[c % 28] }; }
-const allSentences = () => course().units.flatMap(u => u.sentences || []);
+/* Sentences for tile decoys: a Quran & prayer lesson only mixes in other Quran lines. */
+const allSentences = () => { const c = course(), q = QPOOL.on || (typeof Runner === 'object' && Runner.meta && Runner.meta.unit && Runner.meta.unit.track === 'quran'); return ((q && c.quranUnits) || c.units).flatMap(u => u.sentences || []); };
 const unitsUpTo = u => unitList(course(), u.track).slice(0, u.index + 1);
 /** A cast member other than the learner's own tutor, so lessons feel like meeting people. */
 /** Characters from the language’s own culture (never the learner’s chosen tutor). */
@@ -9143,7 +9153,7 @@ function gameChrome() {
     <button class="bn" data-tab="profile">${GI.me}<span>Me</span></button>`;
   markNav(UI.tab);
 }
-function markNav(t) { $$('#bnav .bn').forEach(b => { if (b.dataset.tab === t || (t === 'letters' && b.dataset.tab === 'learn')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }
+function markNav(t) { $$('#bnav .bn').forEach(b => { if (b.dataset.tab === t || ((t === 'letters' || t === 'quran') && b.dataset.tab === 'learn')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }
 {
   const _rc = renderChrome; renderChrome = function () { _rc.apply(this, arguments); gameChrome(); };
   const _st2 = showTab; showTab = function (t, ...r) { const out = _st2.call(this, t, ...r); markNav(t); return out; };
@@ -9890,6 +9900,9 @@ Object.assign(SCENE_CTX.es, {
 })();
 const ROLE_VOICE = { friend: 'voice_leo_04', clerk: 'voice_sophia_02', coworker: 'voice_sophia_02', elder: 'voice_hiro_01', teacher: 'voice_hiro_01', doctor: 'voice_hiro_01', driver: 'voice_hiro_01' };
 const ROLE_NAME = { friend: 'Leo', clerk: 'Sophia', coworker: 'Sophia', elder: 'Grandpa Hiro', teacher: 'Grandpa Hiro', doctor: 'Dr. Hiro', driver: 'The driver', local: '' };
+/* The Arabic course has its own cast, so the caption matches the scene. */
+const ROLE_NAME_AR = { friend: 'Jamal', clerk: 'Sara', coworker: 'Sara', elder: 'Grandpa Yusuf', teacher: 'Grandpa Yusuf', doctor: 'Dr. Yusuf', driver: 'The driver', local: '' };
+const roleName = r => ((course() || {}).code === 'ar' ? ROLE_NAME_AR : ROLE_NAME)[r];
 function ctxOf(w) {
   const m = SCENE_CTX[course().code] || {}, k = w && (m[w.t] || m[String(w.t).toLowerCase()]);
   return k ? { place: k[0], role: k[1], cap: k[2], who: k[3] || 'you' } : null;
@@ -9943,7 +9956,7 @@ function panelHTML(w, bubble = 'word', opts = {}) {
     ${charInSVG(them, 196, 52, 106, opts.themMood || (speakerYou ? 'happy' : 'cheer'))}
     ${counter ? '<rect x="184" y="128" width="136" height="42" fill="#C98B5E"/><rect x="184" y="124" width="136" height="8" rx="3" fill="#E0A877"/>' : ''}</svg>`;
   const bub = bubble === 'none' ? '' : `<div class="pn-bub ${speakerYou ? 'you' : 'them'} ${bubble === 'blank' ? 'blank' : ''}">${bubble === 'blank' ? '<b>?</b>' : `<span class="script" ${attrs(c)}>${esc(w.t)}</span>${w.r && !isLatinLang(course().code) || opts.rom ? `<small>${esc(w.r)}</small>` : ''}`}</div>`;
-  return `<figure class="panel ${opts.small ? 'small' : ''}">${svg}${bub}<figcaption>${ROLE_NAME[x.role] ? `<b>${esc(ROLE_NAME[x.role])}</b> · ` : ''}${esc(x.cap)}</figcaption></figure>${bubble !== 'blank' && bubble !== 'none' && opts.tools !== false ? listenTools(w.t, w.r, cleanEn(w.en || '')) : ''}`;
+  return `<figure class="panel ${opts.small ? 'small' : ''}">${svg}${bub}<figcaption>${roleName(x.role) ? `<b>${esc(roleName(x.role))}</b> · ` : ''}${esc(x.cap)}</figcaption></figure>${bubble !== 'blank' && bubble !== 'none' && opts.tools !== false ? listenTools(w.t, w.r, cleanEn(w.en || '')) : ''}`;
 }
 function sayCtx(w) { const x = ctxOf(w); if (x && x.who === 'them' && ROLE_VOICE[x.role]) charSpeak(w.t, { tts_voice_id: ROLE_VOICE[x.role], tts_modifiers: { emotion: 'warm', speed: 1 } }); else Voice.speak(w.t); }
 
@@ -11036,12 +11049,12 @@ Access.allows = function (what, ctx) {
   if (!s.ok) return false;
   const day = (k) => { if (!p) return 0; p.gameDay ||= {}; if (p.gameDay.day !== t) p.gameDay = { day: t }; return p.gameDay[k] || 0; };
   if (s.mode === 'trial') {
-    if (what === 'season') return !ctx || ctx.track === 'letters' || (ctx.s || 0) < TRIAL.seasons;
+    if (what === 'season') return !ctx || ctx.track === 'letters' || ctx.track === 'quran' || (ctx.s || 0) < TRIAL.seasons;
     if (what === 'talk') { if (!p) return true; if (!p.talkDay || p.talkDay.day !== t) p.talkDay = { day: t, n: 0 }; return p.talkDay.n < TRIAL.talkPerDay; }
     return true;
   }
   // free plan (trial over)
-  if (what === 'season') return !ctx || (ctx.track === 'letters' ? (ctx.index || 0) < 1 : (ctx.s || 0) === 0 && (ctx.index || 0) < FREE.chapters);
+  if (what === 'season') return !ctx || ctx.track === 'quran' || (ctx.track === 'letters' ? (ctx.index || 0) < 1 : (ctx.s || 0) === 0 && (ctx.index || 0) < FREE.chapters);
   if (what === 'drill') return ['mix', 'listen', 'water', 'mistakes'].includes(ctx);
   if (what === 'call') return false;
   if (what === 'talk') { if (!p) return true; if (!p.talkDay || p.talkDay.day !== t) p.talkDay = { day: t, n: 0 }; return p.talkDay.n < FREE.talkPerDay; }
@@ -11939,11 +11952,48 @@ Object.assign(Haptic.P, {
 }
 
 /* =====================================================================
+   Quran & prayer track: learners who came for faith read the script
+   first, get the alphabet from day one, and see their next Quran
+   lesson on Today. Lessons draw their distractors from Quran words.
+   ===================================================================== */
+{
+  const faith = (p = P()) => !!(p && p.why === 'faith' && p.lang === 'ar');
+  const _sf = soundFirst;
+  soundFirst = function (p = P()) { if (faith(p) && (p.scriptMode || 'auto') === 'auto') return false; return _sf.apply(this, arguments); };
+  const _lo = lettersOpen;
+  lettersOpen = function (p = P(), code = course().code) { if (faith(p) && code === 'ar') return true; return _lo.apply(this, arguments); };
+  const inQuran = fn => function (u, ...rest) {
+    if (!u || u.track !== 'quran') return fn.call(this, u, ...rest);
+    QPOOL.on = true;
+    try { return fn.call(this, u, ...rest); } finally { QPOOL.on = false; }
+  };
+  buildLesson = inQuran(buildLesson);
+  buildTest = inQuran(buildTest);
+  const _rn = renderNow;
+  renderNow = function () {
+    const out = _rn.apply(this, arguments);
+    try {
+      const p = P(), c = course(), tab = $('#tab-now');
+      if (!tab || !p || !(c.quranUnits || []).length || $('.quran-card', tab)) return out;
+      const started = c.quranUnits.some(u => unitProgress(p, c.code, u.id) > 0);
+      if (!faith(p) && !started) return out;
+      const cur = currentLesson('quran'); if (!cur) return out;
+      const bn = !!(window.I18N && I18N.BN);
+      const html = `<button class="journey-card quran-card" data-go="${cur.u.id}:${cur.i}:lesson" data-noi18n><span class="jc-line"></span><span class="jc-txt"><small>${esc(c.quranInfo.label)} · ${bn ? `অধ্যায় ${I18N.num(cur.u.index + 1)}` : `Chapter ${cur.u.index + 1}`}</small><b>${esc(cur.u.title)}</b><small>${bn ? `দৃশ্য ${I18N.num(cur.i + 1)}/${I18N.num(UNIT_LESSONS)}` : `Scene ${cur.i + 1} of ${UNIT_LESSONS}`}</small></span><span class="jc-go">${ICON.play5 || '▶'}</span></button>`;
+      const after = $('.journey-card', tab) || $('.streak-card', tab) || $('.sky', tab);
+      if (after) after.insertAdjacentHTML('afterend', html);
+    } catch (e) { /* ignore */ }
+    return out;
+  };
+}
+
+/* =====================================================================
    App language (English / বাংলা): hooks for i18n.js
    ===================================================================== */
 {
   const BN = !!(window.I18N && I18N.BN);
   if (window.I18N) I18N.prepLate({ SCENE_CTX, MOMENTS });
+  if (BN) Onboard.GREET.ar = ['مَرْحَبًا!', 'মারহাবা', 'হ্যালো!'];
   /* Bangla mode: "translations when you get stuck" default to Bangla too. */
   if (BN) { const _ea2 = enterApp; enterApp = function (...a) { try { const p = P(); if (p && (!p.myLang || p.myLang === 'en')) { p.myLang = 'bn'; Store.save(); } } catch (e) { /* ignore */ } return _ea2.apply(this, a); }; }
   /* Arabic answers build right to left, so the words read in the right order. */

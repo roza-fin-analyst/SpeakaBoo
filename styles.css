@@ -2739,3 +2739,15 @@ html[lang="bn"] .start-tip, html[lang="bn"] .card h3 a, html[lang="bn"] .card h3
 #ui-pick .uip-btn.pre { border-color: var(--berry, #E8590C); box-shadow: 0 0 0 3px color-mix(in srgb, var(--berry, #E8590C) 25%, transparent); }
 #ui-pick .uip-btn:active { transform: scale(.98); }
 #ui-pick .uip-note { margin: 4px 0 0; text-align: center; font-size: 13px; color: var(--ink-2, #666); }
+
+/* Script-first learners (e.g. "Quran & prayer"): the real script is the star on the speak card, the sound sits small beneath. */
+html:not(.sound-first) .sp2-text { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+html:not(.sound-first) .sp2 .speak-target { order: -1; font-size: 34px !important; opacity: 1; line-height: 1.5; }
+html:not(.sound-first) .sp2-rom { font-size: 16px; font-weight: 700; color: var(--ink-2); }
+@media (max-height: 820px) { html:not(.sound-first) .sp2 .speak-target { font-size: 28px !important; } html:not(.sound-first) .sp2-rom { font-size: 15px; } }
+
+/* Quran & prayer track */
+.quran-intro .q-voice { display: block; margin-top: 6px; font-size: 12.5px; opacity: .8; }
+.quran-card .jc-line { background: var(--jade, #2E9E6B); }
+.track-seg button[data-tab="quran"] { white-space: nowrap; }
+html[lang="bn"] .door.current .door-name::after { content: "খুলুন!"; }
