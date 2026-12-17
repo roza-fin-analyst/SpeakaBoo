@@ -2717,3 +2717,25 @@ html.sound-first .pk-means b { font-size: 15px; color: var(--ink-2); }
 .vribbons .vperfect { margin: 0 !important; display: inline-block; }
 .vperfect.goal { background: linear-gradient(90deg, #1E8E5A, #3CC48A); box-shadow: 0 3px 0 #136B42; animation-delay: .7s; }
 .vperfect.level { background: linear-gradient(90deg, #E8590C, #FFB23D); box-shadow: 0 3px 0 #B8470A; animation-delay: .9s; }
+
+/* ---------- Bangla interface ---------- */
+html[lang="bn"] { --font-body: "Nunito", "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif; }
+html[lang="bn"] h1, html[lang="bn"] h2, html[lang="bn"] h3 { font-family: var(--font-display), "Hind Siliguri", "Noto Sans Bengali", sans-serif; }
+html[lang="bn"] body { line-height: 1.6; }
+html[lang="bn"] .start-tip, html[lang="bn"] .card h3 a, html[lang="bn"] .card h3 button.link { text-transform: none; letter-spacing: 0; }
+/* Pronunciation under Arabic words follows its own (left-to-right) direction, so punctuation stays at the end. */
+.wt-rom, .bubble-rom, [dir="rtl"] small, [lang="ar"] small { unicode-bidi: plaintext; }
+.set-row .ui-seg { display: inline-flex; gap: 4px; padding: 3px; border-radius: 999px; background: var(--line); }
+.set-row .ui-seg button { border: 0; border-radius: 999px; min-height: 36px; padding: 0 14px; font: 800 14px "Hind Siliguri", var(--font-body); background: transparent; color: var(--ink-2); cursor: pointer; }
+.set-row .ui-seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+#ui-pick { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 24px max(16px, env(safe-area-inset-left, 0px)); background: rgba(40, 28, 60, .55); backdrop-filter: blur(6px); animation: uipIn .25s ease-out; }
+#ui-pick.out { opacity: 0; transition: opacity .25s; }
+@keyframes uipIn { from { opacity: 0; } }
+#ui-pick .uip-card { width: min(380px, 100%); background: var(--surface, #fff); color: var(--ink, #222); border-radius: 24px; padding: 26px 20px 18px; display: grid; gap: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.25); font-family: "Hind Siliguri", var(--font-body); }
+#ui-pick h1 { font: 700 22px/1.35 "Hind Siliguri", var(--font-display); text-align: center; margin: 0 0 6px; }
+#ui-pick h1 small { display: block; font: 600 14px var(--font-body); color: var(--ink-2, #666); margin-top: 4px; }
+#ui-pick .uip-btn { display: grid; gap: 2px; text-align: left; min-height: 64px; padding: 12px 18px; border-radius: 16px; border: 2px solid var(--line, #ddd); background: var(--bg, #fff); color: inherit; cursor: pointer; font: inherit; }
+#ui-pick .uip-btn b { font-size: 20px; } #ui-pick .uip-btn small { color: var(--ink-2, #666); font-size: 14px; }
+#ui-pick .uip-btn.pre { border-color: var(--berry, #E8590C); box-shadow: 0 0 0 3px color-mix(in srgb, var(--berry, #E8590C) 25%, transparent); }
+#ui-pick .uip-btn:active { transform: scale(.98); }
+#ui-pick .uip-note { margin: 4px 0 0; text-align: center; font-size: 13px; color: var(--ink-2, #666); }

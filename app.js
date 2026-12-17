@@ -4120,7 +4120,7 @@ function norm(s) {
     .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
 }
 const normPattern = p => p.replace(/\s/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
-const romanNorm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+const romanNorm = s => String(window.I18N ? I18N.latinize(s) : (s || '')).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
 const isLatin = s => /^[\x20-\x7E’À-ɏḀ-ỿ]+$/.test(String(s).trim());
 
 /** Levenshtein-based similarity 0..1 */
@@ -4319,7 +4319,7 @@ function upgradeProfile(p) {
   const d = {
     xp: 0, streak: 0, bestStreak: 0, lastDay: null, today: { day: null, xp: 0 }, dailyGoal: 50,
     sound: true, autoVoice: true, showEnglish: true, hearts: 5, heartAt: Date.now(), unlimitedHearts: false,
-    gems: 50, freezes: 0, quests: null, micReady: false, myLang: 'en',
+    gems: 50, freezes: 0, quests: null, micReady: false, myLang: window.I18N && I18N.BN ? 'bn' : 'en',
     stats: {}, achievements: {}, jokes: [], langs: {}
   };
   for (const k in d) if (p[k] === undefined) p[k] = d[k];
@@ -4336,6 +4336,8 @@ function LS(p = P(), code = p.lang) {
 const course = () => COURSES[P().lang];
 
 /* Look-up tables for vocabulary items */
+/* Bangla mode: meanings, pronunciation and notes in Bangla (i18n.js). */
+if (window.I18N) I18N.prepCourses(COURSES);
 const VOCAB_INDEX = {};
 for (const c of Object.values(COURSES)) for (const u of [...c.letterUnits, ...c.units]) for (const w of (u.words || [])) VOCAB_INDEX[w.id] ||= { ...w, lang: c.code, unit: u.id };
 const vocabPool = c => [...c.units, ...c.letterUnits].flatMap(u => u.words || []);
@@ -4381,7 +4383,7 @@ function normEn(s) {
     .replace(/(\d),(\d)/g, '$1$2')
     .replace(/\bit's\b/g, 'it is').replace(/\bi'm\b/g, 'i am').replace(/\bdon't\b/g, 'do not').replace(/\bisn't\b/g, 'is not')
     .replace(/\bthat's\b/g, 'that is').replace(/\bwhat's\b/g, 'what is').replace(/\bi'll\b/g, 'i will').replace(/\byou're\b/g, 'you are')
-    .replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+    .replace(/[^a-z0-9'\u0980-\u09FF ]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
 }
 
 /* ---------- 5. Spaced repetition (Leitner boxes 1–5) ---------- */
@@ -6892,6 +6894,8 @@ const DAYPARTS = {
   night: { name: 'Night', from: 21, to: 29, mood: 'Late snacks and good nights.' }
 };
 const NP = (t, r, en, when) => ({ t, r, en, when });
+/** One-letter weekday labels, Sunday first (Bangla in Bangla mode). */
+const WEEK_LETTERS = window.I18N && I18N.BN ? ['র', 'সো', 'ম', 'বু', 'বৃ', 'শু', 'শ'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const MOMENTS = {
   ko: {
     morning: [
@@ -7375,7 +7379,7 @@ function createFormHTML(first) {
     <div class="field"><span>Pick your tutor</span><div class="pick-grid">
       ${MASCOT_ORDER.map(k => `<button type="button" class="pick" data-m="${k}" aria-pressed="${k === dr.mascot}"><div class="mascot" data-pick-art="${k}"></div><b>${MASCOTS[k].name}</b><small>${MASCOTS[k].tagline}</small></button>`).join('')}
     </div></div>
-    <label class="field"><span>My language <small class="muted">(for translations when you get stuck)</small></span><select class="input" id="p-mylang">${MY_LANGS.map(([c, n]) => `<option value="${c}" ${c === (dr.myLang || 'en') ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="field"><span>My language <small class="muted">(for translations when you get stuck)</small></span><select class="input" id="p-mylang">${MY_LANGS.map(([c, n]) => `<option value="${c}" ${c === (dr.myLang || (window.I18N && I18N.BN ? 'bn' : 'en')) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <div class="field"><span>Start with</span><div class="seg">
       ${Object.values(COURSES).map(c => `<button type="button" data-l="${c.code}" aria-pressed="${c.code === dr.lang}">${c.name} <span class="n script" ${attrs(c)} style="font-family:${c.font}">${c.native}</span>${c.status === 'preview' ? '<span class="tag">Preview</span>' : ''}</button>`).join('')}
     </div></div>
@@ -7653,7 +7657,7 @@ function openGuide(uid) {
    ===================================================================== */
 const EN_PROPER = new Set();
 for (const c of Object.values(COURSES)) for (const u of c.units) for (const s of (u.sentences || [])) s.en.replace(/[.!?]|,(?!\d)/g, '').split(' ').slice(1).forEach(w => { if (/^[A-Z]/.test(w) && w !== 'I') EN_PROPER.add(w); });
-const enTokens = s => s.replace(/[.!?]|,(?!\d)/g, '').split(' ').filter(Boolean).map((w, i) => (i === 0 && w !== 'I' && !EN_PROPER.has(w)) ? w.toLowerCase() : w);
+const enTokens = s => s.replace(/[.!?।]|,(?!\d)/g, '').split(' ').filter(Boolean).map((w, i) => (i === 0 && w !== 'I' && !EN_PROPER.has(w)) ? w.toLowerCase() : w);
 const koTokens = s => s.replace(/[.,!?¿¡،؟]/g, '').split(' ').filter(Boolean);
 function decompose(ch) { const c = ch.charCodeAt(0) - 0xAC00; if (c < 0 || c > 11171) return null; return { i: HG.I[Math.floor(c / 588)], m: HG.M[Math.floor(c % 588 / 28)], f: HG.F[c % 28] }; }
 const allSentences = () => course().units.flatMap(u => u.sentences || []);
@@ -7694,7 +7698,7 @@ const EX = {
   readWord: (w, pool) => ({ kind: 'mcq', q: 'How do you read this word?', prompt: { text: w.t, script: true, pic: w.pic }, options: optionsFrom(pool, w, x => x.r), answer: w.r, srsId: w.id, sayAfter: w.t, teach: `${w.t} = ${w.r}, "${w.en}"` }),
   toTarget: (w, pool) => ({ kind: 'mcq', q: askQ('say', w), prompt: { pic: w.pic }, options: optionsFrom(pool, w, x => x.t), optScript: true, optRom: pool, speakOpts: true, answer: w.t, answerRom: w.r, srsId: w.id, teach: `${w.t} (${w.r})` }),
   listenWord: (w, pool) => ({ kind: 'mcq', q: askQ('hear', w), prompt: { audio: w.t }, options: optionsFrom(pool, w, x => cleanEn(x.en)), answer: cleanEn(w.en), srsId: w.id, teach: `${w.t} (${w.r}) = ${w.en}` }),
-  matchWords: ws => { const key = w => cleanEn(w.en).toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/^(i ?m|i am|it ?s|im) /, '').trim(), seen = new Set();
+  matchWords: ws => { const key = w => cleanEn(w.en).toLowerCase().replace(/[^a-z0-9\u0980-\u09FF ]/g, '').replace(/^(i ?m|i am|it ?s|im) /, '').trim(), seen = new Set();
     const uniq = ws.filter(w => { const k = key(w); if (seen.has(k)) return false; seen.add(k); return true; });
     return { kind: 'match', pairs: uniq.map(w => ({ k: key(w), a: w.t, r: w.r, b: cleanEn(w.en), say: w.t })), aScript: true }; },
   pickPic: (w, pool) => ({ kind: 'pics', w, options: shuffle([w, ...shuffle(pool.filter(x => x.pic && x.pic !== w.pic && x.en !== w.en)).slice(0, 3)]), srsId: w.id }),
@@ -9401,7 +9405,7 @@ function streakCardHTML(p) {
   const st = liveStreak(p), goal = p.dailyGoal || 50, tx = todayXP(p), pct = Math.min(100, Math.round(tx / goal * 100)), done = tx >= goal, today = new Date();
   const lastKey = p.lastDay, from = new Date(); if (lastKey) { const [y, m, d] = lastKey.split('-').map(Number); from.setFullYear(y, m - 1, d); }
   const dots = Array.from({ length: 7 }, (_, i) => { const d = new Date(today); d.setDate(today.getDate() - 6 + i); const diff = Math.round((from - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000), on = st > 0 && diff >= 0 && diff < st, isToday = i === 6;
-    return `<span class="wk ${on ? 'on' : ''} ${isToday ? 'today' : ''}"><i>${on ? '✓' : ''}</i><small>${'SMTWTFS'[d.getDay()]}</small></span>`; }).join('');
+    return `<span class="wk ${on ? 'on' : ''} ${isToday ? 'today' : ''}"><i>${on ? '✓' : ''}</i><small>${WEEK_LETTERS[d.getDay()]}</small></span>`; }).join('');
   const msg = st === 0 ? 'Start a streak today. Boo is waiting!' : done ? `Goal done! ${st}-day streak. See you tomorrow.` : st >= 7 ? `${st} days in a row. Unstoppable!` : st >= 3 ? `${st}-day streak. Keep it going!` : `${st}-day streak. Nice start!`;
   return `<section class="streak-card" data-sheet="streak"><div class="sk-top">${ICON_CANDLE}<div><b>${esc(msg)}</b><small>${done ? 'Daily goal complete' : `${tx} of ${goal} XP today`}</small></div></div><div class="sk-week">${dots}</div><div class="sk-bar"><i style="width:${pct}%"></i></div></section>`;
 }
@@ -9491,7 +9495,7 @@ const Celebrate = {
   show(o) {
     const p = P(), n = o.n; $('#cele')?.remove();
     const el = document.createElement('div'); el.id = 'cele';
-    const dow = ['S', 'M', 'T', 'W', 'T', 'F', 'S'], today = new Date();
+    const dow = WEEK_LETTERS, today = new Date();
     const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(today); d.setDate(today.getDate() - 6 + i); return { l: dow[d.getDay()], on: 6 - i < n, now: i === 6 }; });
     el.innerHTML = `<div class="cele-in"><div class="cele-flame">${ICON_CANDLE}</div>
       <div class="cele-num"><b id="cele-n">${Math.max(0, n - 1)}</b></div><div class="cele-label">day streak!</div>
@@ -9684,25 +9688,25 @@ const SCENE_CTX = {
     '정말': ['street', 'friend', 'Leo says he met a celebrity.']
   },
   ar: {
-    'مرحبا': ['street', 'friend', 'You run into Leo on the street.'],
-    'السلام عليكم': ['shop', 'elder', 'You walk into Grandpa Hiro’s shop.'],
-    'شكرا': ['cafe', 'clerk', 'Sophia hands you your tea.'],
+    'مرحبا': ['street', 'friend', 'You run into Jamal on the street.'],
+    'السلام عليكم': ['shop', 'elder', 'You walk into Grandpa Yusuf’s shop.'],
+    'شكرا': ['cafe', 'clerk', 'Sara hands you your tea.'],
     'نعم': ['cafe', 'clerk', '“Sugar?” Yes, please.'],
     'لا': ['shop', 'clerk', '“Do you need a bag?” You don’t.'],
-    'بخير': ['street', 'friend', '“How are you?” asks Leo.'],
+    'بخير': ['street', 'friend', '“How are you?” asks Jamal.'],
     'اسمي': ['school', 'teacher', 'First day of class. Introduce yourself.'],
     'مع السلامة': ['shop', 'clerk', 'You’re leaving the shop.'],
     'أنا': ['school', 'teacher', 'The teacher asks who’s new.'],
     'تشرفنا': ['street', 'elder', 'You meet your friend’s grandpa.'],
     'هذا': ['shop', 'clerk', 'You point at the book in front of you.'],
-    'ما': ['street', 'friend', 'Leo shows you something very strange.'],
+    'ما': ['street', 'friend', 'Jamal shows you something very strange.'],
     'أريد': ['cafe', 'clerk', 'Ordering at the counter.'],
     'بكم': ['shop', 'clerk', 'You hold up a lantern. No price tag.'],
     'غالي': ['shop', 'clerk', '“500 pounds!” Way too much.'],
     'رخيص': ['shop', 'clerk', '“Only 10 pounds!” What a deal.'],
-    'عفوا': ['cafe', 'friend', 'Leo thanks you for the coffee.'],
+    'عفوا': ['cafe', 'friend', 'Jamal thanks you for the coffee.'],
     'الحساب': ['cafe', 'clerk', 'You’ve finished eating.'],
-    'لذيذ': ['home', 'elder', 'You taste Grandpa Hiro’s cooking.'],
+    'لذيذ': ['home', 'elder', 'You taste Grandpa Yusuf’s cooking.'],
     'عندي': ['home', 'friend', '“Do you have a brother?”']
   },
   es: {
@@ -10759,7 +10763,7 @@ const Onboard = {
         <input class="input ob-name" id="ob-name" maxlength="20" placeholder="Your name" value="${esc(d.name)}" autocomplete="off" enterkeyhint="done">
         <p class="ob-label">Pick your buddy</p><div class="ob-buddies">${MASCOT_ORDER.map(k => `<button class="ob-buddy ${d.mascot === k ? 'on' : ''}" data-buddy="${k}"><div class="mascot" data-ob-art="${k}"></div><small>${esc(MASCOTS[k].name)}</small></button>`).join('')}</div>
         <p class="ob-label">How much each day?</p><div class="ob-goal">${[[30, 'Chill', '5 min'], [50, 'Regular', '10 min'], [100, 'Serious', '20 min']].map(([v, l, m]) => `<button class="ob-chip sm ${d.goal === v ? 'on' : ''}" data-goal="${v}"><b>${l}</b><small>${m}</small></button>`).join('')}</div>
-        <p class="ob-label">My language <small>(for translations when you get stuck)</small></p><select class="input" id="ob-mylang">${MY_LANGS.map(([c, n]) => `<option value="${c}" ${c === (d.myLang || 'en') ? 'selected' : ''}>${n}</option>`).join('')}</select>
+        <p class="ob-label">My language <small>(for translations when you get stuck)</small></p><select class="input" id="ob-mylang">${MY_LANGS.map(([c, n]) => `<option value="${c}" ${c === (d.myLang || (window.I18N && I18N.BN ? 'bn' : 'en')) ? 'selected' : ''}>${n}</option>`).join('')}</select>
         <button class="btn primary big" id="ob-go">Start my journey</button></div>`
     ];
     el.innerHTML = this.bar() + `<div class="ob-stage">${screens[this.step]()}</div>`;
@@ -11211,7 +11215,7 @@ Billing.buy = async function (sku) { if (!this.available()) { toast('Subscriptio
 Onboard.shouldShow = () => false;   // the old intro is replaced by this one
 const Onboard2 = {
   step: 0, PROFILE: 7, ACCOUNT: 6, LAST: 7,
-  draft: { lang: 'ko', why: '', known: null, name: '', mascot: 'mandu', goal: 50, email: '' },
+  draft: { lang: window.I18N && I18N.BN ? 'ar' : 'ko', why: '', known: null, name: '', mascot: 'mandu', goal: 50, email: '' },
   open(step = 0) {
     if (step === 0) step = 1;   // short welcome: skip hide-and-seek
     $('#profiles').hidden = true; $('#auth') && ($('#auth').hidden = true);
@@ -11235,7 +11239,7 @@ const Onboard2 = {
         <button class="btn primary big" data-ob-next>Let’s go to ${esc(CITY[d.lang].city)}</button></div>`,
       () => `<div class="ob-s ob-goal"><h1>Tell Boo about you</h1>
         <p class="ob-q">Why are you learning ${esc(c.name)}?</p>
-        <div class="ob-opts">${[['travel', 'Travel'], ['people', 'Family & friends'], ['work', 'Work & study'], ['culture', 'Shows & music'], ['fun', 'Just for fun']].map(([k, l]) => `<button class="ob-pill ${d.why === k ? 'on' : ''}" data-why="${k}">${l}</button>`).join('')}</div>
+        <div class="ob-opts">${[...(c.code === 'ar' ? [['faith', 'Quran & prayer']] : []), ['travel', 'Travel'], ['people', 'Family & friends'], ['work', 'Work & study'], ['culture', 'Shows & music'], ['fun', 'Just for fun']].map(([k, l]) => `<button class="ob-pill ${d.why === k ? 'on' : ''}" data-why="${k}">${l}</button>`).join('')}</div>
         <p class="ob-q">Do you already know some ${esc(c.name)}?</p>
         <div class="ob-opts col">${[['0', 'Not yet', 'Start from the very beginning'], ['1', 'A few words', 'Skip the first greetings'], ['2', 'I can chat a little', 'Skip the easy chapters'], ['3', 'I am quite good', 'Start with harder chapters']].map(([k, l, sub]) => `<button class="ob-pill wide ${String(d.known) === k ? 'on' : ''}" data-known="${k}"><b>${l}</b><small>${sub}</small></button>`).join('')}</div>
         <button class="btn primary big" data-ob-next ${d.why && d.known != null ? '' : 'disabled'}>Next</button></div>`,
@@ -11250,10 +11254,11 @@ const Onboard2 = {
           <p class="auth-err" id="ob-err" role="alert"></p>
           <button class="btn primary big" type="submit">Create my account</button></form>
         <button class="link-btn" data-ob-signin>I already have an account</button>
+        <button class="link-btn" data-ob-guest>Continue without an account</button>
         <p class="ob-fine">After the trial you keep a free plan, or subscribe monthly or yearly through Google Play. Cancel any time.</p></div>`,
       () => `<div class="ob-s"><h1>What’s your name?</h1>
         <input class="input ob-name" id="ob-name" maxlength="20" placeholder="Your name" value="${esc(d.name)}" autocomplete="given-name" enterkeyhint="done">
-        <p class="ob-label">My language <small>(for translations when you get stuck)</small></p><select class="input" id="ob-mylang">${MY_LANGS.map(([c, n]) => `<option value="${c}" ${c === (d.myLang || 'en') ? 'selected' : ''}>${n}</option>`).join('')}</select>
+        <p class="ob-label">My language <small>(for translations when you get stuck)</small></p><select class="input" id="ob-mylang">${MY_LANGS.map(([c, n]) => `<option value="${c}" ${c === (d.myLang || (window.I18N && I18N.BN ? 'bn' : 'en')) ? 'selected' : ''}>${n}</option>`).join('')}</select>
         <button class="btn primary big" id="ob-go">Start my journey</button></div>`
     ];
     const pct = Math.round(([1, 2, 3, 4, 5, 6, 7].indexOf(this.step) + 1) / 7 * 100);
@@ -11928,6 +11933,50 @@ Object.assign(Haptic.P, {
       else if (goalNow) setTimeout(() => { Sfx.chime(); try { React.rain('stars', 18); } catch (e) { /* ignore */ } }, 900);
       if (goalNow || leveled) setTimeout(() => Haptic.go(Haptic.P.milestone), 1000);
       for (let k = 0; k < 9; k++) setTimeout(() => Sfx.tap(), 380 + k * 75);   // the numbers tick up
+    } catch (e) { /* ignore */ }
+    return out;
+  };
+}
+
+/* =====================================================================
+   App language (English / বাংলা): hooks for i18n.js
+   ===================================================================== */
+{
+  const BN = !!(window.I18N && I18N.BN);
+  if (window.I18N) I18N.prepLate({ SCENE_CTX, MOMENTS });
+  /* Bangla mode: "translations when you get stuck" default to Bangla too. */
+  if (BN) { const _ea2 = enterApp; enterApp = function (...a) { try { const p = P(); if (p && (!p.myLang || p.myLang === 'en')) { p.myLang = 'bn'; Store.save(); } } catch (e) { /* ignore */ } return _ea2.apply(this, a); }; }
+  /* Arabic answers build right to left, so the words read in the right order. */
+  const _tl = RENDER.tiles;
+  RENDER.tiles = function (step, el, R) {
+    _tl(step, el, R);
+    const c = course();
+    if (step.dir !== 'en' && c && c.dir === 'rtl') { const a = $('#ans', el); if (a) a.setAttribute('dir', 'rtl'); const b = $('#bank', el); if (b) b.setAttribute('dir', 'rtl'); }
+  };
+  if (BN) {
+    /* Boo's own lines are spoken in Bangla when the phone has a Bangla voice, never in English. */
+    const _play = Voice.play;
+    Voice.play = function (text, lang, ...rest) {
+      if (/^en/i.test(lang || '')) {
+        const t = I18N.t(String(text || ''));
+        if (!/[\u0980-\u09FF]/.test(t)) return Promise.resolve();
+        const hasBn = (this.voices.length ? this.voices : (window.speechSynthesis ? speechSynthesis.getVoices() : [])).some(v => /^bn/i.test(v.lang));
+        return hasBn ? _play.call(this, t, 'bn-BD', ...rest) : Promise.resolve();
+      }
+      return _play.call(this, text, lang, ...rest);
+    };
+  }
+  /* "App language" row at the top of the Learning settings. */
+  const _rp = renderProfile;
+  renderProfile = function () {
+    const out = _rp.apply(this, arguments);
+    try {
+      const anchor = $('#me-goal') && $('#me-goal').closest('label');
+      if (anchor && !$('#me-ui')) {
+        const ui = (window.I18N && I18N.ui) || 'en';
+        anchor.insertAdjacentHTML('beforebegin', `<div class="set-row" id="me-ui" data-noi18n><span>${ui === 'bn' ? 'অ্যাপের ভাষা' : 'App language'}</span><span class="ui-seg"><button class="${ui === 'bn' ? 'on' : ''}" data-ui="bn">বাংলা</button><button class="${ui === 'en' ? 'on' : ''}" data-ui="en">English</button></span></div>`);
+        $('#me-ui').addEventListener('click', e => { const b = e.target.closest('[data-ui]'); if (b && window.I18N && b.dataset.ui !== I18N.ui) I18N.set(b.dataset.ui); });
+      }
     } catch (e) { /* ignore */ }
     return out;
   };
