@@ -1,5 +1,5 @@
 'use strict';
-window.SPEAKABOO_PWA = true; window.SPEAKABOO_APP_URL = 'https://roza-fin-analyst.github.io/SpeakaBoo/';
+window.SPEAKABOO_PWA = true; window.SPEAKABOO_APP_URL = 'https://roza-fin-analyst.github.io/Dari/';
 /* =====================================================================
    SPEAKABOO — CONTENT DATA
    Everything a language needs lives in one COURSES entry with the same
@@ -4053,7 +4053,13 @@ COURSES.zh.chat.topics.push(
   ], ["好 咖啡！", "hǎo kāfēi!", "Great coffee!"])
 );
 
-Object.assign(CULTURE_CAST, {"fr": ["churro", "oliva", "axo", "tuki"], "de": ["churro", "oliva", "axo", "tuki"], "ja": ["horangi", "tokki", "mandu", "gom"], "zh": ["horangi", "tokki", "mandu", "gom"]});
+/* English for Bangla speakers (en_bn.js): meanings and sounds are in Bangla, so it is offered only in the Bangla app. */
+if (window.COURSE_EN_BN) {
+  COURSES.en = window.COURSE_EN_BN.course;
+  COURSES.en.chat.topics.push(...window.COURSE_EN_BN.chat.map(([id, title, en, level, steps, outro]) => scene(id, title, en, level, steps.map(x => st(...x)), outro)));
+}
+const EN_OFFERED = c => c.code !== 'en' || !!(window.I18N && I18N.BN);
+Object.assign(CULTURE_CAST, {"en": ["horangi", "tokki", "mandu", "gom"], "fr": ["churro", "oliva", "axo", "tuki"], "de": ["churro", "oliva", "axo", "tuki"], "ja": ["horangi", "tokki", "mandu", "gom"], "zh": ["horangi", "tokki", "mandu", "gom"]});
 
 /* =====================================================================
    DARI — FINALIZE: runs after all content files are loaded.
@@ -4088,7 +4094,7 @@ for (const c of Object.values(COURSES)) {
   const seenC = new Set(['ㅇ']), seenV = new Set();
   [[c.letterUnits, 'letters'], [c.units, 'main']].forEach(([list, track]) => list.forEach((u, i) => {
     u.index = i; u.track = track; u.lang = c.code; u.story = STORIES[u.id] || null; u.culture = CULTURE[u.id] || null;
-    (u.words || []).forEach(w => { w.id = `${c.code}:${w.t}`; const em = emojiFor(w.en); w.pic = em ? emojiArt(em) : NO_PIC.has(w.en) ? '' : (w.pic || EMOJI_ART[PICS[w.t]] || (ART[PICS[w.t]] ? PICS[w.t] : '')); });
+    (u.words || []).forEach(w => { w.id = `${c.code}:${w.t}`; const em = emojiFor(c.code === 'en' ? w.t : w.en); w.pic = em ? emojiArt(em) : NO_PIC.has(w.en) ? '' : (w.pic || EMOJI_ART[PICS[w.t]] || (ART[PICS[w.t]] ? PICS[w.t] : '')); });
     (u.letters || []).forEach(l => { if (l.t === 'c') seenC.add(l.g); if (l.t === 'v') seenV.add(l.g); });
     u.poolC = [...seenC]; u.poolV = [...seenV];
   }));
@@ -4116,11 +4122,11 @@ function norm(s) {
   return String(s || '').normalize('NFC').toLowerCase()
     .replace(/[áàâä]/g, 'a').replace(/[éèêë]/g, 'e').replace(/[íìîï]/g, 'i').replace(/[óòôö]/g, 'o').replace(/[úùûü]/g, 'u')
     .replace(/[\s.,!?¿¡~'"’‘“”…·،؟؛:()\-]/g, '')
-    .replace(/[ً-ْـ]/g, '')
+    .replace(/[ً-ْٰـ]/g, '').replace(/ٱ/g, 'ا')
     .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
 }
 const normPattern = p => p.replace(/\s/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
-const romanNorm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+const romanNorm = s => String(window.I18N ? I18N.latinize(s) : (s || '')).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
 const isLatin = s => /^[\x20-\x7E’À-ɏḀ-ỿ]+$/.test(String(s).trim());
 
 /** Levenshtein-based similarity 0..1 */
@@ -4319,7 +4325,7 @@ function upgradeProfile(p) {
   const d = {
     xp: 0, streak: 0, bestStreak: 0, lastDay: null, today: { day: null, xp: 0 }, dailyGoal: 50,
     sound: true, autoVoice: true, showEnglish: true, hearts: 5, heartAt: Date.now(), unlimitedHearts: false,
-    gems: 50, freezes: 0, quests: null, micReady: false, myLang: 'en',
+    gems: 50, freezes: 0, quests: null, micReady: false, myLang: window.I18N && I18N.BN ? 'bn' : 'en',
     stats: {}, achievements: {}, jokes: [], langs: {}
   };
   for (const k in d) if (p[k] === undefined) p[k] = d[k];
@@ -4336,10 +4342,20 @@ function LS(p = P(), code = p.lang) {
 const course = () => COURSES[P().lang];
 
 /* Look-up tables for vocabulary items */
+/* Bangla mode: meanings, pronunciation and notes in Bangla (i18n.js). */
+if (window.I18N) I18N.prepCourses(COURSES);
 const VOCAB_INDEX = {};
 for (const c of Object.values(COURSES)) for (const u of [...c.letterUnits, ...c.units]) for (const w of (u.words || [])) VOCAB_INDEX[w.id] ||= { ...w, lang: c.code, unit: u.id };
-const vocabPool = c => [...c.units, ...c.letterUnits].flatMap(u => u.words || []);
-const unitList = (c, track) => track === 'letters' ? c.letterUnits : c.units;
+/* Quran & prayer track (quran.js): Arabic only, its own path beside the alphabet, always free. */
+if (window.QURAN_AR && COURSES.ar) {
+  const Q = QURAN_AR(!!(window.I18N && I18N.BN)), c = COURSES.ar;
+  c.quranInfo = Q; c.quranSections = Q.sections;
+  c.quranUnits = Q.units.map((u, i) => Object.assign(u, { index: i, track: 'quran', lang: 'ar', story: null, culture: null, poolC: [], poolV: [] }));
+  c.quranUnits.forEach(u => u.words.forEach(w => { w.id = `ar:${w.t}`; w.pic = ''; VOCAB_INDEX[w.id] ||= { ...w, lang: 'ar', unit: u.id }; }));
+}
+const QPOOL = { on: false };                                   // true while a Quran & prayer lesson is being built
+const vocabPool = c => (QPOOL.on && c.quranUnits ? c.quranUnits : [...c.units, ...c.letterUnits]).flatMap(u => u.words || []);
+const unitList = (c, track) => track === 'letters' ? c.letterUnits : track === 'quran' ? (c.quranUnits || []) : c.units;
 
 /** All learned words of one language as [{t,r,en,box}] (lesson SRS + chat words, de-duplicated by text) */
 function learnedWords(p, code) {
@@ -4381,7 +4397,7 @@ function normEn(s) {
     .replace(/(\d),(\d)/g, '$1$2')
     .replace(/\bit's\b/g, 'it is').replace(/\bi'm\b/g, 'i am').replace(/\bdon't\b/g, 'do not').replace(/\bisn't\b/g, 'is not')
     .replace(/\bthat's\b/g, 'that is').replace(/\bwhat's\b/g, 'what is').replace(/\bi'll\b/g, 'i will').replace(/\byou're\b/g, 'you are')
-    .replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+    .replace(/[^a-z0-9'\u0980-\u09FF ]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
 }
 
 /* ---------- 5. Spaced repetition (Leitner boxes 1–5) ---------- */
@@ -4660,7 +4676,7 @@ const Voice = {
         u.rate = plainEn ? 1 : Math.max(.5, Math.min(2, rate * (prof.rate || 1) * (e ? e.r : 1)));
         u.pitch = plainEn ? 1 : Math.max(0, Math.min(2, (prof.pitch || 1) * (e ? e.p : 1)));
         u.volume = Math.max(.1, Math.min(1, (prof.volume ?? 1) * (e ? e.v : 1)));
-        if (useVoice) { const v = this.find(lang, /^en/i.test(lang) ? 0 : (prof.pick || 0)); if (v) u.voice = v; else this.warn(lang, `No ${({ ko: 'Korean', ar: 'Arabic', es: 'Spanish', fr: 'French', de: 'German', ja: 'Japanese', zh: 'Chinese' })[lang.slice(0, 2)] || lang} voice on this device. Install one in your phone’s language settings (Text-to-speech), or add a Gemini key in Me for studio voices.`); }
+        if (useVoice) { const v = this.find(lang, /^en/i.test(lang) ? 0 : (prof.pick || 0)); if (v) u.voice = v; else this.warn(lang, `No ${({ ko: 'Korean', ar: 'Arabic', es: 'Spanish', fr: 'French', de: 'German', ja: 'Japanese', zh: 'Chinese', en: 'English' })[lang.slice(0, 2)] || lang} voice on this device. Install one in your phone’s language settings (Text-to-speech), or add a Gemini key in Me for studio voices.`); }
         return u;
       };
       const say = useVoice => {
@@ -4847,7 +4863,7 @@ const Tutor = {
       this.push({ who: 'tutor', mood: 'happy', quip: fill(pick(mc.help), lines), ...model });
       return this.suggest(chips);
     }
-    const latin = isLatin(text) && !isLatinLang(P().lang);
+    const latin = isLatin(text) && !latinTarget(P().lang);
     const tests = latin ? step.okRom.map(p => new RegExp(p)).map(re => re.test(romanNorm(text)))
                         : step.ok.map(p => new RegExp(normPattern(p))).map(re => re.test(norm(text)));
     let ok = tests.some(Boolean) || (!latin && chips.some(c => similarity(norm(c.t), norm(text)) >= .75));
@@ -5304,8 +5320,8 @@ const Buddy = {
   judgeOffline(text, voice) {
     const g = this.state(), it = g.cur, c = course(), lang = c.name;
     const alts = voice && voice.length ? voice : [text];
-    const latin = isLatin(text) && !isLatinLang(c.code);
-    if (looksEnglish(text) && similarity(romanNorm(text), romanNorm(it.r || it.t)) < .6)
+    const latin = isLatin(text) && !latinTarget(c.code);
+    if (c.code !== 'en' && looksEnglish(text) && similarity(romanNorm(text), romanNorm(it.r || it.t)) < .6)
       return { verdict: 'english', line: fill(pick(BUDDY_LINES.english), { lang }) };
     let score = 0, best = alts[0];
     for (const a of alts) {
@@ -5810,7 +5826,7 @@ Access.allows = function (what, ctx) {
   if (s.mode === 'local' || s.mode === 'premium' || s.mode === 'owner') return true;
   if (!s.ok) return false;
   const p = P(), t = dayKey();
-  if (what === 'season') return !ctx || ctx.track === 'letters' || (ctx.s || 0) < TRIAL.seasons;
+  if (what === 'season') return !ctx || ctx.track === 'letters' || ctx.track === 'quran' || (ctx.s || 0) < TRIAL.seasons;
   if (what === 'drill') return TRIAL.drills.includes(ctx);
   if (what === 'call') return !!TRIAL.callBoo;
   if (what === 'talk') { if (!p) return true; if (!p.talkDay || p.talkDay.day !== t) p.talkDay = { day: t, n: 0 }; return p.talkDay.n < TRIAL.talkPerDay; }
@@ -6892,6 +6908,8 @@ const DAYPARTS = {
   night: { name: 'Night', from: 21, to: 29, mood: 'Late snacks and good nights.' }
 };
 const NP = (t, r, en, when) => ({ t, r, en, when });
+/** One-letter weekday labels, Sunday first (Bangla in Bangla mode). */
+const WEEK_LETTERS = window.I18N && I18N.BN ? ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'শুক্র', 'শনি'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const MOMENTS = {
   ko: {
     morning: [
@@ -7199,14 +7217,18 @@ const Theme = {   // light only
 Theme.apply();
 const LATIN_LANGS = ['es', 'fr', 'de'];
 const isLatinLang = code => LATIN_LANGS.includes(code);
+/* Latin-script targets, English included (English keeps its Bangla pronunciation line, so it is not in LATIN_LANGS). */
+const latinTarget = code => isLatinLang(code) || code === 'en';
 const BRAND_SVG = `<span class="brand-boo" aria-hidden="true">${mascotSVG('mandu', 'peek')}</span>`;
 const SPEAKABOO_VERSION = '2026.11.20-a';
 const ICON_BANANA = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7c-9 0-13 6-13 12s5 9 13 9 13-3 13-9S25 7 16 7z" fill="#FF8A1F" stroke="#B3500A" stroke-width="2"/><path d="M16 7c-3 4-3 17 0 21M16 7c3 4 3 17 0 21" fill="none" stroke="#B3500A" stroke-width="1.6"/><path d="M16 7q0-4 4-5" stroke="#4B7A2A" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M10 16l3 3-4 0zM22 16l-3 3 4 0z M11 22q5 4 10 0" fill="#2A1450" stroke="#2A1450" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 const ICON_LEAFY = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c-7 0-10 6-10 11v14l4-3 3 3 3-3 3 3 3-3 4 3V14c0-5-3-11-10-11z" fill="#B7FFD1" stroke="#2EA86B" stroke-width="2" stroke-linejoin="round"/><circle cx="12.500" cy="14" r="2.200" fill="#123"/><circle cx="19.500" cy="14" r="2.200" fill="#123"/></svg>`;
 const UI = { tab: 'now', manage: false, creating: false, confirmDel: null, draft: { name: '', mascot: 'mandu', lang: 'ko' }, meConfirm: null };
-const attrs = c => `lang="${c.code}" dir="${c.dir}"`;
+const attrs = c => `lang="${c.code === 'en' ? 'en-GB' : c.code}" dir="${c.dir}"`;
+/** The English course's own lines (en-GB), as opposed to Boo's English chatter. */
+const enTarget = lang => /^en-GB$/i.test(lang || '') && (() => { try { return course().code === 'en'; } catch (e) { return false; } })();
 const IN_ARTIFACT = !!window.claude;                              // opened inside claude.ai (mic blocked there)
-const APP_URL = window.SPEAKABOO_APP_URL || '';                        // the hosted app link (set at build time)
+const APP_URL = location.protocol === 'https:' && !window.claude ? location.origin + location.pathname : (window.SPEAKABOO_APP_URL || ''); // the live link: wherever the app is hosted now
 const IS_STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let installPrompt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
@@ -7375,9 +7397,9 @@ function createFormHTML(first) {
     <div class="field"><span>Pick your tutor</span><div class="pick-grid">
       ${MASCOT_ORDER.map(k => `<button type="button" class="pick" data-m="${k}" aria-pressed="${k === dr.mascot}"><div class="mascot" data-pick-art="${k}"></div><b>${MASCOTS[k].name}</b><small>${MASCOTS[k].tagline}</small></button>`).join('')}
     </div></div>
-    <label class="field"><span>My language <small class="muted">(for translations when you get stuck)</small></span><select class="input" id="p-mylang">${MY_LANGS.map(([c, n]) => `<option value="${c}" ${c === (dr.myLang || 'en') ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="field"><span>My language <small class="muted">(for translations when you get stuck)</small></span><select class="input" id="p-mylang">${MY_LANGS.map(([c, n]) => `<option value="${c}" ${c === (dr.myLang || (window.I18N && I18N.BN ? 'bn' : 'en')) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <div class="field"><span>Start with</span><div class="seg">
-      ${Object.values(COURSES).map(c => `<button type="button" data-l="${c.code}" aria-pressed="${c.code === dr.lang}">${c.name} <span class="n script" ${attrs(c)} style="font-family:${c.font}">${c.native}</span>${c.status === 'preview' ? '<span class="tag">Preview</span>' : ''}</button>`).join('')}
+      ${Object.values(COURSES).filter(EN_OFFERED).map(c => `<button type="button" data-l="${c.code}" aria-pressed="${c.code === dr.lang}">${c.name} <span class="n script" ${attrs(c)} style="font-family:${c.font}">${c.native}</span>${c.status === 'preview' ? '<span class="tag">Preview</span>' : ''}</button>`).join('')}
     </div></div>
     <div class="p-row">${first ? '<span></span>' : '<button type="button" class="btn ghost" id="p-cancel">Cancel</button>'}<button class="btn primary" type="submit">Start learning</button></div>
   </form>`;
@@ -7408,8 +7430,8 @@ function showProfiles() { Store.data.active = null; Store.save(); UI.manage = fa
 /* =====================================================================
    APP SHELL & NAVIGATION
    ===================================================================== */
-const TABS = [['now', 'Today', 'sunI'], ['learn', 'Manor', 'route'], ['letters', 'Letters', 'letters'], ['chat', 'Haunts', 'chat'], ['practice', 'Train', 'bag'], ['quests', 'Passport', 'target'], ['profile', 'Me', 'user']];
-const NAV_HIDDEN = ['letters', 'quests'];
+const TABS = [['now', 'Today', 'sunI'], ['learn', 'Manor', 'route'], ['letters', 'Letters', 'letters'], ['quran', 'Quran & prayer', 'letters'], ['chat', 'Haunts', 'chat'], ['practice', 'Train', 'bag'], ['quests', 'Passport', 'target'], ['profile', 'Me', 'user']];
+const NAV_HIDDEN = ['letters', 'quran', 'quests'];
 
 function enterApp(id) {
   Store.data.active = id; Store.save();
@@ -7433,7 +7455,7 @@ function loadScriptFont(code) {
 function setLang(code) {
   closeSheet(); if (P().lang === code) return;
   P().lang = code; Store.save(); applyLang(); renderChrome(); showTab(UI.tab);
-  Mascot.set('cheer', ({ ar: 'مرحبا! Arabic mode. Right to left, here we go.', es: '¡Hola! Spanish mode on. ¡Vamos!', ko: '안녕하세요! Korean mode on.', fr: 'Bonjour ! French mode on.', de: 'Hallo! German mode on.', ja: 'こんにちは！ Japanese mode on.', zh: '你好！ Chinese mode on.' })[code]); toast(`Meet the ${COURSES[code].name} crew: ${CULTURE_CAST[code].map(k => MASCOTS[k].name).join(', ')}`);
+  Mascot.set('cheer', ({ ar: 'مرحبا! Arabic mode. Right to left, here we go.', es: '¡Hola! Spanish mode on. ¡Vamos!', ko: '안녕하세요! Korean mode on.', fr: 'Bonjour ! French mode on.', de: 'Hallo! German mode on.', ja: 'こんにちは！ Japanese mode on.', zh: '你好！ Chinese mode on.', en: 'Hello! English mode on.' })[code]); toast(`Meet the ${COURSES[code].name} crew: ${CULTURE_CAST[code].map(k => MASCOTS[k].name).join(', ')}`);
 }
 function statsHTML(p) {
   const live = p.lastDay === dayKey(), h = Hearts.left(p);
@@ -7447,7 +7469,7 @@ function langChipHTML() {
 }
 function renderChrome() {
   const p = P(); if (!p || $('#app').hidden) return;
-  const navBtns = cls => TABS.filter(([id]) => !NAV_HIDDEN.includes(id)).map(([id, label, ic]) => `<button class="${cls}" data-tab="${id}" ${(UI.tab === 'letters' ? 'learn' : UI.tab) === id ? 'aria-current="page"' : ''}>${ICON[ic]}<span>${label}</span></button>`).join('');
+  const navBtns = cls => TABS.filter(([id]) => !NAV_HIDDEN.includes(id)).map(([id, label, ic]) => `<button class="${cls}" data-tab="${id}" ${(UI.tab === 'letters' || UI.tab === 'quran' ? 'learn' : UI.tab) === id ? 'aria-current="page"' : ''}>${ICON[ic]}<span>${label}</span></button>`).join('');
   $('#rail').innerHTML = `<div class="logo">${BRAND_SVG}<span>GabBoo<small>Peek. Speak. Repeat.</small></span></div>${navBtns('nav-i')}
     <button class="who-btn" data-tab="profile"><div class="mascot" data-art="${p.mascot}"></div><span><b>${esc(p.name)}</b><small>My profile</small></span></button>`;
   $('#topbar').innerHTML = `${langChipHTML()}<span class="spacer"></span>${statsHTML(p)}`;
@@ -7469,8 +7491,8 @@ function showTab(tab) {
   UI.tab = tab;
   TABS.forEach(([id]) => { $('#tab-' + id).hidden = id !== tab; });
   const sec = $('#tab-' + tab); if (sec) { sec.classList.remove('tab-in'); void sec.offsetWidth; sec.classList.add('tab-in'); }
-  $$('[data-tab]').forEach(b => { if (b.dataset.tab === (tab === 'letters' ? 'learn' : tab === 'quests' ? 'profile' : tab)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  ({ now: renderNow, learn: renderLearn, letters: renderLetters, practice: renderPractice, chat: renderChat, quests: renderQuests, profile: renderProfile })[tab]();
+  $$('[data-tab]').forEach(b => { if (b.dataset.tab === (tab === 'letters' || tab === 'quran' ? 'learn' : tab === 'quests' ? 'profile' : tab)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  ({ now: renderNow, learn: renderLearn, letters: renderLetters, quran: () => renderPath('quran'), practice: renderPractice, chat: renderChat, quests: renderQuests, profile: renderProfile })[tab]();
 }
 function questHTML(q) {
   return `<div class="quest ${q.done ? 'done' : ''}"><div class="qi">${q.done ? ICON.check : ICON.target}</div>
@@ -7481,7 +7503,7 @@ function questHTML(q) {
    LEARN PATH & LETTERS PATH (same renderer, two tracks)
    ===================================================================== */
 const UNIT_COLORS = 4;
-function findUnit(uid) { const c = course(); return [...c.units, ...c.letterUnits].find(x => x.id === uid); }
+function findUnit(uid) { const c = course(); return [...c.units, ...c.letterUnits, ...(c.quranUnits || [])].find(x => x.id === uid); }
 function unitUnlocked(u) { if (Tester.on()) return true; const us = unitList(course(), u.track); return u.index === 0 || unitProgress(P(), course().code, us[u.index - 1].id) >= UNIT_LESSONS; }
 function currentLesson(track = 'main') {
   const c = course(), p = P();
@@ -7528,13 +7550,14 @@ function mansionHTML(units, sections, cur, p, c) {
 function renderLearn() { renderPath('main'); }
 function renderLetters() { renderPath('letters'); }
 function renderPath(track) {
-  const c = course(), p = P(), tab = $(track === 'letters' ? '#tab-letters' : '#tab-learn');
-  const units = unitList(c, track), sections = track === 'letters' ? c.letterSections : c.sections;
+  const c = course(), p = P(), tab = $(track === 'letters' ? '#tab-letters' : track === 'quran' ? '#tab-quran' : '#tab-learn');
+  const units = unitList(c, track), sections = track === 'letters' ? c.letterSections : track === 'quran' ? c.quranSections : c.sections;
   const showInstall = track === 'main' && !IS_STANDALONE && !IN_ARTIFACT && !p.hideInstall && innerWidth < 900;
   let html = `<div class="pad metro">${false && showInstall ? `<div class="install-banner">${ICON.download}<p>Add GabBoo to your home screen</p><button class="btn primary sm" data-install>Install</button><button class="icon-btn" data-hide-install aria-label="Dismiss">${ICON.x}</button></div>` : ''}`;
-  if (track === 'letters') html += `<div class="skip-card letters-intro"><div class="mascot" data-li-m></div><div><b>${({ ko: 'Learn to read Hangeul', ar: 'Learn the Arabic script', es: 'Master Spanish sounds' })[c.code]} (optional)</b><small>Do these whenever you like. The main course shows ${c.code === 'es' ? 'pronunciation hints' : 'romanization'} everywhere, so you never have to finish this first.</small><button class="btn primary sm" data-adventure="LETTER_EXPLORER" style="margin-top:8px">Play Letter Explorer</button></div></div>`;
+  if (track === 'letters') html += `<div class="skip-card letters-intro"><div class="mascot" data-li-m></div><div><b>${({ ko: 'Learn to read Hangeul', ar: 'Learn the Arabic script', es: 'Master Spanish sounds', en: 'Learn the English alphabet' })[c.code] || 'Letters and sounds'} (optional)</b><small>Do these whenever you like. The main course shows ${c.code === 'es' || c.code === 'en' ? 'pronunciation hints' : 'romanization'} everywhere, so you never have to finish this first.</small><button class="btn primary sm" data-adventure="LETTER_EXPLORER" style="margin-top:8px">Play Letter Explorer</button></div></div>`;
   if (track === 'main') html += trialBannerHTML() + journeyHeadHTML();
-  if (c.letterUnits.length) html += `<div class="seg track-seg" role="tablist"><button role="tab" data-tab="learn" class="${track === 'main' ? 'on' : ''}">Course</button>${lettersOpen() ? `<button role="tab" data-tab="letters" class="${track === 'letters' ? 'on' : ''}">${c.code === 'ko' ? 'Hangeul' : c.code === 'ar' ? 'Alphabet' : 'Sounds'}</button>` : `<button role="tab" class="locked" data-letters-locked>${ICON.lock || ''}${c.code === 'ko' ? 'Hangeul' : 'Alphabet'}</button>`}</div>`;
+  if (track === 'quran') html += `<div class="skip-card letters-intro quran-intro" data-noi18n><div class="mascot" data-li-m></div><div><b>${esc(c.quranInfo.label)}</b><small>${esc(c.quranInfo.intro)}</small><small class="q-voice">${esc(c.quranInfo.voiceNote)}</small></div></div>`;
+  if (c.letterUnits.length) html += `<div class="seg track-seg" role="tablist"><button role="tab" data-tab="learn" class="${track === 'main' ? 'on' : ''}">Course</button>${lettersOpen() ? `<button role="tab" data-tab="letters" class="${track === 'letters' ? 'on' : ''}">${c.code === 'ko' ? 'Hangeul' : c.code === 'ar' || c.code === 'en' ? 'Alphabet' : 'Sounds'}</button>` : `<button role="tab" class="locked" data-letters-locked>${ICON.lock || ''}${c.code === 'ko' ? 'Hangeul' : 'Alphabet'}</button>`}${(c.quranUnits || []).length ? `<button role="tab" data-tab="quran" class="${track === 'quran' ? 'on' : ''}" data-noi18n>${esc(c.quranInfo.label)}</button>` : ''}</div>`;
 
   let lastS = -1;
   const cur = currentLesson(track);
@@ -7563,7 +7586,7 @@ function renderPath(track) {
     }
     html += `</div></section>`;
   });
-  html += `<p class="unit-end">${track === 'letters' ? 'That’s the whole alphabet season.' : 'New chapters are on the way. Meanwhile, Talk and Practice keep your streak alive.'}</p></div>`;
+  html += `<p class="unit-end">${track === 'quran' ? 'More suras and duas are on the way.' : track === 'letters' ? 'That’s the whole alphabet season.' : 'New chapters are on the way. Meanwhile, Talk and Practice keep your streak alive.'}</p></div>`;
   tab.innerHTML = html;
   $$('[data-path-m]', tab).forEach(el => paintMascot(el, el.dataset.pathM, el.dataset.mood, false));
   $$('[data-tm]', tab).forEach(el => paintMascot(el, el.dataset.tm, 'happy', false));
@@ -7653,10 +7676,11 @@ function openGuide(uid) {
    ===================================================================== */
 const EN_PROPER = new Set();
 for (const c of Object.values(COURSES)) for (const u of c.units) for (const s of (u.sentences || [])) s.en.replace(/[.!?]|,(?!\d)/g, '').split(' ').slice(1).forEach(w => { if (/^[A-Z]/.test(w) && w !== 'I') EN_PROPER.add(w); });
-const enTokens = s => s.replace(/[.!?]|,(?!\d)/g, '').split(' ').filter(Boolean).map((w, i) => (i === 0 && w !== 'I' && !EN_PROPER.has(w)) ? w.toLowerCase() : w);
+const enTokens = s => s.replace(/[.!?।]|,(?!\d)/g, '').split(' ').filter(Boolean).map((w, i) => (i === 0 && w !== 'I' && !EN_PROPER.has(w)) ? w.toLowerCase() : w);
 const koTokens = s => s.replace(/[.,!?¿¡،؟]/g, '').split(' ').filter(Boolean);
 function decompose(ch) { const c = ch.charCodeAt(0) - 0xAC00; if (c < 0 || c > 11171) return null; return { i: HG.I[Math.floor(c / 588)], m: HG.M[Math.floor(c % 588 / 28)], f: HG.F[c % 28] }; }
-const allSentences = () => course().units.flatMap(u => u.sentences || []);
+/* Sentences for tile decoys: a Quran & prayer lesson only mixes in other Quran lines. */
+const allSentences = () => { const c = course(), q = QPOOL.on || (typeof Runner === 'object' && Runner.meta && Runner.meta.unit && Runner.meta.unit.track === 'quran'); return ((q && c.quranUnits) || c.units).flatMap(u => u.sentences || []); };
 const unitsUpTo = u => unitList(course(), u.track).slice(0, u.index + 1);
 /** A cast member other than the learner's own tutor, so lessons feel like meeting people. */
 /** Characters from the language’s own culture (never the learner’s chosen tutor). */
@@ -7694,7 +7718,7 @@ const EX = {
   readWord: (w, pool) => ({ kind: 'mcq', q: 'How do you read this word?', prompt: { text: w.t, script: true, pic: w.pic }, options: optionsFrom(pool, w, x => x.r), answer: w.r, srsId: w.id, sayAfter: w.t, teach: `${w.t} = ${w.r}, "${w.en}"` }),
   toTarget: (w, pool) => ({ kind: 'mcq', q: askQ('say', w), prompt: { pic: w.pic }, options: optionsFrom(pool, w, x => x.t), optScript: true, optRom: pool, speakOpts: true, answer: w.t, answerRom: w.r, srsId: w.id, teach: `${w.t} (${w.r})` }),
   listenWord: (w, pool) => ({ kind: 'mcq', q: askQ('hear', w), prompt: { audio: w.t }, options: optionsFrom(pool, w, x => cleanEn(x.en)), answer: cleanEn(w.en), srsId: w.id, teach: `${w.t} (${w.r}) = ${w.en}` }),
-  matchWords: ws => { const key = w => cleanEn(w.en).toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/^(i ?m|i am|it ?s|im) /, '').trim(), seen = new Set();
+  matchWords: ws => { const key = w => cleanEn(w.en).toLowerCase().replace(/[^a-z0-9\u0980-\u09FF ]/g, '').replace(/^(i ?m|i am|it ?s|im) /, '').trim(), seen = new Set();
     const uniq = ws.filter(w => { const k = key(w); if (seen.has(k)) return false; seen.add(k); return true; });
     return { kind: 'match', pairs: uniq.map(w => ({ k: key(w), a: w.t, r: w.r, b: cleanEn(w.en), say: w.t })), aScript: true }; },
   pickPic: (w, pool) => ({ kind: 'pics', w, options: shuffle([w, ...shuffle(pool.filter(x => x.pic && x.pic !== w.pic && x.en !== w.en)).slice(0, 3)]), srsId: w.id }),
@@ -8022,7 +8046,7 @@ const Runner = {
     m.innerHTML = `<div class="panel"><div class="mascot" id="ho-m"></div><h3>You ran out of hearts</h3>
       <p>Say a few phrases out loud to earn one back. Or wait ${mins} min for a free one.</p>
       <button class="btn primary" id="ho-practice">Say it to earn a heart</button>
-      <button class="btn gold" id="ho-refill" ${p.gems >= 100 ? '' : 'disabled'}>Refill hearts · 100 gems</button>
+      <button class="btn gold" id="ho-refill" ${p.gems >= 100 ? '' : 'disabled'}>Refill hearts · 100 gems${p.gems >= 100 ? '' : ` (you have ${p.gems})`}</button>
       <button class="btn ghost" id="ho-quit">Quit lesson</button></div>`;
     paintMascot($('#ho-m'), p.mascot, 'shocked');
     $('#ho-practice').onclick = () => { m.hidden = true; this.close(); startPractice('speak'); };
@@ -8341,14 +8365,14 @@ const RENDER = {
     const c = course(), b = step.b, [pre, post] = b.t.split('__');
     el.innerHTML = `<p class="q">${step.retry ? '<span class="badge-new" style="margin-right:8px">Previous mistake</span>' : ''}Fill in the blank</p><p class="muted" style="margin:-10px 0 0;font-weight:700">${esc(b.en)}</p>
       <div class="blank-sent script" ${attrs(c)}>${esc(pre)}<span class="gap" id="gap">&nbsp;</span>${esc(post || '')}</div>
-      ${romFor(b.t.replace('__', b.answer)) ? `<small class="blank-rom">${esc(romFor(b.t.replace('__', b.answer)))}</small>` : ''}
+      ${blankRom(b) ? `<small class="blank-rom">${esc(blankRom(b))}</small>` : ''}
       <div class="chips">${shuffle(b.options).map(o => `<button class="wt script" ${attrs(c)} data-o="${esc(o)}">${esc(o)}${romSub(o)}</button>`).join('')}</div>`;
     const answer = x => {
       if (R.locked || !x) return; const sel = x.dataset.o;
       $$('[data-o]', el).forEach(y => y.classList.toggle('sel', y === x)); const g = $('#gap', el); g.textContent = sel; g.classList.add('filled');
       const ok = sel === b.answer, full = b.t.replace('__', b.answer);
       g.classList.add(ok ? 'good' : 'bad');
-      if (/[가-힣ا-ي]/.test(full) && !/^\d/.test(full)) Voice.speak(full.replace(/→.*/, '').replace(/=.*/, ''));
+      if ((/[가-힣ا-ي]/.test(full) || c.code === 'en') && !/^\d/.test(full)) Voice.speak(full.replace(/→.*/, '').replace(/=.*/, ''));
       R.grade(ok, { you: sel, show: { t: full, en: b.en }, why: b.why });
     };
     $$('[data-o]', el).forEach(x => x.onclick = () => answer(x));
@@ -8638,7 +8662,7 @@ function renderProfile() {
       <label class="row">Tutor reads lines aloud<input type="checkbox" class="toggle" id="me-voice" ${p.autoVoice ? 'checked' : ''}></label>
       <label class="row">Show English in chat<input type="checkbox" class="toggle" id="me-en" ${p.showEnglish ? 'checked' : ''}></label>
     </div>
-    ${!isLatinLang(c.code) ? `<div class="card settings"><h3>Writing</h3><p class="note">GabBoo starts by ear: pronunciation first, ${esc(c.name)} script as a sneak peek. After Part 1 the script takes the lead.</p>
+    ${!latinTarget(c.code) ? `<div class="card settings"><h3>Writing</h3><p class="note">GabBoo starts by ear: pronunciation first, ${esc(c.name)} script as a sneak peek. After Part 1 the script takes the lead.</p>
       <label class="row">Show<select id="script-mode">${[['auto', 'Automatic (recommended)'], ['sound', 'Sounds first'], ['script', 'Script first']].map(([v, l]) => `<option value="${v}" ${(p.scriptMode || 'auto') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>` : ''}
     <div class="card settings" id="ai-panel"><h3>Chat tutor brain</h3>
       <p class="note">Now using: <b>${esc(Tutor.label())}</b>. Claude works when GabBoo is opened inside claude.ai. Anywhere else, paste a free Gemini key from Google AI Studio. Offline scenes always work.</p>
@@ -8679,7 +8703,7 @@ function renderProfile() {
   const saveAI = () => { Tutor.pickBrain(); Store.save(); renderProfile(); };
   $('#ai-provider').onchange = e => { ai.provider = e.target.value; saveAI(); };
   $('#ai-studio') && ($('#ai-studio').onchange = e => { ai.studio = e.target.value === 'on'; Studio.failed = 0; saveAI(); });
-  $('#voice-test') && ($('#voice-test').onclick = async () => { const l = { ko: ['안녕! 나는 레오야!', '어서 오세요.', '천천히 하세요.'], ar: ['أهلا! أنا ليو!', 'أهلا وسهلا.', 'على مهلك يا ابني.'], es: ['¡Hola! ¡Soy Leo!', 'Bienvenido.', 'Tranquilo, hijo.'] }[c.code]; await Voice.speakThen(l[0], c.tts, .95, { id: 'voice_leo_04', emotion: 'excited' }); await Voice.speakThen(l[1], c.tts, .95, { id: 'voice_sophia_02', emotion: 'sarcastic' }); await Voice.speakThen(l[2], c.tts, .9, { id: 'voice_hiro_01', emotion: 'warm' }); });
+  $('#voice-test') && ($('#voice-test').onclick = async () => { const l = { ko: ['안녕! 나는 레오야!', '어서 오세요.', '천천히 하세요.'], ar: ['أهلا! أنا ليو!', 'أهلا وسهلا.', 'على مهلك يا ابني.'], es: ['¡Hola! ¡Soy Leo!', 'Bienvenido.', 'Tranquilo, hijo.'], en: ['Hello! I’m Leo!', 'Welcome.', 'Take it easy.'] }[c.code] || c.units.flatMap(u => u.sentences || []).slice(0, 3).map(x => x.t); await Voice.speakThen(l[0], c.tts, .95, { id: 'voice_leo_04', emotion: 'excited' }); await Voice.speakThen(l[1], c.tts, .95, { id: 'voice_sophia_02', emotion: 'sarcastic' }); await Voice.speakThen(l[2], c.tts, .9, { id: 'voice_hiro_01', emotion: 'warm' }); });
   $('#script-mode') && ($('#script-mode').onchange = e => { p.scriptMode = e.target.value; Store.save(); applyScriptMode(); toast(e.target.value === 'script' ? 'Script first' : e.target.value === 'sound' ? 'Sounds first' : 'Automatic'); });
   $('#ai-key').onchange = e => { ai.geminiKey = e.target.value.trim(); saveAI(); };
   $('#ai-model').onchange = e => { ai.geminiModel = e.target.value.trim() || 'gemini-2.5-flash'; Store.save(); };
@@ -8704,7 +8728,7 @@ function streakSheet() {
 }
 function langSheet() {
   openSheet(`<div class="sheet-head"><h2>My courses</h2><button class="icon-btn" data-close aria-label="Close">${ICON.x}</button></div>
-    ${Object.values(COURSES).map(c => `<button class="lang-opt" data-lang="${c.code}" aria-pressed="${P().lang === c.code}"><span class="flag script" ${attrs(c)} style="font-family:${c.font}">${c.flag}</span><span>${c.name} <span class="script" ${attrs(c)} style="font-family:${c.font};font-weight:600">${c.native}</span><small>${c.level} · ${c.units.length} units${c.letterUnits.length ? ' + letters' : ''}${c.status === 'preview' ? ' · preview' : ''}</small></span></button>`).join('')}`);
+    ${Object.values(COURSES).filter(EN_OFFERED).map(c => `<button class="lang-opt" data-lang="${c.code}" aria-pressed="${P().lang === c.code}"><span class="flag script" ${attrs(c)} style="font-family:${c.font}">${c.flag}</span><span>${c.name} <span class="script" ${attrs(c)} style="font-family:${c.font};font-weight:600">${c.native}</span><small>${c.level} · ${c.units.length} units${c.letterUnits.length ? ' + letters' : ''}${c.status === 'preview' ? ' · preview' : ''}</small></span></button>`).join('')}`);
 }
 async function installApp() {
   if (installPrompt) { installPrompt.prompt(); const r = await installPrompt.userChoice.catch(() => null); installPrompt = null; if (r?.outcome === 'accepted') toast('Installed! Open GabBoo from your home screen.'); return; }
@@ -8958,7 +8982,7 @@ function renderTalk() {
 document.addEventListener('click', e => { const o = e.target.closest && e.target.closest('[data-tk-open]'); if (o) Talk.open(o.dataset.tkOpen); });
 renderChat = renderTalk;
 /* English is never spoken aloud: device English voices sound robotic, and every English line is on screen. */
-{ const _play = Voice.play.bind(Voice); Voice.play = function (text, lang, ...rest) { if (/^en/i.test(lang || '')) return Promise.resolve(); return _play(text, lang, ...rest); }; }
+{ const _play = Voice.play.bind(Voice); Voice.play = function (text, lang, ...rest) { if (/^en/i.test(lang || '') && !enTarget(lang)) return Promise.resolve(); return _play(text, lang, ...rest); }; }
 
 /* One home for each thing: Today = phrases + Continue, Journey = course, Scenes = role-play, Pocket = practice (no repeats). */
 {
@@ -9139,7 +9163,7 @@ function gameChrome() {
     <button class="bn" data-tab="profile">${GI.me}<span>Me</span></button>`;
   markNav(UI.tab);
 }
-function markNav(t) { $$('#bnav .bn').forEach(b => { if (b.dataset.tab === t || (t === 'letters' && b.dataset.tab === 'learn')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }
+function markNav(t) { $$('#bnav .bn').forEach(b => { if (b.dataset.tab === t || ((t === 'letters' || t === 'quran') && b.dataset.tab === 'learn')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }
 {
   const _rc = renderChrome; renderChrome = function () { _rc.apply(this, arguments); gameChrome(); };
   const _st2 = showTab; showTab = function (t, ...r) { const out = _st2.call(this, t, ...r); markNav(t); return out; };
@@ -9287,7 +9311,7 @@ renderProfile = function () {
     <section class="me-sec"><h2>Learning</h2>
       <label class="set-row">Daily goal<select id="me-goal">${[20, 50, 100, 150].map(g => `<option value="${g}" ${(p.dailyGoal || 50) === g ? 'selected' : ''}>${g} XP</option>`).join('')}</select></label>
       <label class="set-row">My language<select id="me-mylang">${MY_LANGS.map(([cc, n]) => `<option value="${cc}" ${cc === my ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      ${isLatinLang(c.code) ? '' : `<label class="set-row">Show first<select id="me-script">${[['auto', 'Automatic'], ['sound', 'Sound first'], ['script', 'Script first']].map(([v, l]) => `<option value="${v}" ${sm === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`}
+      ${latinTarget(c.code) ? '' : `<label class="set-row">Show first<select id="me-script">${[['auto', 'Automatic'], ['sound', 'Sound first'], ['script', 'Script first']].map(([v, l]) => `<option value="${v}" ${sm === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`}
       <label class="set-row">Boo speaks lines aloud<input type="checkbox" class="toggle" id="me-voice" ${p.autoVoice ? 'checked' : ''}></label></section>
     <section class="me-sec"><h2>Reminders</h2>
       <label class="set-row">Daily reminder<input type="checkbox" class="toggle" id="me-rem" ${rm.on ? 'checked' : ''}></label>
@@ -9401,7 +9425,7 @@ function streakCardHTML(p) {
   const st = liveStreak(p), goal = p.dailyGoal || 50, tx = todayXP(p), pct = Math.min(100, Math.round(tx / goal * 100)), done = tx >= goal, today = new Date();
   const lastKey = p.lastDay, from = new Date(); if (lastKey) { const [y, m, d] = lastKey.split('-').map(Number); from.setFullYear(y, m - 1, d); }
   const dots = Array.from({ length: 7 }, (_, i) => { const d = new Date(today); d.setDate(today.getDate() - 6 + i); const diff = Math.round((from - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000), on = st > 0 && diff >= 0 && diff < st, isToday = i === 6;
-    return `<span class="wk ${on ? 'on' : ''} ${isToday ? 'today' : ''}"><i>${on ? '✓' : ''}</i><small>${'SMTWTFS'[d.getDay()]}</small></span>`; }).join('');
+    return `<span class="wk ${on ? 'on' : ''} ${isToday ? 'today' : ''}"><i>${on ? '✓' : ''}</i><small>${WEEK_LETTERS[d.getDay()]}</small></span>`; }).join('');
   const msg = st === 0 ? 'Start a streak today. Boo is waiting!' : done ? `Goal done! ${st}-day streak. See you tomorrow.` : st >= 7 ? `${st} days in a row. Unstoppable!` : st >= 3 ? `${st}-day streak. Keep it going!` : `${st}-day streak. Nice start!`;
   return `<section class="streak-card" data-sheet="streak"><div class="sk-top">${ICON_CANDLE}<div><b>${esc(msg)}</b><small>${done ? 'Daily goal complete' : `${tx} of ${goal} XP today`}</small></div></div><div class="sk-week">${dots}</div><div class="sk-bar"><i style="width:${pct}%"></i></div></section>`;
 }
@@ -9491,7 +9515,7 @@ const Celebrate = {
   show(o) {
     const p = P(), n = o.n; $('#cele')?.remove();
     const el = document.createElement('div'); el.id = 'cele';
-    const dow = ['S', 'M', 'T', 'W', 'T', 'F', 'S'], today = new Date();
+    const dow = WEEK_LETTERS, today = new Date();
     const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(today); d.setDate(today.getDate() - 6 + i); return { l: dow[d.getDay()], on: 6 - i < n, now: i === 6 }; });
     el.innerHTML = `<div class="cele-in"><div class="cele-flame">${ICON_CANDLE}</div>
       <div class="cele-num"><b id="cele-n">${Math.max(0, n - 1)}</b></div><div class="cele-label">day streak!</div>
@@ -9684,25 +9708,25 @@ const SCENE_CTX = {
     '정말': ['street', 'friend', 'Leo says he met a celebrity.']
   },
   ar: {
-    'مرحبا': ['street', 'friend', 'You run into Leo on the street.'],
-    'السلام عليكم': ['shop', 'elder', 'You walk into Grandpa Hiro’s shop.'],
-    'شكرا': ['cafe', 'clerk', 'Sophia hands you your tea.'],
+    'مرحبا': ['street', 'friend', 'You run into Jamal on the street.'],
+    'السلام عليكم': ['shop', 'elder', 'You walk into Grandpa Yusuf’s shop.'],
+    'شكرا': ['cafe', 'clerk', 'Sara hands you your tea.'],
     'نعم': ['cafe', 'clerk', '“Sugar?” Yes, please.'],
     'لا': ['shop', 'clerk', '“Do you need a bag?” You don’t.'],
-    'بخير': ['street', 'friend', '“How are you?” asks Leo.'],
+    'بخير': ['street', 'friend', '“How are you?” asks Jamal.'],
     'اسمي': ['school', 'teacher', 'First day of class. Introduce yourself.'],
     'مع السلامة': ['shop', 'clerk', 'You’re leaving the shop.'],
     'أنا': ['school', 'teacher', 'The teacher asks who’s new.'],
     'تشرفنا': ['street', 'elder', 'You meet your friend’s grandpa.'],
     'هذا': ['shop', 'clerk', 'You point at the book in front of you.'],
-    'ما': ['street', 'friend', 'Leo shows you something very strange.'],
+    'ما': ['street', 'friend', 'Jamal shows you something very strange.'],
     'أريد': ['cafe', 'clerk', 'Ordering at the counter.'],
     'بكم': ['shop', 'clerk', 'You hold up a lantern. No price tag.'],
     'غالي': ['shop', 'clerk', '“500 pounds!” Way too much.'],
     'رخيص': ['shop', 'clerk', '“Only 10 pounds!” What a deal.'],
-    'عفوا': ['cafe', 'friend', 'Leo thanks you for the coffee.'],
+    'عفوا': ['cafe', 'friend', 'Jamal thanks you for the coffee.'],
     'الحساب': ['cafe', 'clerk', 'You’ve finished eating.'],
-    'لذيذ': ['home', 'elder', 'You taste Grandpa Hiro’s cooking.'],
+    'لذيذ': ['home', 'elder', 'You taste Grandpa Yusuf’s cooking.'],
     'عندي': ['home', 'friend', '“Do you have a brother?”']
   },
   es: {
@@ -9886,6 +9910,9 @@ Object.assign(SCENE_CTX.es, {
 })();
 const ROLE_VOICE = { friend: 'voice_leo_04', clerk: 'voice_sophia_02', coworker: 'voice_sophia_02', elder: 'voice_hiro_01', teacher: 'voice_hiro_01', doctor: 'voice_hiro_01', driver: 'voice_hiro_01' };
 const ROLE_NAME = { friend: 'Leo', clerk: 'Sophia', coworker: 'Sophia', elder: 'Grandpa Hiro', teacher: 'Grandpa Hiro', doctor: 'Dr. Hiro', driver: 'The driver', local: '' };
+/* The Arabic course has its own cast, so the caption matches the scene. */
+const ROLE_NAME_AR = { friend: 'Jamal', clerk: 'Sara', coworker: 'Sara', elder: 'Grandpa Yusuf', teacher: 'Grandpa Yusuf', doctor: 'Dr. Yusuf', driver: 'The driver', local: '' };
+const roleName = r => ((course() || {}).code === 'ar' ? ROLE_NAME_AR : ROLE_NAME)[r];
 function ctxOf(w) {
   const m = SCENE_CTX[course().code] || {}, k = w && (m[w.t] || m[String(w.t).toLowerCase()]);
   return k ? { place: k[0], role: k[1], cap: k[2], who: k[3] || 'you' } : null;
@@ -9939,7 +9966,7 @@ function panelHTML(w, bubble = 'word', opts = {}) {
     ${charInSVG(them, 196, 52, 106, opts.themMood || (speakerYou ? 'happy' : 'cheer'))}
     ${counter ? '<rect x="184" y="128" width="136" height="42" fill="#C98B5E"/><rect x="184" y="124" width="136" height="8" rx="3" fill="#E0A877"/>' : ''}</svg>`;
   const bub = bubble === 'none' ? '' : `<div class="pn-bub ${speakerYou ? 'you' : 'them'} ${bubble === 'blank' ? 'blank' : ''}">${bubble === 'blank' ? '<b>?</b>' : `<span class="script" ${attrs(c)}>${esc(w.t)}</span>${w.r && !isLatinLang(course().code) || opts.rom ? `<small>${esc(w.r)}</small>` : ''}`}</div>`;
-  return `<figure class="panel ${opts.small ? 'small' : ''}">${svg}${bub}<figcaption>${ROLE_NAME[x.role] ? `<b>${esc(ROLE_NAME[x.role])}</b> · ` : ''}${esc(x.cap)}</figcaption></figure>${bubble !== 'blank' && bubble !== 'none' && opts.tools !== false ? listenTools(w.t, w.r, cleanEn(w.en || '')) : ''}`;
+  return `<figure class="panel ${opts.small ? 'small' : ''}">${svg}${bub}<figcaption>${roleName(x.role) ? `<b>${esc(roleName(x.role))}</b> · ` : ''}${esc(x.cap)}</figcaption></figure>${bubble !== 'blank' && bubble !== 'none' && opts.tools !== false ? listenTools(w.t, w.r, cleanEn(w.en || '')) : ''}`;
 }
 function sayCtx(w) { const x = ctxOf(w); if (x && x.who === 'them' && ROLE_VOICE[x.role]) charSpeak(w.t, { tts_voice_id: ROLE_VOICE[x.role], tts_modifiers: { emotion: 'warm', speed: 1 } }); else Voice.speak(w.t); }
 
@@ -10119,11 +10146,15 @@ function lettersOpen(p = P(), code = course().code) {
   return !c.letterUnits.length || Tester.on() || !!p.lettersEarly || sectionDone(p, code, 0) || c.letterUnits.some(u => unitProgress(p, code, u.id) > 0);
 }
 function soundFirst(p = P()) {
-  const c = course(); if (!p || isLatinLang(c.code)) return false;
+  const c = course(); if (!p || latinTarget(c.code)) return false;
   const m = p.scriptMode || 'auto'; if (m === 'script') return false; if (m === 'sound') return true;
   return !sectionDone(p, c.code, 0) && !p.lettersEarly;
 }
-function applyScriptMode() { document.documentElement.classList.toggle('sound-first', !!(P() && soundFirst())); }
+function applyScriptMode() {
+  const h = document.documentElement; h.classList.toggle('sound-first', !!(P() && soundFirst()));
+  /* Hide extras a course has no content for yet, instead of offering a "coming soon" button. */
+  try { const c = P() && course(); if (c) { h.classList.toggle('no-rt', !(RT_BANK[c.code] || []).length); h.classList.toggle('no-story', !ADV_STORIES[c.code]); h.classList.toggle('no-explorer', !(c.letterUnits || []).some(u => (u.letters || []).some(l => l.g && l.g.length <= 2))); } } catch (e) { /* ignore */ }
+}
 const _renderChrome = renderChrome;
 renderChrome = function () { applyScriptMode(); return _renderChrome.apply(this, arguments); };
 function lettersLockedSheet() {
@@ -10135,7 +10166,7 @@ function lettersLockedSheet() {
   paintMascot($('#ll-m'), P().mascot, 'giggle', true);
 }
 function readyToReadHTML() {
-  const p = P(), c = course(); if (isLatinLang(c.code) || !sectionDone(p, c.code, 0)) return '';
+  const p = P(), c = course(); if (latinTarget(c.code) || !sectionDone(p, c.code, 0)) return '';
   p.readyShown ||= {}; if (p.readyShown[c.code]) return '';
   return `<section class="ready-read"><div class="mascot" data-rr-m></div><div><small>Unlocked</small><b>You can already say dozens of things by ear. Ready to meet the letters behind them?</b>
     <div class="rr-btns"><button class="btn primary sm" data-adventure="LETTER_EXPLORER" data-rr-done>Visit the Sign Shop</button><button class="btn ghost sm" data-rr-done>Later</button></div></div></section>`;
@@ -10445,7 +10476,7 @@ function romFor(text) {
   if (!idx) {
     idx = _romIdx[c.code] = new Map();
     const put = (t, r) => { const k = romKey(t); if (k && r && !idx.has(k)) idx.set(k, String(r).trim()); };
-    const tok = (t, r) => { const a = String(t).trim().split(/\s+/), b = String(r).trim().split(/\s+/); if (a.length === b.length && a.length > 1) a.forEach((x, i) => put(x, b[i])); };
+    const tok = (t, r) => { const a = String(t).trim().split(/\s+/), b = String(r).trim().split(/\s+/); if (a.length === b.length && a.length > 1) a.forEach((x, i) => put(x, b[i].replace(/[.,!?।؟،]+$/, ''))); };
     for (const u of [...c.units, ...(c.letterUnits || [])]) {
       (u.words || []).forEach(w => put(w.t, w.r)); (u.letters || []).forEach(l => put(l.g, l.r));
       (u.sentences || []).forEach(x => { put(x.t, x.r); tok(x.t, x.r); });
@@ -10453,10 +10484,21 @@ function romFor(text) {
     }
     Object.values(MOMENTS[c.code] || {}).flat().forEach(x => { put(x.t, x.r); tok(x.t, x.r); });
     ((c.chat && c.chat.topics) || []).forEach(tp => (tp.steps || []).forEach(st => { [st.say, ...(st.chips || []), ...(st.words || [])].forEach(x => x && put(x.t, x.r)); }));
+    Object.entries(c.romExtra || {}).forEach(([t, r]) => put(t, r));
   }
   return idx.get(romKey(text)) || '';
 }
 const romSub = t => { const r = romFor(t); return r ? `<small class="wt-rom">${esc(r)}</small>` : ''; };
+/** How a fill-in-the-blank sentence sounds, with the missing word's sound hidden so the line is a help, not the answer. */
+function blankRom(b) {
+  const rf = romFor(b.t.replace('__', b.answer)); if (!rf) return '';
+  const ra = romFor(b.answer);
+  if (ra) {
+    const re = new RegExp(`(^|[\\s,.!?।])${ra.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[\\s,.!?।])`, 'u');
+    if (re.test(rf)) { const m = rf.replace(re, '$1___'); return /[^\s_.,!?।]/.test(m) ? m : ''; }
+  }
+  return course().code === 'en' ? '' : rf;
+}
 const Hear = {
   /** Put a word-by-word button next to every speaker in a lesson prompt. */
   decorate() {
@@ -10759,7 +10801,7 @@ const Onboard = {
         <input class="input ob-name" id="ob-name" maxlength="20" placeholder="Your name" value="${esc(d.name)}" autocomplete="off" enterkeyhint="done">
         <p class="ob-label">Pick your buddy</p><div class="ob-buddies">${MASCOT_ORDER.map(k => `<button class="ob-buddy ${d.mascot === k ? 'on' : ''}" data-buddy="${k}"><div class="mascot" data-ob-art="${k}"></div><small>${esc(MASCOTS[k].name)}</small></button>`).join('')}</div>
         <p class="ob-label">How much each day?</p><div class="ob-goal">${[[30, 'Chill', '5 min'], [50, 'Regular', '10 min'], [100, 'Serious', '20 min']].map(([v, l, m]) => `<button class="ob-chip sm ${d.goal === v ? 'on' : ''}" data-goal="${v}"><b>${l}</b><small>${m}</small></button>`).join('')}</div>
-        <p class="ob-label">My language <small>(for translations when you get stuck)</small></p><select class="input" id="ob-mylang">${MY_LANGS.map(([c, n]) => `<option value="${c}" ${c === (d.myLang || 'en') ? 'selected' : ''}>${n}</option>`).join('')}</select>
+        <p class="ob-label">My language <small>(for translations when you get stuck)</small></p><select class="input" id="ob-mylang">${MY_LANGS.map(([c, n]) => `<option value="${c}" ${c === (d.myLang || (window.I18N && I18N.BN ? 'bn' : 'en')) ? 'selected' : ''}>${n}</option>`).join('')}</select>
         <button class="btn primary big" id="ob-go">Start my journey</button></div>`
     ];
     el.innerHTML = this.bar() + `<div class="ob-stage">${screens[this.step]()}</div>`;
@@ -11032,12 +11074,12 @@ Access.allows = function (what, ctx) {
   if (!s.ok) return false;
   const day = (k) => { if (!p) return 0; p.gameDay ||= {}; if (p.gameDay.day !== t) p.gameDay = { day: t }; return p.gameDay[k] || 0; };
   if (s.mode === 'trial') {
-    if (what === 'season') return !ctx || ctx.track === 'letters' || (ctx.s || 0) < TRIAL.seasons;
+    if (what === 'season') return !ctx || ctx.track === 'letters' || ctx.track === 'quran' || (ctx.s || 0) < TRIAL.seasons;
     if (what === 'talk') { if (!p) return true; if (!p.talkDay || p.talkDay.day !== t) p.talkDay = { day: t, n: 0 }; return p.talkDay.n < TRIAL.talkPerDay; }
     return true;
   }
   // free plan (trial over)
-  if (what === 'season') return !ctx || (ctx.track === 'letters' ? (ctx.index || 0) < 1 : (ctx.s || 0) === 0 && (ctx.index || 0) < FREE.chapters);
+  if (what === 'season') return !ctx || ctx.track === 'quran' || (ctx.track === 'letters' ? (ctx.index || 0) < 1 : (ctx.s || 0) === 0 && (ctx.index || 0) < FREE.chapters);
   if (what === 'drill') return ['mix', 'listen', 'water', 'mistakes'].includes(ctx);
   if (what === 'call') return false;
   if (what === 'talk') { if (!p) return true; if (!p.talkDay || p.talkDay.day !== t) p.talkDay = { day: t, n: 0 }; return p.talkDay.n < FREE.talkPerDay; }
@@ -11211,7 +11253,7 @@ Billing.buy = async function (sku) { if (!this.available()) { toast('Subscriptio
 Onboard.shouldShow = () => false;   // the old intro is replaced by this one
 const Onboard2 = {
   step: 0, PROFILE: 7, ACCOUNT: 6, LAST: 7,
-  draft: { lang: 'ko', why: '', known: null, name: '', mascot: 'mandu', goal: 50, email: '' },
+  draft: { lang: window.I18N && I18N.BN ? 'ar' : 'ko', why: '', known: null, name: '', mascot: 'mandu', goal: 50, email: '' },
   open(step = 0) {
     if (step === 0) step = 1;   // short welcome: skip hide-and-seek
     $('#profiles').hidden = true; $('#auth') && ($('#auth').hidden = true);
@@ -11231,11 +11273,11 @@ const Onboard2 = {
         <div class="sc"><span>4</span><p><b>Speak the words</b> to open each door and escape the manor.</p></div></div>
         <button class="btn primary big" data-ob-next>I’m in</button></div>`,
       () => `<div class="ob-s"><h1>Where are we going?</h1><p>Tap a city to hear it say hello.</p>
-        <div class="ob-cities">${['ko', 'es', 'fr', 'de', 'ja', 'zh', 'ar'].map(k => `<button class="ob-city ${d.lang === k ? 'on' : ''}" data-city="${k}"><div class="ob-sky">${skylineSVG(k, 'dusk').replace('xMidYMax slice', 'xMaxYMax slice')}</div><span><b>${esc(CITY[k].city)}</b><small>${esc(COURSES[k].name)} · <span class="script" ${attrs(COURSES[k])}>${esc(g[k][0])}</span></small></span></button>`).join('')}</div>
+        <div class="ob-cities">${(COURSES.en && window.I18N && I18N.BN ? ['ar', 'en', 'ko', 'es', 'fr', 'de', 'ja', 'zh'] : ['ko', 'es', 'fr', 'de', 'ja', 'zh', 'ar']).map(k => `<button class="ob-city ${d.lang === k ? 'on' : ''}" data-city="${k}"><div class="ob-sky">${skylineSVG(k, 'dusk').replace('xMidYMax slice', 'xMaxYMax slice')}</div><span><b>${esc(CITY[k].city)}</b><small>${esc(COURSES[k].name)} · <span class="script" ${attrs(COURSES[k])}>${esc(g[k][0])}</span></small></span></button>`).join('')}</div>
         <button class="btn primary big" data-ob-next>Let’s go to ${esc(CITY[d.lang].city)}</button></div>`,
       () => `<div class="ob-s ob-goal"><h1>Tell Boo about you</h1>
         <p class="ob-q">Why are you learning ${esc(c.name)}?</p>
-        <div class="ob-opts">${[['travel', 'Travel'], ['people', 'Family & friends'], ['work', 'Work & study'], ['culture', 'Shows & music'], ['fun', 'Just for fun']].map(([k, l]) => `<button class="ob-pill ${d.why === k ? 'on' : ''}" data-why="${k}">${l}</button>`).join('')}</div>
+        <div class="ob-opts">${[...(c.code === 'ar' ? [['faith', 'Quran & prayer']] : []), ['travel', 'Travel'], ['people', 'Family & friends'], ['work', 'Work & study'], ['culture', 'Shows & music'], ['fun', 'Just for fun']].map(([k, l]) => `<button class="ob-pill ${d.why === k ? 'on' : ''}" data-why="${k}">${l}</button>`).join('')}</div>
         <p class="ob-q">Do you already know some ${esc(c.name)}?</p>
         <div class="ob-opts col">${[['0', 'Not yet', 'Start from the very beginning'], ['1', 'A few words', 'Skip the first greetings'], ['2', 'I can chat a little', 'Skip the easy chapters'], ['3', 'I am quite good', 'Start with harder chapters']].map(([k, l, sub]) => `<button class="ob-pill wide ${String(d.known) === k ? 'on' : ''}" data-known="${k}"><b>${l}</b><small>${sub}</small></button>`).join('')}</div>
         <button class="btn primary big" data-ob-next ${d.why && d.known != null ? '' : 'disabled'}>Next</button></div>`,
@@ -11250,10 +11292,11 @@ const Onboard2 = {
           <p class="auth-err" id="ob-err" role="alert"></p>
           <button class="btn primary big" type="submit">Create my account</button></form>
         <button class="link-btn" data-ob-signin>I already have an account</button>
+        <button class="link-btn" data-ob-guest>Continue without an account</button>
         <p class="ob-fine">After the trial you keep a free plan, or subscribe monthly or yearly through Google Play. Cancel any time.</p></div>`,
       () => `<div class="ob-s"><h1>What’s your name?</h1>
         <input class="input ob-name" id="ob-name" maxlength="20" placeholder="Your name" value="${esc(d.name)}" autocomplete="given-name" enterkeyhint="done">
-        <p class="ob-label">My language <small>(for translations when you get stuck)</small></p><select class="input" id="ob-mylang">${MY_LANGS.map(([c, n]) => `<option value="${c}" ${c === (d.myLang || 'en') ? 'selected' : ''}>${n}</option>`).join('')}</select>
+        <p class="ob-label">My language <small>(for translations when you get stuck)</small></p><select class="input" id="ob-mylang">${MY_LANGS.map(([c, n]) => `<option value="${c}" ${c === (d.myLang || (window.I18N && I18N.BN ? 'bn' : 'en')) ? 'selected' : ''}>${n}</option>`).join('')}</select>
         <button class="btn primary big" id="ob-go">Start my journey</button></div>`
     ];
     const pct = Math.round(([1, 2, 3, 4, 5, 6, 7].indexOf(this.step) + 1) / 7 * 100);
@@ -11482,7 +11525,7 @@ Object.assign(CREW_KIND, { peek: 'nabi', saypic: 'horangi' });
   const fold = s => String(s || '').normalize('NFC').toLowerCase().replace(/[’‘]/g, "'").replace(/[.,!?¿¡~"“”«»…·:;()]/g, ' ').replace(/\s+/g, ' ').trim();
   const _ex = exampleFor;
   exampleFor = function (w) {
-    if (!isLatinLang(course().code)) return _ex(w);
+    if (!latinTarget(course().code)) return _ex(w);
     const t = fold(w.t); if (!t || t.length < 2) return null;
     const pad = s => ` ${fold(s).replace(/'/g, "' ")} `;   // j'habite → "j' habite"
     const hit = allSentences().filter(s => pad(s.t).includes(` ${t.replace(/'/g, "' ")} `) && fold(s.t) !== t);
@@ -11492,7 +11535,7 @@ Object.assign(CREW_KIND, { peek: 'nabi', saypic: 'horangi' });
 function peekExampleHTML(ex, w, opts = {}) {
   const c = course(), t = String(ex.t), wt = w ? String(w.t).replace(/^[¡¿"“«(\s]+|[!?.,"”»)\s]+$/g, '') : '';
   let at = -1, len = wt.length;
-  if (wt && isLatinLang(c.code)) { const m = new RegExp(`(^|[^\\p{L}\\p{M}])(${wt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(?=$|[^\\p{L}\\p{M}])`, 'iu').exec(t); if (m) at = m.index + m[1].length; }
+  if (wt && latinTarget(c.code)) { const m = new RegExp(`(^|[^\\p{L}\\p{M}])(${wt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(?=$|[^\\p{L}\\p{M}])`, 'iu').exec(t); if (m) at = m.index + m[1].length; }
   else if (wt) at = t.toLowerCase().indexOf(wt.toLowerCase());
   const hl = at >= 0 ? `${esc(t.slice(0, at))}<mark>${esc(t.slice(at, at + len))}</mark>${esc(t.slice(at + len))}` : esc(t);
   const rom = (ex.r || romFor(t)) && !isLatinLang(c.code) ? `<small class="ex-rom">${esc(ex.r || romFor(t))}</small>` : '';
@@ -11698,6 +11741,329 @@ buildLesson = function (u, level) {
     return res.length === out.length ? res : out;
   } catch (e) { return out; }
 };
+
+/* =====================================================================
+   CLASSROOM SOUNDS + VIBRATION
+   Sounds: marimba "ding" when right, a soft wood-block "tok" for a
+   mistake, a pencil tick on taps, a page flip, a little school-bell
+   tune when a lesson is done. Vibration (phones that support it, e.g.
+   Android): a light tick when right, a double buzz for a mistake, a
+   happy pattern for a win, a long buzz for losing or running out of
+   hearts. Both can be switched off in Me.
+   ===================================================================== */
+const Haptic = {
+  on() { try { return localStorage.getItem('gabboo.haptic') !== '0'; } catch (e) { return true; } },
+  set(v) { try { localStorage.setItem('gabboo.haptic', v ? '1' : '0'); } catch (e) { /* ignore */ } },
+  supported() { return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'; },
+  go(pattern) { if (!this.on() || !this.supported()) return; try { navigator.vibrate(pattern); } catch (e) { /* ignore */ } },
+  P: { right: 18, wrong: [45, 35, 45], combo: [25, 40, 25, 40, 60], win: [30, 50, 30, 50, 120], lose: [260], hearts: [120, 80, 120, 80, 120], streak: [40, 60, 40, 60, 40, 60, 220], speak: [20, 40, 30] }
+};
+React.buzz = pattern => Haptic.go(pattern);   // every existing vibration now respects the switch
+Object.assign(Sfx, {
+  /** A struck bar (marimba/xylophone): a quick sine with a soft overtone. */
+  bar(f, t0, dur = .45, g = .16) { this.tone(f, t0, dur, 'sine', g); this.tone(f * 4, t0, dur * .25, 'sine', g * .18); },
+  /** Short filtered noise: page flips, pencil ticks, wood. */
+  noise(t0, dur, freq, q = 1, g = .12, type = 'bandpass', sweepTo) {
+    if (!Sound.on() || !Sound.ready()) return;
+    try {
+      const c = this.ctx, n = Math.ceil(c.sampleRate * dur), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+      const s = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain(), t = c.currentTime + t0;
+      s.buffer = buf; f.type = type; f.frequency.setValueAtTime(freq, t); if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t + dur); f.Q.value = q;
+      v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      s.connect(f).connect(v).connect(c.destination); s.start(t); s.stop(t + dur + .02);
+    } catch (e) { /* audio unavailable */ }
+  },
+  tap() { this.noise(0, .04, 3000, 1.5, .35); },                                   // pencil tick
+  correct() { this.bar(784, 0, .35, .15); this.bar(1175, .08, .55, .15); },        // marimba "ding-ding"
+  wrong() { this.tone(330, 0, .12, 'sine', .12); this.noise(0, .06, 900, 3, .06); this.tone(262, .1, .2, 'sine', .1); },   // soft wood-block "tok-tok"
+  pop() { this.bar(988, 0, .12, .09); },
+  page() { this.noise(0, .28, 1400, .7, .45, 'bandpass', 4800); },                  // a page turning
+  complete() { this.page(); [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.bar(f, .12 + i * .12, i === 5 ? .9 : .35, .13)); },   // school-bell tune
+  level() { [523, 659, 784, 988, 1175, 1568].forEach((f, i) => this.bar(f, i * .07, .4, .12)); },
+  whoosh() { this.page(); },                                                         // opening: a book opens
+  boo() { this.bar(659, 0, .3, .14); this.bar(988, .1, .5, .14); },                  // "ta-da" instead of a spooky boo
+  giggle() { [1047, 1175, 1319, 1568].forEach((f, i) => this.bar(f, i * .07, .18, .08)); },
+  chime() { [784, 988, 1175, 1568].forEach((f, i) => this.bar(f, i * .11, .7, .09)); }
+});
+/* Vibrate at the big moments (per-answer vibration lives in the ANSWER FEEDBACK block below). */
+{
+  const _c = Runner.complete;
+  Runner.complete = function () {
+    const before = this.finished, out = _c.apply(this, arguments);
+    if (!before && this.finished) { const acc = this.graded ? this.correct / this.graded : 1; Haptic.go(acc >= .5 && !this._gateFail ? Haptic.P.win : Haptic.P.lose); }
+    return out;
+  };
+  const _h = Runner.heartsOut; Runner.heartsOut = function () { Haptic.go(Haptic.P.hearts); return _h.apply(this, arguments); };
+  const _cs = Celebrate.show; Celebrate.show = function (o) { setTimeout(() => Haptic.go(Haptic.P.streak), 700); return _cs.call(this, o); };
+}
+/* Me → App: a Vibration switch next to Sound (only on phones that can vibrate). */
+{
+  const _rp = renderProfile;
+  renderProfile = function () {
+    const out = _rp.apply(this, arguments);
+    const snd = $('#me-sound'); if (!snd || $('#me-haptic') || !Haptic.supported()) return out;
+    snd.closest('.set-row').insertAdjacentHTML('afterend', `<label class="set-row">Vibration<input type="checkbox" class="toggle" id="me-haptic" ${Haptic.on() ? 'checked' : ''}></label>`);
+    $('#me-haptic').onchange = e => { Haptic.set(e.target.checked); if (e.target.checked) Haptic.go(Haptic.P.right); };
+    return out;
+  };
+}
+
+/* =====================================================================
+   ANSWER FEEDBACK THAT FEELS GOOD
+   Right: a marimba "ding" that climbs one note with every answer in a
+   row, stars from the answer you picked, the progress bar jumps ahead,
+   a light tick in your hand. Streaks (3 / 5 / 10 in a row): the bar
+   glows flame, gold, then "legendary", Boo on the bar glows, a banner
+   and fanfare at each milestone, and each tier vibrates differently.
+   Wrong: a soft "try again" sound, a gentle tap on the shoulder, kind
+   words. Two in a row: a calm chord and "Take a breath". A streak that
+   ends fizzles out kindly. Losing a heart shows the heart breaking.
+   ===================================================================== */
+const FLAME_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z" fill="#FF7A3D"/><path d="M12 11c1 2 3 3 3 5.5a3 3 0 0 1-6 0c0-1.3.8-2.3 1.4-3 .4 1 1 1.4 1.6 1.4 0-1.6-.6-2.6 0-3.9z" fill="#FFC23D"/></svg>';
+const FX = {
+  prevCombo: 0,
+  lessonOpen() { const l = $('#lesson'); return !!(l && !l.hidden); },
+  tier(n) { return n >= 10 ? 3 : n >= 5 ? 2 : n >= 3 ? 1 : 0; },
+  milestone(n) { return n === 3 || n === 5 || (n >= 10 && n % 5 === 0); },
+  okLines: ['Nice!', 'Great!', 'Correct!', 'You got it!', 'Well done!', 'Awesome!'],
+  badLines: ['Almost!', 'Not quite', 'Good try!'],
+  cheer: ['Mistakes help you learn.', 'You’ll get it next time.', 'Almost there. Keep going!', 'Every try makes it stick.'],
+  icon(ok) {
+    return ok ? '<svg class="fb-ic ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M6.6 12.4l3.6 3.6 7.3-7.8"/></svg>'
+      : '<svg class="fb-ic bad" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M16.2 9.2a5 5 0 1 0 .9 4.2"/><path d="M16.6 5.6v3.9h-3.9"/></svg>';
+  },
+  /** The progress bar and Boo on it change with the streak. */
+  trail(n) {
+    const tr = $('#lesson .trail'); if (!tr) return; const t = this.tier(n);
+    [1, 2, 3].forEach(k => tr.classList.toggle('streak-' + k, t === k));
+  },
+  /** A sparkle at the front of the progress bar. */
+  barSpark() {
+    const tr = $('#lesson .trail'), bar = $('#l-bar'); if (!tr || !bar) return;
+    const s = document.createElement('span'); s.className = 'bar-spark'; s.style.left = bar.style.width || '0%'; tr.append(s); setTimeout(() => s.remove(), 700);
+  },
+  /** The flame of a streak that just ended floats away. */
+  fizzle(prev) {
+    const h = $('#l-hearts'); if (!h) return; const r = h.getBoundingClientRect();
+    const s = document.createElement('span'); s.className = 'fx-fizzle'; s.innerHTML = `${FLAME_SVG}<b>${prev}</b>`;
+    s.style.left = (r.left - 44) + 'px'; s.style.top = (r.top + 4) + 'px'; document.body.append(s); setTimeout(() => s.remove(), 1300);
+  },
+  /** 3, 5, 10, 15… in a row: banner, fanfare, a shower, a happy vibration. */
+  celebrate(n) {
+    if (!this.lessonOpen()) return; const l = $('#lesson');
+    Sfx.fanfare(n); setTimeout(() => Haptic.go(Haptic.P.milestone), 80);
+    const el = document.createElement('div'); el.className = 'fx-banner t' + this.tier(n);
+    el.innerHTML = `<span class="fxb-flame">${FLAME_SVG}</span><span class="fxb-txt"><b>${n} in a row!</b><small>${n >= 10 ? 'Legendary streak!' : n >= 5 ? 'Boo is glowing' : 'You’re on a roll'}</small></span>`;
+    l.append(el); setTimeout(() => el.remove(), 1800);
+    try { React.rain(n >= 10 ? 'confetti' : 'stars', n >= 10 ? 26 : n >= 5 ? 18 : 10); } catch (e) { /* ignore */ }
+    l.classList.remove('fx-glow'); void l.offsetWidth; l.classList.add('fx-glow'); setTimeout(() => l.classList.remove('fx-glow'), 1300);
+  },
+  vibe(ok, n, prev, wrongRun, free) {
+    const P = Haptic.P;
+    if (ok) return Haptic.go(n >= 10 ? P.r10 : n >= 5 ? P.r5 : n >= 3 ? P.r3 : n === 2 ? P.r2 : P.r1);
+    if (free) return Haptic.go(P.soft);
+    Haptic.go(prev >= 3 ? P.broke : wrongRun >= 2 ? P.wrongAgain : P.wrong);
+  },
+  /** Everything that happens right after an answer is checked. */
+  after(R, ok, info, prev) {
+    const free = !!info.free && !ok, n = R.combo || 0, speed = !!(R.meta && R.meta.speed);
+    const t = $('#l-fb-title'), m = $('#l-fb-msg');
+    if (t && !free) {
+      let head, sub = '';
+      if (ok) { head = n >= 5 ? `${n} in a row!` : n >= 3 ? 'On a roll!' : pick(this.okLines); sub = n >= 10 ? 'Amazing. Keep the streak going!' : n >= 5 ? 'Keep the streak going!' : ''; }
+      else { head = R.wrongRun >= 2 ? 'Take a breath' : pick(this.badLines); sub = prev >= 3 ? `Your ${prev}-in-a-row streak ended. Start a new one!` : R.wrongRun >= 2 ? 'You’re doing fine. Look at the answer, then go on.' : pick(this.cheer); }
+      t.innerHTML = this.icon(ok) + `<span>${esc(head)}</span>`;
+      if (m) { const had = /Free miss/.test(m.textContent); m.textContent = sub + (had ? (sub ? ' ' : '') + 'No heart lost this time.' : ''); }
+    } else if (t && free) t.innerHTML = this.icon(false) + `<span>${esc(t.textContent)}</span>`;
+    this.vibe(ok, n, prev, R.wrongRun, free);
+    this.trail(ok ? n : (free ? n : 0));
+    [['#l-boo', ok ? 'hop' : 'shiver'], ['#coach-m', ok ? 'hop' : 'shiver']].forEach(([sel, cls]) => { const x = $(sel); if (!x) return; x.classList.remove('hop', 'shiver'); void x.offsetWidth; x.classList.add(cls); });
+    if (ok) {
+      const bar = $('#l-bar'); if (bar && R.queue && R.queue.length) bar.style.width = Math.min(100, (R.i + 1) / R.queue.length * 100) + '%';   // the bar moves as soon as you are right
+      const b = $('#l-boo'); if (b) b.style.left = bar ? bar.style.width : b.style.left;
+      this.barSpark();
+      const picked = $('#l-stage .l-inner .right'); if (picked && !speed) React.burst(picked, 'stars', n >= 5 ? 12 : 7);
+      if (this.milestone(n) && !speed) setTimeout(() => this.celebrate(n), 240);
+    } else if (!free && prev >= 3) { Sfx.streakEnd(); this.fizzle(prev); }
+  }
+};
+Object.assign(Haptic.P, {
+  r1: [15], r2: [15, 55, 15], r3: [14, 40, 14, 40, 14], r5: [18, 30, 24, 30, 34], r10: [30, 25, 30, 25, 30, 25, 70],
+  milestone: [50, 70, 50, 70, 140], wrong: [80, 60, 40], wrongAgain: [160], broke: [60, 50, 60, 50, 110], soft: [30], heart: [90, 40, 90]
+});
+{
+  const PENTA = [0, 2, 4, 7, 9, 12, 14, 16];   // climbs about an octave and a half, then stays bright
+  Object.assign(Sfx, {
+    correct() {   // the ding climbs a note with each answer in a row
+      const n = FX.lessonOpen() ? Math.max(1, Runner.combo || 1) : 1, f = 587.33 * Math.pow(2, PENTA[Math.min(n - 1, PENTA.length - 1)] / 12);
+      this.bar(f, 0, .32, .15); this.bar(f * 1.5, .08, .5, .14);
+      if (n >= 3) this.bar(f * 2, .17, .5, .07);
+    },
+    wrong() {
+      if (FX.lessonOpen() && Runner.wrongRun >= 2) { this.tone(392, 0, .55, 'sine', .07); this.tone(494, .02, .55, 'sine', .05); this.tone(587, .04, .55, 'sine', .04); return; }   // calm, warm chord
+      this.tone(349, 0, .14, 'sine', .11); this.tone(392, .13, .26, 'sine', .09);   // soft "hmm-mm": try again
+    },
+    soft() { this.tone(523, 0, .18, 'sine', .06); },
+    streakEnd() { this.sweep(620, 330, .1, .4, 'sine', .05); },
+    fanfare(n) { const s = n >= 10 ? [784, 988, 1175, 1568, 1976] : n >= 5 ? [659, 784, 988, 1319] : [587, 740, 880]; s.forEach((f, i) => this.bar(f, .1 + i * .07, i === s.length - 1 ? .6 : .2, .11)); }
+  });
+}
+{
+  const _g = Runner.grade;
+  Runner.grade = function (ok, info = {}) {
+    const was = this.locked, prev = this.combo || 0; FX.prevCombo = prev;
+    const out = _g.call(this, ok, info);
+    if (!was) { try { if (info.free && !ok) Sfx.soft(); FX.after(this, ok, info, prev); } catch (e) { /* never break a lesson over an effect */ } }
+    return out;
+  };
+  const _o = Runner.open;
+  Runner.open = function () { this._hearts = null; const out = _o.apply(this, arguments); FX.trail(0); return out; };
+  const _dh = Runner.drawHearts;
+  Runner.drawHearts = function () {
+    const before = this._hearts, out = _dh.apply(this, arguments);
+    try {
+      if (!this.meta || this.meta.speed) return out;
+      const h = this.practiceMode() ? Infinity : Hearts.left();
+      if (before != null && h < before) {   // a heart breaks
+        const el = $('#l-hearts'); el.classList.remove('heart-lost'); void el.offsetWidth; el.classList.add('heart-lost');
+        React.burst(el, 'hearts', 4); setTimeout(() => Haptic.go(Haptic.P.heart), 260);
+      }
+      this._hearts = h;
+    } catch (e) { /* ignore */ }
+    return out;
+  };
+  const _cc = React.comboChip;
+  React.comboChip = function (n) {
+    _cc.call(this, n); const c = $('#l-combo'); if (!c) return;
+    const t = FX.tier(n); [1, 2, 3].forEach(k => c.classList.toggle('t' + k, t === k));
+  };
+  /* Word tiles fly between the word bank and the answer line instead of jumping. */
+  const _tiles = RENDER.tiles;
+  RENDER.tiles = function (step, el, R) {
+    _tiles(step, el, R);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el.addEventListener('click', e => {   // capture: runs before the tile moves, so we know where it came from
+      if (R.locked) return;
+      const b = e.target.closest('[data-b]'), a = e.target.closest('[data-a]'); if (!b && !a) return;
+      const from = (b || a).getBoundingClientRect(), id = b ? b.dataset.b : a.dataset.a;
+      requestAnimationFrame(() => {
+        const to_ = b ? [...el.querySelectorAll('#ans [data-a]')].find(x => x.dataset.a === id) : el.querySelector(`[data-b="${id}"]`);
+        if (!to_ || !to_.animate) return; const to = to_.getBoundingClientRect();
+        to_.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(1.05)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.3, 1.3, .5, 1)' });
+      });
+    }, true);
+  };
+  /* The win screen: best streak, a "Perfect lesson!" ribbon, soft ticks while the numbers count up. */
+  const _cm = Runner.complete;
+  Runner.complete = function () {
+    const p0 = P(), goalBefore = p0 ? todayXP(p0) >= (p0.dailyGoal || 50) : true, lvlBefore = p0 ? levelFor(p0.xp) : 0;
+    const before = this.finished, out = _cm.apply(this, arguments);
+    try {
+      const v = $('#l-stage .victory'); if (before || !this.finished || !v) return out;
+      const p = P(), acc = this.graded ? this.correct / this.graded : 1, perfect = acc >= .999 && this.graded > 0 && !this._gateFail;
+      const goalNow = !goalBefore && todayXP(p) >= (p.dailyGoal || 50), lvl = levelFor(p.xp), leveled = lvl > lvlBefore;
+      const panel = $('.vpanel', v);
+      if (panel && this.maxCombo >= 3) panel.insertAdjacentHTML('beforeend', `<p class="vbest">${FLAME_SVG}<span>Best streak: <b>${this.maxCombo} in a row</b></span></p>`);
+      const ribbons = [perfect ? '<span class="vperfect">Perfect lesson!</span>' : '', goalNow ? '<span class="vperfect goal">Daily goal reached!</span>' : '', leveled ? `<span class="vperfect level">Level ${lvl}!</span>` : ''].filter(Boolean);
+      if (ribbons.length) $('.vplaque', v)?.insertAdjacentHTML('afterend', `<div class="vribbons">${ribbons.join('')}</div>`);
+      if (perfect || leveled) setTimeout(() => { Sfx.fanfare(10); try { React.rain('confetti', 30); } catch (e) { /* ignore */ } }, 900);
+      else if (goalNow) setTimeout(() => { Sfx.chime(); try { React.rain('stars', 18); } catch (e) { /* ignore */ } }, 900);
+      if (goalNow || leveled) setTimeout(() => Haptic.go(Haptic.P.milestone), 1000);
+      for (let k = 0; k < 9; k++) setTimeout(() => Sfx.tap(), 380 + k * 75);   // the numbers tick up
+    } catch (e) { /* ignore */ }
+    return out;
+  };
+}
+
+/* =====================================================================
+   Quran & prayer track: learners who came for faith read the script
+   first, get the alphabet from day one, and see their next Quran
+   lesson on Today. Lessons draw their distractors from Quran words.
+   ===================================================================== */
+{
+  const faith = (p = P()) => !!(p && p.why === 'faith' && p.lang === 'ar');
+  const _sf = soundFirst;
+  soundFirst = function (p = P()) { if (faith(p) && (p.scriptMode || 'auto') === 'auto') return false; return _sf.apply(this, arguments); };
+  const _lo = lettersOpen;
+  lettersOpen = function (p = P(), code = course().code) { if (faith(p) && code === 'ar') return true; return _lo.apply(this, arguments); };
+  const inQuran = fn => function (u, ...rest) {
+    if (!u || u.track !== 'quran') return fn.call(this, u, ...rest);
+    QPOOL.on = true;
+    try { return fn.call(this, u, ...rest); } finally { QPOOL.on = false; }
+  };
+  buildLesson = inQuran(buildLesson);
+  buildTest = inQuran(buildTest);
+  const _rn = renderNow;
+  renderNow = function () {
+    const out = _rn.apply(this, arguments);
+    try {
+      const p = P(), c = course(), tab = $('#tab-now');
+      if (!tab || !p || !(c.quranUnits || []).length || $('.quran-card', tab)) return out;
+      const started = c.quranUnits.some(u => unitProgress(p, c.code, u.id) > 0);
+      if (!faith(p) && !started) return out;
+      const cur = currentLesson('quran'); if (!cur) return out;
+      const bn = !!(window.I18N && I18N.BN);
+      const html = `<button class="journey-card quran-card" data-go="${cur.u.id}:${cur.i}:lesson" data-noi18n><span class="jc-line"></span><span class="jc-txt"><small>${esc(c.quranInfo.label)} · ${bn ? `অধ্যায় ${I18N.num(cur.u.index + 1)}` : `Chapter ${cur.u.index + 1}`}</small><b>${esc(cur.u.title)}</b><small>${bn ? `দৃশ্য ${I18N.num(cur.i + 1)}/${I18N.num(UNIT_LESSONS)}` : `Scene ${cur.i + 1} of ${UNIT_LESSONS}`}</small></span><span class="jc-go">${ICON.play5 || '▶'}</span></button>`;
+      const after = $('.journey-card', tab) || $('.streak-card', tab) || $('.sky', tab);
+      if (after) after.insertAdjacentHTML('afterend', html);
+    } catch (e) { /* ignore */ }
+    return out;
+  };
+}
+
+/* =====================================================================
+   App language (English / বাংলা): hooks for i18n.js
+   ===================================================================== */
+{
+  const BN = !!(window.I18N && I18N.BN);
+  if (window.I18N) I18N.prepLate({ SCENE_CTX, MOMENTS });
+  if (BN) Onboard.GREET.ar = ['مَرْحَبًا!', 'মারহাবা', 'হ্যালো!'];
+  /* Every fill-in-the-blank option shows its sound, so a missing one never gives the answer away. */
+  if (BN) COURSES.ar.romExtra = { 'يريد': 'ইউরীদু', 'خمسون': 'খামসূন', 'آكل': 'আকুলু', 'سوف': 'সাওফা' };
+  if (COURSES.en && window.COURSE_EN_BN) {
+    const E = window.COURSE_EN_BN;
+    CITY.en = E.city; MOMENTS.en = E.moments; Onboard.GREET.en = E.greet; OPEN_X.en = E.open;
+    /* The English alphabet is a help, not a gate: open from the first day. */
+    const _lo = lettersOpen; lettersOpen = function (p = P(), code = course().code) { return code === 'en' || _lo(p, code); };
+  }
+  /* Bangla mode: "translations when you get stuck" default to Bangla too. */
+  if (BN) { const _ea2 = enterApp; enterApp = function (...a) { try { const p = P(); if (p && (!p.myLang || p.myLang === 'en')) { p.myLang = 'bn'; Store.save(); } } catch (e) { /* ignore */ } return _ea2.apply(this, a); }; }
+  /* Arabic answers build right to left, so the words read in the right order. */
+  const _tl = RENDER.tiles;
+  RENDER.tiles = function (step, el, R) {
+    _tl(step, el, R);
+    const c = course();
+    if (step.dir !== 'en' && c && c.dir === 'rtl') { const a = $('#ans', el); if (a) a.setAttribute('dir', 'rtl'); const b = $('#bank', el); if (b) b.setAttribute('dir', 'rtl'); }
+  };
+  if (BN) {
+    /* Boo's own lines are spoken in Bangla when the phone has a Bangla voice, never in English. */
+    const _play = Voice.play;
+    Voice.play = function (text, lang, ...rest) {
+      if (/^en/i.test(lang || '') && !enTarget(lang)) {
+        const t = I18N.t(String(text || ''));
+        if (!/[\u0980-\u09FF]/.test(t)) return Promise.resolve();
+        const hasBn = (this.voices.length ? this.voices : (window.speechSynthesis ? speechSynthesis.getVoices() : [])).some(v => /^bn/i.test(v.lang));
+        return hasBn ? _play.call(this, t, 'bn-BD', ...rest) : Promise.resolve();
+      }
+      return _play.call(this, text, lang, ...rest);
+    };
+  }
+  /* "App language" row at the top of the Learning settings. */
+  const _rp = renderProfile;
+  renderProfile = function () {
+    const out = _rp.apply(this, arguments);
+    try {
+      const anchor = $('#me-goal') && $('#me-goal').closest('label');
+      if (anchor && !$('#me-ui')) {
+        const ui = (window.I18N && I18N.ui) || 'en';
+        anchor.insertAdjacentHTML('beforebegin', `<div class="set-row" id="me-ui" data-noi18n><span>${ui === 'bn' ? 'অ্যাপের ভাষা' : 'App language'}</span><span class="ui-seg"><button class="${ui === 'bn' ? 'on' : ''}" data-ui="bn">বাংলা</button><button class="${ui === 'en' ? 'on' : ''}" data-ui="en">English</button></span></div>`);
+        $('#me-ui').addEventListener('click', e => { const b = e.target.closest('[data-ui]'); if (b && window.I18N && b.dataset.ui !== I18N.ui) I18N.set(b.dataset.ui); });
+      }
+    } catch (e) { /* ignore */ }
+    return out;
+  };
+}
 
 /* Start the app once every module has loaded. */
 bootApp();
