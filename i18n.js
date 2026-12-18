@@ -86,7 +86,7 @@
     'غ': 'গ (গাইন)', 'ف': 'ফ (ফা)', 'ق': 'ক্ব (ক্বাফ)', 'ك': 'ক (কাফ)', 'ل': 'ল (লাম)', 'م': 'ম (মীম)', 'ن': 'ন (নূন)', 'ه': 'হ (ছোট হা)', 'و': 'ওয়া / ঊ (ওয়াও)', 'ي': 'ইয়া / ঈ (ইয়া)' };
 
   const LANG_BN = { Arabic: 'আরবি', Korean: 'কোরিয়ান', Spanish: 'স্প্যানিশ', French: 'ফরাসি', German: 'জার্মান', Japanese: 'জাপানি', Chinese: 'চীনা', English: 'ইংরেজি', Bangla: 'বাংলা' };
-  const CITY_BN = { Seoul: 'সিউল', 'Mexico City': 'মেক্সিকো সিটি', Paris: 'প্যারিস', Berlin: 'বার্লিন', Tokyo: 'টোকিও', Shanghai: 'সাংহাই', Cairo: 'কায়রো', Madrid: 'মাদ্রিদ', Dhaka: 'ঢাকা' };
+  const CITY_BN = { Seoul: 'সিউল', 'Mexico City': 'মেক্সিকো সিটি', Paris: 'প্যারিস', Berlin: 'বার্লিন', Tokyo: 'টোকিও', Shanghai: 'সাংহাই', Cairo: 'কায়রো', London: 'লন্ডন', Madrid: 'মাদ্রিদ', Dhaka: 'ঢাকা' };
   const L = x => LANG_BN[x] || x;
 
   const I18N = window.I18N = { ui, BN, chosen, num, arRom2bn, latinize, t: s => s, AR_LETTER };
@@ -242,8 +242,14 @@
     [/^Beginner · A0 → A1(?: \(Modern Standard Arabic\))? · (\d+) units( \+ letters)?$/, m => `শুরু থেকে · ${num(m[1])}টি অধ্যায়${m[2] ? ' + বর্ণমালা' : ''}`],
     [/^Quest complete: (.+) · \+(\d+) gems$/, m => `লক্ষ্য পূরণ: ${T(m[1])} · +${num(m[2])} রত্ন`],
     [/^Achievement: (.+)$/, m => `অর্জন: ${T(m[1])}`],
+    [/^Level (\d+) reached$/, m => `লেভেল ${num(m[1])}-এ পৌঁছে গেছেন`],
+    [/^Level (\d+)!$/, m => `লেভেল ${num(m[1])}!`],
+    [/^Reply to (\S+)$/, m => `${T(m[1])}-কে উত্তর দিন`],
     [/^Get (\d+) in a row, (\d+) times$/, m => `${num(m[2])} বার টানা ${num(m[1])}টি সঠিক`],
     [/^Complete (\d+) lessons$/, m => `${num(m[1])}টি পাঠ শেষ করুন`],
+    [/^Pass (\d+) speaking checks$/, m => `মুখে বলে ${num(m[1])}বার পাস করুন`],
+    [/^Get (\d+) answers right$/, m => `${num(m[1])}টি সঠিক উত্তর দিন`],
+    [/^Save (\d+) phrases to your Phrasebook$/, m => `ফ্রেজবুকে ${num(m[1])}টি বাক্য রাখুন`],
     [/^Reply to your tutor (\d+) times$/, m => `শিক্ষককে ${num(m[1])} বার উত্তর দিন`],
     [/^Scene (\d+) of (\d+)$/, m => `দৃশ্য ${num(m[1])}/${num(m[2])}`],
     [/^Line (\d+) of (\d+)…$/, m => `লাইন ${num(m[1])}/${num(m[2])}…`],
@@ -262,7 +268,12 @@
     [/^Why are you learning (.+)\?$/, m => `আপনি কেন ${L(m[1])} শিখছেন?`],
     [/^Do you already know some (.+)\?$/, m => `আপনি কি আগে থেকে কিছু ${L(m[1])} জানেন?`],
     [/^Let’s go to (.+)$/, m => `চলুন ${CITY_BN[m[1]] || m[1]} যাই`],
-    [/^(Arabic|Korean|Spanish|French|German|Japanese|Chinese) ·$/, m => `${L(m[1])} ·`],
+    [/^(Arabic|Korean|Spanish|French|German|Japanese|Chinese|English) ·$/, m => `${L(m[1])} ·`],
+    [/^(\d+) of (\d+) lines said · \+(\d+) XP$/, m => `${num(m[2])}টির মধ্যে ${num(m[1])}টি লাইন বলেছেন · +${num(m[3])} পয়েন্ট`],
+    [/^Finish a unit to earn its stamp and unlock a culture card\. (\d+)\/(\d+) stamps across all languages\.$/, m => `একটি অধ্যায় শেষ করলে তার সিল পাবেন, সাথে একটি সংস্কৃতি কার্ড। সব ভাষা মিলিয়ে ${num(m[2])}টির মধ্যে ${num(m[1])}টি সিল।`],
+    [/^Resets in (\d+)h (\d+)m$/, m => `${num(m[1])} ঘণ্টা ${num(m[2])} মিনিট পরে নতুন হবে`],
+    [/^Protects your streak for one missed day\. You have (\d+) of 2\.$/, m => `একদিন না এলেও টানা শেখা ভাঙবে না। আপনার আছে ২টির মধ্যে ${num(m[1])}টি।`],
+    [/^You have (\d+) of (\d+)\.$/, m => `আপনার আছে ${num(m[2])}টির মধ্যে ${num(m[1])}টি।`],
     [/^(\w+), (happy|think|cheer|star|love|oops|cry|peek|pout|laugh|giggle|proud|shocked|dizzy)$/, m => `${T(m[1])}, ${({ happy: 'খুশি', think: 'ভাবছে', cheer: 'উল্লাস', star: 'তারকা', love: 'ভালোবাসা', oops: 'ওহো', cry: 'কান্না', peek: 'উঁকি', pout: 'অভিমান', laugh: 'হাসি', giggle: 'খিলখিল', proud: 'গর্বিত', shocked: 'অবাক', dizzy: 'মাথা ঘোরা' })[m[2]]}`],
     [/^Aw, pop! It’s “(.*)”\.$/, m => `সঠিক উত্তর: “${m[1]}”।`],
     [/^Argh! It was “(.*)”\.$/, m => `হলো না! সঠিক উত্তর: “${m[1]}”।`],
@@ -308,7 +319,7 @@
   I18N.t = translate;
 
   const SKIP_TAG = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'NOSCRIPT']);
-  const foreign = el => { const l = el.getAttribute && el.getAttribute('lang'); return !!(l && !/^(en|bn)/i.test(l)); };
+  const foreign = el => { const l = el.getAttribute && el.getAttribute('lang'); return !!(l && !/^(en|bn)$/i.test(l)); };
   const skipEl = el => SKIP_TAG.has(el.tagName) || foreign(el) || (el.classList && el.classList.contains('script')) || el.hasAttribute('data-noi18n');
   const insideSkip = node => { for (let e = node.nodeType === 1 ? node : node.parentElement; e; e = e.parentElement) if (skipEl(e)) return true; return false; };
   const ATTRS = ['placeholder', 'aria-label', 'title'];

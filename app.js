@@ -4053,7 +4053,13 @@ COURSES.zh.chat.topics.push(
   ], ["好 咖啡！", "hǎo kāfēi!", "Great coffee!"])
 );
 
-Object.assign(CULTURE_CAST, {"fr": ["churro", "oliva", "axo", "tuki"], "de": ["churro", "oliva", "axo", "tuki"], "ja": ["horangi", "tokki", "mandu", "gom"], "zh": ["horangi", "tokki", "mandu", "gom"]});
+/* English for Bangla speakers (en_bn.js): meanings and sounds are in Bangla, so it is offered only in the Bangla app. */
+if (window.COURSE_EN_BN) {
+  COURSES.en = window.COURSE_EN_BN.course;
+  COURSES.en.chat.topics.push(...window.COURSE_EN_BN.chat.map(([id, title, en, level, steps, outro]) => scene(id, title, en, level, steps.map(x => st(...x)), outro)));
+}
+const EN_OFFERED = c => c.code !== 'en' || !!(window.I18N && I18N.BN);
+Object.assign(CULTURE_CAST, {"en": ["horangi", "tokki", "mandu", "gom"], "fr": ["churro", "oliva", "axo", "tuki"], "de": ["churro", "oliva", "axo", "tuki"], "ja": ["horangi", "tokki", "mandu", "gom"], "zh": ["horangi", "tokki", "mandu", "gom"]});
 
 /* =====================================================================
    DARI — FINALIZE: runs after all content files are loaded.
@@ -4088,7 +4094,7 @@ for (const c of Object.values(COURSES)) {
   const seenC = new Set(['ㅇ']), seenV = new Set();
   [[c.letterUnits, 'letters'], [c.units, 'main']].forEach(([list, track]) => list.forEach((u, i) => {
     u.index = i; u.track = track; u.lang = c.code; u.story = STORIES[u.id] || null; u.culture = CULTURE[u.id] || null;
-    (u.words || []).forEach(w => { w.id = `${c.code}:${w.t}`; const em = emojiFor(w.en); w.pic = em ? emojiArt(em) : NO_PIC.has(w.en) ? '' : (w.pic || EMOJI_ART[PICS[w.t]] || (ART[PICS[w.t]] ? PICS[w.t] : '')); });
+    (u.words || []).forEach(w => { w.id = `${c.code}:${w.t}`; const em = emojiFor(c.code === 'en' ? w.t : w.en); w.pic = em ? emojiArt(em) : NO_PIC.has(w.en) ? '' : (w.pic || EMOJI_ART[PICS[w.t]] || (ART[PICS[w.t]] ? PICS[w.t] : '')); });
     (u.letters || []).forEach(l => { if (l.t === 'c') seenC.add(l.g); if (l.t === 'v') seenV.add(l.g); });
     u.poolC = [...seenC]; u.poolV = [...seenV];
   }));
@@ -4670,7 +4676,7 @@ const Voice = {
         u.rate = plainEn ? 1 : Math.max(.5, Math.min(2, rate * (prof.rate || 1) * (e ? e.r : 1)));
         u.pitch = plainEn ? 1 : Math.max(0, Math.min(2, (prof.pitch || 1) * (e ? e.p : 1)));
         u.volume = Math.max(.1, Math.min(1, (prof.volume ?? 1) * (e ? e.v : 1)));
-        if (useVoice) { const v = this.find(lang, /^en/i.test(lang) ? 0 : (prof.pick || 0)); if (v) u.voice = v; else this.warn(lang, `No ${({ ko: 'Korean', ar: 'Arabic', es: 'Spanish', fr: 'French', de: 'German', ja: 'Japanese', zh: 'Chinese' })[lang.slice(0, 2)] || lang} voice on this device. Install one in your phone’s language settings (Text-to-speech), or add a Gemini key in Me for studio voices.`); }
+        if (useVoice) { const v = this.find(lang, /^en/i.test(lang) ? 0 : (prof.pick || 0)); if (v) u.voice = v; else this.warn(lang, `No ${({ ko: 'Korean', ar: 'Arabic', es: 'Spanish', fr: 'French', de: 'German', ja: 'Japanese', zh: 'Chinese', en: 'English' })[lang.slice(0, 2)] || lang} voice on this device. Install one in your phone’s language settings (Text-to-speech), or add a Gemini key in Me for studio voices.`); }
         return u;
       };
       const say = useVoice => {
@@ -4857,7 +4863,7 @@ const Tutor = {
       this.push({ who: 'tutor', mood: 'happy', quip: fill(pick(mc.help), lines), ...model });
       return this.suggest(chips);
     }
-    const latin = isLatin(text) && !isLatinLang(P().lang);
+    const latin = isLatin(text) && !latinTarget(P().lang);
     const tests = latin ? step.okRom.map(p => new RegExp(p)).map(re => re.test(romanNorm(text)))
                         : step.ok.map(p => new RegExp(normPattern(p))).map(re => re.test(norm(text)));
     let ok = tests.some(Boolean) || (!latin && chips.some(c => similarity(norm(c.t), norm(text)) >= .75));
@@ -5314,8 +5320,8 @@ const Buddy = {
   judgeOffline(text, voice) {
     const g = this.state(), it = g.cur, c = course(), lang = c.name;
     const alts = voice && voice.length ? voice : [text];
-    const latin = isLatin(text) && !isLatinLang(c.code);
-    if (looksEnglish(text) && similarity(romanNorm(text), romanNorm(it.r || it.t)) < .6)
+    const latin = isLatin(text) && !latinTarget(c.code);
+    if (c.code !== 'en' && looksEnglish(text) && similarity(romanNorm(text), romanNorm(it.r || it.t)) < .6)
       return { verdict: 'english', line: fill(pick(BUDDY_LINES.english), { lang }) };
     let score = 0, best = alts[0];
     for (const a of alts) {
@@ -7211,12 +7217,16 @@ const Theme = {   // light only
 Theme.apply();
 const LATIN_LANGS = ['es', 'fr', 'de'];
 const isLatinLang = code => LATIN_LANGS.includes(code);
+/* Latin-script targets, English included (English keeps its Bangla pronunciation line, so it is not in LATIN_LANGS). */
+const latinTarget = code => isLatinLang(code) || code === 'en';
 const BRAND_SVG = `<span class="brand-boo" aria-hidden="true">${mascotSVG('mandu', 'peek')}</span>`;
 const SPEAKABOO_VERSION = '2026.11.20-a';
 const ICON_BANANA = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7c-9 0-13 6-13 12s5 9 13 9 13-3 13-9S25 7 16 7z" fill="#FF8A1F" stroke="#B3500A" stroke-width="2"/><path d="M16 7c-3 4-3 17 0 21M16 7c3 4 3 17 0 21" fill="none" stroke="#B3500A" stroke-width="1.6"/><path d="M16 7q0-4 4-5" stroke="#4B7A2A" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M10 16l3 3-4 0zM22 16l-3 3 4 0z M11 22q5 4 10 0" fill="#2A1450" stroke="#2A1450" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 const ICON_LEAFY = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c-7 0-10 6-10 11v14l4-3 3 3 3-3 3 3 3-3 4 3V14c0-5-3-11-10-11z" fill="#B7FFD1" stroke="#2EA86B" stroke-width="2" stroke-linejoin="round"/><circle cx="12.500" cy="14" r="2.200" fill="#123"/><circle cx="19.500" cy="14" r="2.200" fill="#123"/></svg>`;
 const UI = { tab: 'now', manage: false, creating: false, confirmDel: null, draft: { name: '', mascot: 'mandu', lang: 'ko' }, meConfirm: null };
-const attrs = c => `lang="${c.code}" dir="${c.dir}"`;
+const attrs = c => `lang="${c.code === 'en' ? 'en-GB' : c.code}" dir="${c.dir}"`;
+/** The English course's own lines (en-GB), as opposed to Boo's English chatter. */
+const enTarget = lang => /^en-GB$/i.test(lang || '') && (() => { try { return course().code === 'en'; } catch (e) { return false; } })();
 const IN_ARTIFACT = !!window.claude;                              // opened inside claude.ai (mic blocked there)
 const APP_URL = location.protocol === 'https:' && !window.claude ? location.origin + location.pathname : (window.SPEAKABOO_APP_URL || ''); // the live link: wherever the app is hosted now
 const IS_STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -7389,7 +7399,7 @@ function createFormHTML(first) {
     </div></div>
     <label class="field"><span>My language <small class="muted">(for translations when you get stuck)</small></span><select class="input" id="p-mylang">${MY_LANGS.map(([c, n]) => `<option value="${c}" ${c === (dr.myLang || (window.I18N && I18N.BN ? 'bn' : 'en')) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <div class="field"><span>Start with</span><div class="seg">
-      ${Object.values(COURSES).map(c => `<button type="button" data-l="${c.code}" aria-pressed="${c.code === dr.lang}">${c.name} <span class="n script" ${attrs(c)} style="font-family:${c.font}">${c.native}</span>${c.status === 'preview' ? '<span class="tag">Preview</span>' : ''}</button>`).join('')}
+      ${Object.values(COURSES).filter(EN_OFFERED).map(c => `<button type="button" data-l="${c.code}" aria-pressed="${c.code === dr.lang}">${c.name} <span class="n script" ${attrs(c)} style="font-family:${c.font}">${c.native}</span>${c.status === 'preview' ? '<span class="tag">Preview</span>' : ''}</button>`).join('')}
     </div></div>
     <div class="p-row">${first ? '<span></span>' : '<button type="button" class="btn ghost" id="p-cancel">Cancel</button>'}<button class="btn primary" type="submit">Start learning</button></div>
   </form>`;
@@ -7445,7 +7455,7 @@ function loadScriptFont(code) {
 function setLang(code) {
   closeSheet(); if (P().lang === code) return;
   P().lang = code; Store.save(); applyLang(); renderChrome(); showTab(UI.tab);
-  Mascot.set('cheer', ({ ar: 'مرحبا! Arabic mode. Right to left, here we go.', es: '¡Hola! Spanish mode on. ¡Vamos!', ko: '안녕하세요! Korean mode on.', fr: 'Bonjour ! French mode on.', de: 'Hallo! German mode on.', ja: 'こんにちは！ Japanese mode on.', zh: '你好！ Chinese mode on.' })[code]); toast(`Meet the ${COURSES[code].name} crew: ${CULTURE_CAST[code].map(k => MASCOTS[k].name).join(', ')}`);
+  Mascot.set('cheer', ({ ar: 'مرحبا! Arabic mode. Right to left, here we go.', es: '¡Hola! Spanish mode on. ¡Vamos!', ko: '안녕하세요! Korean mode on.', fr: 'Bonjour ! French mode on.', de: 'Hallo! German mode on.', ja: 'こんにちは！ Japanese mode on.', zh: '你好！ Chinese mode on.', en: 'Hello! English mode on.' })[code]); toast(`Meet the ${COURSES[code].name} crew: ${CULTURE_CAST[code].map(k => MASCOTS[k].name).join(', ')}`);
 }
 function statsHTML(p) {
   const live = p.lastDay === dayKey(), h = Hearts.left(p);
@@ -7544,10 +7554,10 @@ function renderPath(track) {
   const units = unitList(c, track), sections = track === 'letters' ? c.letterSections : track === 'quran' ? c.quranSections : c.sections;
   const showInstall = track === 'main' && !IS_STANDALONE && !IN_ARTIFACT && !p.hideInstall && innerWidth < 900;
   let html = `<div class="pad metro">${false && showInstall ? `<div class="install-banner">${ICON.download}<p>Add GabBoo to your home screen</p><button class="btn primary sm" data-install>Install</button><button class="icon-btn" data-hide-install aria-label="Dismiss">${ICON.x}</button></div>` : ''}`;
-  if (track === 'letters') html += `<div class="skip-card letters-intro"><div class="mascot" data-li-m></div><div><b>${({ ko: 'Learn to read Hangeul', ar: 'Learn the Arabic script', es: 'Master Spanish sounds' })[c.code]} (optional)</b><small>Do these whenever you like. The main course shows ${c.code === 'es' ? 'pronunciation hints' : 'romanization'} everywhere, so you never have to finish this first.</small><button class="btn primary sm" data-adventure="LETTER_EXPLORER" style="margin-top:8px">Play Letter Explorer</button></div></div>`;
+  if (track === 'letters') html += `<div class="skip-card letters-intro"><div class="mascot" data-li-m></div><div><b>${({ ko: 'Learn to read Hangeul', ar: 'Learn the Arabic script', es: 'Master Spanish sounds', en: 'Learn the English alphabet' })[c.code] || 'Letters and sounds'} (optional)</b><small>Do these whenever you like. The main course shows ${c.code === 'es' || c.code === 'en' ? 'pronunciation hints' : 'romanization'} everywhere, so you never have to finish this first.</small><button class="btn primary sm" data-adventure="LETTER_EXPLORER" style="margin-top:8px">Play Letter Explorer</button></div></div>`;
   if (track === 'main') html += trialBannerHTML() + journeyHeadHTML();
   if (track === 'quran') html += `<div class="skip-card letters-intro quran-intro" data-noi18n><div class="mascot" data-li-m></div><div><b>${esc(c.quranInfo.label)}</b><small>${esc(c.quranInfo.intro)}</small><small class="q-voice">${esc(c.quranInfo.voiceNote)}</small></div></div>`;
-  if (c.letterUnits.length) html += `<div class="seg track-seg" role="tablist"><button role="tab" data-tab="learn" class="${track === 'main' ? 'on' : ''}">Course</button>${lettersOpen() ? `<button role="tab" data-tab="letters" class="${track === 'letters' ? 'on' : ''}">${c.code === 'ko' ? 'Hangeul' : c.code === 'ar' ? 'Alphabet' : 'Sounds'}</button>` : `<button role="tab" class="locked" data-letters-locked>${ICON.lock || ''}${c.code === 'ko' ? 'Hangeul' : 'Alphabet'}</button>`}${(c.quranUnits || []).length ? `<button role="tab" data-tab="quran" class="${track === 'quran' ? 'on' : ''}" data-noi18n>${esc(c.quranInfo.label)}</button>` : ''}</div>`;
+  if (c.letterUnits.length) html += `<div class="seg track-seg" role="tablist"><button role="tab" data-tab="learn" class="${track === 'main' ? 'on' : ''}">Course</button>${lettersOpen() ? `<button role="tab" data-tab="letters" class="${track === 'letters' ? 'on' : ''}">${c.code === 'ko' ? 'Hangeul' : c.code === 'ar' || c.code === 'en' ? 'Alphabet' : 'Sounds'}</button>` : `<button role="tab" class="locked" data-letters-locked>${ICON.lock || ''}${c.code === 'ko' ? 'Hangeul' : 'Alphabet'}</button>`}${(c.quranUnits || []).length ? `<button role="tab" data-tab="quran" class="${track === 'quran' ? 'on' : ''}" data-noi18n>${esc(c.quranInfo.label)}</button>` : ''}</div>`;
 
   let lastS = -1;
   const cur = currentLesson(track);
@@ -8355,14 +8365,14 @@ const RENDER = {
     const c = course(), b = step.b, [pre, post] = b.t.split('__');
     el.innerHTML = `<p class="q">${step.retry ? '<span class="badge-new" style="margin-right:8px">Previous mistake</span>' : ''}Fill in the blank</p><p class="muted" style="margin:-10px 0 0;font-weight:700">${esc(b.en)}</p>
       <div class="blank-sent script" ${attrs(c)}>${esc(pre)}<span class="gap" id="gap">&nbsp;</span>${esc(post || '')}</div>
-      ${romFor(b.t.replace('__', b.answer)) ? `<small class="blank-rom">${esc(romFor(b.t.replace('__', b.answer)))}</small>` : ''}
+      ${blankRom(b) ? `<small class="blank-rom">${esc(blankRom(b))}</small>` : ''}
       <div class="chips">${shuffle(b.options).map(o => `<button class="wt script" ${attrs(c)} data-o="${esc(o)}">${esc(o)}${romSub(o)}</button>`).join('')}</div>`;
     const answer = x => {
       if (R.locked || !x) return; const sel = x.dataset.o;
       $$('[data-o]', el).forEach(y => y.classList.toggle('sel', y === x)); const g = $('#gap', el); g.textContent = sel; g.classList.add('filled');
       const ok = sel === b.answer, full = b.t.replace('__', b.answer);
       g.classList.add(ok ? 'good' : 'bad');
-      if (/[가-힣ا-ي]/.test(full) && !/^\d/.test(full)) Voice.speak(full.replace(/→.*/, '').replace(/=.*/, ''));
+      if ((/[가-힣ا-ي]/.test(full) || c.code === 'en') && !/^\d/.test(full)) Voice.speak(full.replace(/→.*/, '').replace(/=.*/, ''));
       R.grade(ok, { you: sel, show: { t: full, en: b.en }, why: b.why });
     };
     $$('[data-o]', el).forEach(x => x.onclick = () => answer(x));
@@ -8652,7 +8662,7 @@ function renderProfile() {
       <label class="row">Tutor reads lines aloud<input type="checkbox" class="toggle" id="me-voice" ${p.autoVoice ? 'checked' : ''}></label>
       <label class="row">Show English in chat<input type="checkbox" class="toggle" id="me-en" ${p.showEnglish ? 'checked' : ''}></label>
     </div>
-    ${!isLatinLang(c.code) ? `<div class="card settings"><h3>Writing</h3><p class="note">GabBoo starts by ear: pronunciation first, ${esc(c.name)} script as a sneak peek. After Part 1 the script takes the lead.</p>
+    ${!latinTarget(c.code) ? `<div class="card settings"><h3>Writing</h3><p class="note">GabBoo starts by ear: pronunciation first, ${esc(c.name)} script as a sneak peek. After Part 1 the script takes the lead.</p>
       <label class="row">Show<select id="script-mode">${[['auto', 'Automatic (recommended)'], ['sound', 'Sounds first'], ['script', 'Script first']].map(([v, l]) => `<option value="${v}" ${(p.scriptMode || 'auto') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>` : ''}
     <div class="card settings" id="ai-panel"><h3>Chat tutor brain</h3>
       <p class="note">Now using: <b>${esc(Tutor.label())}</b>. Claude works when GabBoo is opened inside claude.ai. Anywhere else, paste a free Gemini key from Google AI Studio. Offline scenes always work.</p>
@@ -8693,7 +8703,7 @@ function renderProfile() {
   const saveAI = () => { Tutor.pickBrain(); Store.save(); renderProfile(); };
   $('#ai-provider').onchange = e => { ai.provider = e.target.value; saveAI(); };
   $('#ai-studio') && ($('#ai-studio').onchange = e => { ai.studio = e.target.value === 'on'; Studio.failed = 0; saveAI(); });
-  $('#voice-test') && ($('#voice-test').onclick = async () => { const l = { ko: ['안녕! 나는 레오야!', '어서 오세요.', '천천히 하세요.'], ar: ['أهلا! أنا ليو!', 'أهلا وسهلا.', 'على مهلك يا ابني.'], es: ['¡Hola! ¡Soy Leo!', 'Bienvenido.', 'Tranquilo, hijo.'] }[c.code]; await Voice.speakThen(l[0], c.tts, .95, { id: 'voice_leo_04', emotion: 'excited' }); await Voice.speakThen(l[1], c.tts, .95, { id: 'voice_sophia_02', emotion: 'sarcastic' }); await Voice.speakThen(l[2], c.tts, .9, { id: 'voice_hiro_01', emotion: 'warm' }); });
+  $('#voice-test') && ($('#voice-test').onclick = async () => { const l = { ko: ['안녕! 나는 레오야!', '어서 오세요.', '천천히 하세요.'], ar: ['أهلا! أنا ليو!', 'أهلا وسهلا.', 'على مهلك يا ابني.'], es: ['¡Hola! ¡Soy Leo!', 'Bienvenido.', 'Tranquilo, hijo.'], en: ['Hello! I’m Leo!', 'Welcome.', 'Take it easy.'] }[c.code] || c.units.flatMap(u => u.sentences || []).slice(0, 3).map(x => x.t); await Voice.speakThen(l[0], c.tts, .95, { id: 'voice_leo_04', emotion: 'excited' }); await Voice.speakThen(l[1], c.tts, .95, { id: 'voice_sophia_02', emotion: 'sarcastic' }); await Voice.speakThen(l[2], c.tts, .9, { id: 'voice_hiro_01', emotion: 'warm' }); });
   $('#script-mode') && ($('#script-mode').onchange = e => { p.scriptMode = e.target.value; Store.save(); applyScriptMode(); toast(e.target.value === 'script' ? 'Script first' : e.target.value === 'sound' ? 'Sounds first' : 'Automatic'); });
   $('#ai-key').onchange = e => { ai.geminiKey = e.target.value.trim(); saveAI(); };
   $('#ai-model').onchange = e => { ai.geminiModel = e.target.value.trim() || 'gemini-2.5-flash'; Store.save(); };
@@ -8718,7 +8728,7 @@ function streakSheet() {
 }
 function langSheet() {
   openSheet(`<div class="sheet-head"><h2>My courses</h2><button class="icon-btn" data-close aria-label="Close">${ICON.x}</button></div>
-    ${Object.values(COURSES).map(c => `<button class="lang-opt" data-lang="${c.code}" aria-pressed="${P().lang === c.code}"><span class="flag script" ${attrs(c)} style="font-family:${c.font}">${c.flag}</span><span>${c.name} <span class="script" ${attrs(c)} style="font-family:${c.font};font-weight:600">${c.native}</span><small>${c.level} · ${c.units.length} units${c.letterUnits.length ? ' + letters' : ''}${c.status === 'preview' ? ' · preview' : ''}</small></span></button>`).join('')}`);
+    ${Object.values(COURSES).filter(EN_OFFERED).map(c => `<button class="lang-opt" data-lang="${c.code}" aria-pressed="${P().lang === c.code}"><span class="flag script" ${attrs(c)} style="font-family:${c.font}">${c.flag}</span><span>${c.name} <span class="script" ${attrs(c)} style="font-family:${c.font};font-weight:600">${c.native}</span><small>${c.level} · ${c.units.length} units${c.letterUnits.length ? ' + letters' : ''}${c.status === 'preview' ? ' · preview' : ''}</small></span></button>`).join('')}`);
 }
 async function installApp() {
   if (installPrompt) { installPrompt.prompt(); const r = await installPrompt.userChoice.catch(() => null); installPrompt = null; if (r?.outcome === 'accepted') toast('Installed! Open GabBoo from your home screen.'); return; }
@@ -8972,7 +8982,7 @@ function renderTalk() {
 document.addEventListener('click', e => { const o = e.target.closest && e.target.closest('[data-tk-open]'); if (o) Talk.open(o.dataset.tkOpen); });
 renderChat = renderTalk;
 /* English is never spoken aloud: device English voices sound robotic, and every English line is on screen. */
-{ const _play = Voice.play.bind(Voice); Voice.play = function (text, lang, ...rest) { if (/^en/i.test(lang || '')) return Promise.resolve(); return _play(text, lang, ...rest); }; }
+{ const _play = Voice.play.bind(Voice); Voice.play = function (text, lang, ...rest) { if (/^en/i.test(lang || '') && !enTarget(lang)) return Promise.resolve(); return _play(text, lang, ...rest); }; }
 
 /* One home for each thing: Today = phrases + Continue, Journey = course, Scenes = role-play, Pocket = practice (no repeats). */
 {
@@ -9301,7 +9311,7 @@ renderProfile = function () {
     <section class="me-sec"><h2>Learning</h2>
       <label class="set-row">Daily goal<select id="me-goal">${[20, 50, 100, 150].map(g => `<option value="${g}" ${(p.dailyGoal || 50) === g ? 'selected' : ''}>${g} XP</option>`).join('')}</select></label>
       <label class="set-row">My language<select id="me-mylang">${MY_LANGS.map(([cc, n]) => `<option value="${cc}" ${cc === my ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      ${isLatinLang(c.code) ? '' : `<label class="set-row">Show first<select id="me-script">${[['auto', 'Automatic'], ['sound', 'Sound first'], ['script', 'Script first']].map(([v, l]) => `<option value="${v}" ${sm === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`}
+      ${latinTarget(c.code) ? '' : `<label class="set-row">Show first<select id="me-script">${[['auto', 'Automatic'], ['sound', 'Sound first'], ['script', 'Script first']].map(([v, l]) => `<option value="${v}" ${sm === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`}
       <label class="set-row">Boo speaks lines aloud<input type="checkbox" class="toggle" id="me-voice" ${p.autoVoice ? 'checked' : ''}></label></section>
     <section class="me-sec"><h2>Reminders</h2>
       <label class="set-row">Daily reminder<input type="checkbox" class="toggle" id="me-rem" ${rm.on ? 'checked' : ''}></label>
@@ -10136,11 +10146,15 @@ function lettersOpen(p = P(), code = course().code) {
   return !c.letterUnits.length || Tester.on() || !!p.lettersEarly || sectionDone(p, code, 0) || c.letterUnits.some(u => unitProgress(p, code, u.id) > 0);
 }
 function soundFirst(p = P()) {
-  const c = course(); if (!p || isLatinLang(c.code)) return false;
+  const c = course(); if (!p || latinTarget(c.code)) return false;
   const m = p.scriptMode || 'auto'; if (m === 'script') return false; if (m === 'sound') return true;
   return !sectionDone(p, c.code, 0) && !p.lettersEarly;
 }
-function applyScriptMode() { document.documentElement.classList.toggle('sound-first', !!(P() && soundFirst())); }
+function applyScriptMode() {
+  const h = document.documentElement; h.classList.toggle('sound-first', !!(P() && soundFirst()));
+  /* Hide extras a course has no content for yet, instead of offering a "coming soon" button. */
+  try { const c = P() && course(); if (c) { h.classList.toggle('no-rt', !(RT_BANK[c.code] || []).length); h.classList.toggle('no-story', !ADV_STORIES[c.code]); h.classList.toggle('no-explorer', !(c.letterUnits || []).some(u => (u.letters || []).some(l => l.g && l.g.length <= 2))); } } catch (e) { /* ignore */ }
+}
 const _renderChrome = renderChrome;
 renderChrome = function () { applyScriptMode(); return _renderChrome.apply(this, arguments); };
 function lettersLockedSheet() {
@@ -10152,7 +10166,7 @@ function lettersLockedSheet() {
   paintMascot($('#ll-m'), P().mascot, 'giggle', true);
 }
 function readyToReadHTML() {
-  const p = P(), c = course(); if (isLatinLang(c.code) || !sectionDone(p, c.code, 0)) return '';
+  const p = P(), c = course(); if (latinTarget(c.code) || !sectionDone(p, c.code, 0)) return '';
   p.readyShown ||= {}; if (p.readyShown[c.code]) return '';
   return `<section class="ready-read"><div class="mascot" data-rr-m></div><div><small>Unlocked</small><b>You can already say dozens of things by ear. Ready to meet the letters behind them?</b>
     <div class="rr-btns"><button class="btn primary sm" data-adventure="LETTER_EXPLORER" data-rr-done>Visit the Sign Shop</button><button class="btn ghost sm" data-rr-done>Later</button></div></div></section>`;
@@ -10462,7 +10476,7 @@ function romFor(text) {
   if (!idx) {
     idx = _romIdx[c.code] = new Map();
     const put = (t, r) => { const k = romKey(t); if (k && r && !idx.has(k)) idx.set(k, String(r).trim()); };
-    const tok = (t, r) => { const a = String(t).trim().split(/\s+/), b = String(r).trim().split(/\s+/); if (a.length === b.length && a.length > 1) a.forEach((x, i) => put(x, b[i])); };
+    const tok = (t, r) => { const a = String(t).trim().split(/\s+/), b = String(r).trim().split(/\s+/); if (a.length === b.length && a.length > 1) a.forEach((x, i) => put(x, b[i].replace(/[.,!?।؟،]+$/, ''))); };
     for (const u of [...c.units, ...(c.letterUnits || [])]) {
       (u.words || []).forEach(w => put(w.t, w.r)); (u.letters || []).forEach(l => put(l.g, l.r));
       (u.sentences || []).forEach(x => { put(x.t, x.r); tok(x.t, x.r); });
@@ -10470,10 +10484,21 @@ function romFor(text) {
     }
     Object.values(MOMENTS[c.code] || {}).flat().forEach(x => { put(x.t, x.r); tok(x.t, x.r); });
     ((c.chat && c.chat.topics) || []).forEach(tp => (tp.steps || []).forEach(st => { [st.say, ...(st.chips || []), ...(st.words || [])].forEach(x => x && put(x.t, x.r)); }));
+    Object.entries(c.romExtra || {}).forEach(([t, r]) => put(t, r));
   }
   return idx.get(romKey(text)) || '';
 }
 const romSub = t => { const r = romFor(t); return r ? `<small class="wt-rom">${esc(r)}</small>` : ''; };
+/** How a fill-in-the-blank sentence sounds, with the missing word's sound hidden so the line is a help, not the answer. */
+function blankRom(b) {
+  const rf = romFor(b.t.replace('__', b.answer)); if (!rf) return '';
+  const ra = romFor(b.answer);
+  if (ra) {
+    const re = new RegExp(`(^|[\\s,.!?।])${ra.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[\\s,.!?।])`, 'u');
+    if (re.test(rf)) { const m = rf.replace(re, '$1___'); return /[^\s_.,!?।]/.test(m) ? m : ''; }
+  }
+  return course().code === 'en' ? '' : rf;
+}
 const Hear = {
   /** Put a word-by-word button next to every speaker in a lesson prompt. */
   decorate() {
@@ -11248,7 +11273,7 @@ const Onboard2 = {
         <div class="sc"><span>4</span><p><b>Speak the words</b> to open each door and escape the manor.</p></div></div>
         <button class="btn primary big" data-ob-next>I’m in</button></div>`,
       () => `<div class="ob-s"><h1>Where are we going?</h1><p>Tap a city to hear it say hello.</p>
-        <div class="ob-cities">${['ko', 'es', 'fr', 'de', 'ja', 'zh', 'ar'].map(k => `<button class="ob-city ${d.lang === k ? 'on' : ''}" data-city="${k}"><div class="ob-sky">${skylineSVG(k, 'dusk').replace('xMidYMax slice', 'xMaxYMax slice')}</div><span><b>${esc(CITY[k].city)}</b><small>${esc(COURSES[k].name)} · <span class="script" ${attrs(COURSES[k])}>${esc(g[k][0])}</span></small></span></button>`).join('')}</div>
+        <div class="ob-cities">${(COURSES.en && window.I18N && I18N.BN ? ['ar', 'en', 'ko', 'es', 'fr', 'de', 'ja', 'zh'] : ['ko', 'es', 'fr', 'de', 'ja', 'zh', 'ar']).map(k => `<button class="ob-city ${d.lang === k ? 'on' : ''}" data-city="${k}"><div class="ob-sky">${skylineSVG(k, 'dusk').replace('xMidYMax slice', 'xMaxYMax slice')}</div><span><b>${esc(CITY[k].city)}</b><small>${esc(COURSES[k].name)} · <span class="script" ${attrs(COURSES[k])}>${esc(g[k][0])}</span></small></span></button>`).join('')}</div>
         <button class="btn primary big" data-ob-next>Let’s go to ${esc(CITY[d.lang].city)}</button></div>`,
       () => `<div class="ob-s ob-goal"><h1>Tell Boo about you</h1>
         <p class="ob-q">Why are you learning ${esc(c.name)}?</p>
@@ -11500,7 +11525,7 @@ Object.assign(CREW_KIND, { peek: 'nabi', saypic: 'horangi' });
   const fold = s => String(s || '').normalize('NFC').toLowerCase().replace(/[’‘]/g, "'").replace(/[.,!?¿¡~"“”«»…·:;()]/g, ' ').replace(/\s+/g, ' ').trim();
   const _ex = exampleFor;
   exampleFor = function (w) {
-    if (!isLatinLang(course().code)) return _ex(w);
+    if (!latinTarget(course().code)) return _ex(w);
     const t = fold(w.t); if (!t || t.length < 2) return null;
     const pad = s => ` ${fold(s).replace(/'/g, "' ")} `;   // j'habite → "j' habite"
     const hit = allSentences().filter(s => pad(s.t).includes(` ${t.replace(/'/g, "' ")} `) && fold(s.t) !== t);
@@ -11510,7 +11535,7 @@ Object.assign(CREW_KIND, { peek: 'nabi', saypic: 'horangi' });
 function peekExampleHTML(ex, w, opts = {}) {
   const c = course(), t = String(ex.t), wt = w ? String(w.t).replace(/^[¡¿"“«(\s]+|[!?.,"”»)\s]+$/g, '') : '';
   let at = -1, len = wt.length;
-  if (wt && isLatinLang(c.code)) { const m = new RegExp(`(^|[^\\p{L}\\p{M}])(${wt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(?=$|[^\\p{L}\\p{M}])`, 'iu').exec(t); if (m) at = m.index + m[1].length; }
+  if (wt && latinTarget(c.code)) { const m = new RegExp(`(^|[^\\p{L}\\p{M}])(${wt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(?=$|[^\\p{L}\\p{M}])`, 'iu').exec(t); if (m) at = m.index + m[1].length; }
   else if (wt) at = t.toLowerCase().indexOf(wt.toLowerCase());
   const hl = at >= 0 ? `${esc(t.slice(0, at))}<mark>${esc(t.slice(at, at + len))}</mark>${esc(t.slice(at + len))}` : esc(t);
   const rom = (ex.r || romFor(t)) && !isLatinLang(c.code) ? `<small class="ex-rom">${esc(ex.r || romFor(t))}</small>` : '';
@@ -11994,6 +12019,14 @@ Object.assign(Haptic.P, {
   const BN = !!(window.I18N && I18N.BN);
   if (window.I18N) I18N.prepLate({ SCENE_CTX, MOMENTS });
   if (BN) Onboard.GREET.ar = ['مَرْحَبًا!', 'মারহাবা', 'হ্যালো!'];
+  /* Every fill-in-the-blank option shows its sound, so a missing one never gives the answer away. */
+  if (BN) COURSES.ar.romExtra = { 'يريد': 'ইউরীদু', 'خمسون': 'খামসূন', 'آكل': 'আকুলু', 'سوف': 'সাওফা' };
+  if (COURSES.en && window.COURSE_EN_BN) {
+    const E = window.COURSE_EN_BN;
+    CITY.en = E.city; MOMENTS.en = E.moments; Onboard.GREET.en = E.greet; OPEN_X.en = E.open;
+    /* The English alphabet is a help, not a gate: open from the first day. */
+    const _lo = lettersOpen; lettersOpen = function (p = P(), code = course().code) { return code === 'en' || _lo(p, code); };
+  }
   /* Bangla mode: "translations when you get stuck" default to Bangla too. */
   if (BN) { const _ea2 = enterApp; enterApp = function (...a) { try { const p = P(); if (p && (!p.myLang || p.myLang === 'en')) { p.myLang = 'bn'; Store.save(); } } catch (e) { /* ignore */ } return _ea2.apply(this, a); }; }
   /* Arabic answers build right to left, so the words read in the right order. */
@@ -12007,7 +12040,7 @@ Object.assign(Haptic.P, {
     /* Boo's own lines are spoken in Bangla when the phone has a Bangla voice, never in English. */
     const _play = Voice.play;
     Voice.play = function (text, lang, ...rest) {
-      if (/^en/i.test(lang || '')) {
+      if (/^en/i.test(lang || '') && !enTarget(lang)) {
         const t = I18N.t(String(text || ''));
         if (!/[\u0980-\u09FF]/.test(t)) return Promise.resolve();
         const hasBn = (this.voices.length ? this.voices : (window.speechSynthesis ? speechSynthesis.getVoices() : [])).some(v => /^bn/i.test(v.lang));

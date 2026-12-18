@@ -2751,3 +2751,7 @@ html:not(.sound-first) .sp2-rom { font-size: 16px; font-weight: 700; color: var(
 .quran-card .jc-line { background: var(--jade, #2E9E6B); }
 .track-seg button[data-tab="quran"] { white-space: nowrap; }
 html[lang="bn"] .door.current .door-name::after { content: "খুলুন!"; }
+/* Extras a course has no content for yet stay out of sight. */
+html.no-rt [data-realtalk], html.no-story [data-adventure="STORY_ADVENTURE"], html.no-explorer [data-adventure="LETTER_EXPLORER"] { display: none !important; }
+html.no-rt.no-story .tk-h2:has(+ .tk-list [data-realtalk]), html.no-rt.no-story .tk-list:has([data-realtalk]) { display: none !important; }
+html.no-rt.no-story .adv-promos:not(:has(> :not([data-adventure="STORY_ADVENTURE"]):not([data-adventure="LETTER_EXPLORER"]))) { display: none !important; }
