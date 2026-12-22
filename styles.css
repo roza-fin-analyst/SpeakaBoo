@@ -2235,7 +2235,7 @@ aside.right .card { margin: 0; }
    ===================================================================== */
 :root, :root[data-theme="light"] {
   --bg: #FBF7F0; --surface: #FFFFFF; --surface-2: #F3EDE2; --line: #E3DACB; --ink: #2A2433; --ink-2: #625A70;
-  --berry: #E8590C; --berry-deep: #B8470A; --berry-soft: #FDEBDD; --on-berry: #FFFFFF; --berry-text: #B8470A; --pink: #E8590C;
+  --berry: #C24C07; --berry-deep: #8F3705; --berry-soft: #FDEBDD; --on-berry: #FFFFFF; --berry-text: #A83F06; --pink: #E8590C;
   --jade: #1E8E5A; --jade-deep: #136B42; --jade-soft: #E1F5EA; --coral: #D23B3B; --coral-soft: #FCE6E6;
   --gold: #E8590C; --gold-deep: #B8470A; --gold-ink: #7A2F06; --sky: #E8590C; --sky-soft: #FDEBDD;
   --wood-bg: #FFFFFF; --stone-bg: #FFFFFF; --cream-ink: #2A2433; --noise: none;
@@ -2802,3 +2802,17 @@ html.no-rt.no-story .adv-promos:not(:has(> :not([data-adventure="STORY_ADVENTURE
 .sky.has-photo .sky-clock { background: rgb(0 0 0 / .35) !important; }
 .sky.has-photo { min-height: 260px !important; }
 .sky.has-photo .sky-top :is(.sky-clock, .sky-city) { color: #fff !important; }
+
+/* ===== Readability: every word on the Today card stays clear, day or night ===== */
+.sky.sky-night { background-image: linear-gradient(180deg, #221A52 0%, #43367E 60%, #7E6BB0 100%); }
+.sky > .stars { z-index: 0 !important; }
+.sky .sky-top { z-index: 3; } .sky .sky-hi, .sky .sky-sub, .sky .wx-line { z-index: 3; position: relative; opacity: 1 !important; }
+.sky.sky-night .sky-sub, .sky.sky-night .sky-hi { text-shadow: 0 1px 6px rgb(15 8 50 / .85); }
+.sky:not(.has-photo) .sky-top > span { background: rgb(255 255 255 / .94) !important; }
+.sky.has-photo::before { display: block !important; content: "" !important; position: absolute !important; inset: 0 !important; height: auto !important; z-index: 0; pointer-events: none; background: linear-gradient(180deg, rgb(8 16 36 / .68) 0%, rgb(8 16 36 / .5) 45%, rgb(8 16 36 / .08) 75%, transparent 100%) !important; }
+.sky.has-photo :is(.sky-hi, .sky-sub, .wx-line, .wx-line b) { text-shadow: 0 1px 3px rgb(0 0 0 / .8), 0 0 14px rgb(0 0 0 / .45) !important; }
+.sky.has-photo .sky-top :is(.sky-clock, .sky-city) { background: rgb(0 0 0 / .55) !important; }
+/* no stars behind the words: they stay on the right-hand side of the sky */
+.sky > .stars { position: absolute; inset: 0; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent 64%, #000 76%); mask-image: linear-gradient(90deg, transparent 64%, #000 76%); }
+/* night sky a shade deeper behind the smaller line */
+.sky.sky-night { background-image: linear-gradient(180deg, #1C1548 0%, #33296A 55%, #6E5CA2 100%) !important; }

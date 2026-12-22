@@ -7090,7 +7090,7 @@ function placesHTML() {
 
 /* Photo scenery for the Today card. Add a course code here once scenes/<code>_day.jpg and <code>_night.jpg exist;
    courses that are not listed keep the drawn skyline. */
-const PHOTO_SCENES = [];
+const PHOTO_SCENES = ['ko'];
 function paintPhotoSky(code, sky) {
   const el = $('#tab-now .sky'); if (!el || !PHOTO_SCENES.includes(code)) return;
   const url = `scenes/${code}_${sky === 'night' || sky === 'dusk' ? 'night' : 'day'}.jpg`, img = new Image();
