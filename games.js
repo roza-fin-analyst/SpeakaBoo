@@ -172,7 +172,7 @@ const Games = {
   /* ---------- 4. Race Day ---------- */
   race(g, body) {
     const p = P(), pool = this.words(20), GOAL = 10, wins = this.stars('race').stars, pace = [6600, 5600, 4700, 4200][wins] || 5600; let me = 0, him = 0, k = 0, lock = false;
-    const rgb = k => (MASCOT_ART[k]?.d || '#000000').match(/\w\w/g).map(h => parseInt(h, 16)), me = rgb(p.mascot), far = k => rgb(k).reduce((n, v, i) => n + Math.abs(v - me[i]), 0) > 150;
+    const rgb = k => (MASCOT_ART[k]?.d || '#000000').match(/\w\w/g).map(h => parseInt(h, 16)), own = rgb(p.mascot), far = k => rgb(k).reduce((n, v, i) => n + Math.abs(v - own[i]), 0) > 150;
     const rival = shuffle([...new Set([...courseCast(), 'horangi', 'ori', 'nabi'])].filter(x => x !== p.mascot && far(x)))[0] || 'horangi';   // never the same colour as you
     body.innerHTML = `<div class="gr-track"><div class="gr-lane"><span class="gr-run mascot" id="gr-me"></span><i class="gr-flag"></i></div><div class="gr-lane two"><span class="gr-run mascot" id="gr-him"></span><i class="gr-flag"></i></div></div><div class="gr-q" id="gr-q"></div>`;
     paintMascot($('#gr-me'), p.mascot, 'happy'); paintMascot($('#gr-him'), rival, 'happy');
