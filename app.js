@@ -1651,6 +1651,7 @@ function booBody(o) {
     <ellipse class="arm-l" cx="15" cy="66" rx="9" ry="6.5" fill="${c}" stroke="${d}" stroke-width="${sw}" transform="rotate(-35 15 66)"/>
     <ellipse class="arm-r" cx="105" cy="66" rx="9" ry="6.5" fill="${c}" stroke="${d}" stroke-width="${sw}" transform="rotate(35 105 66)"/>
     <path d="${wave}" fill="${c}" stroke="${d}" stroke-width="${sw}" stroke-linejoin="round"/>
+    <path d="${wave}" fill="url(#booLight)"/><path d="${wave}" fill="url(#booShade)"/>
     <path d="M22 88q2 10 16 11q10 10 22 0q12 10 22 0q14-1 16-11q-4 12-19 6q-8 9-19 1q-11 8-19-1q-15 6-19-6z" fill="${shade}" opacity="${white ? .55 : .14}"/>
     <path d="M90 34q8 14 8 40" stroke="${shade}" stroke-width="7" fill="none" stroke-linecap="round" opacity="${white ? .45 : .12}"/>
     ${white ? '' : '<ellipse cx="38" cy="36" rx="7" ry="11" fill="#fff" opacity=".45" transform="rotate(25 38 36)"/>'}
@@ -4280,6 +4281,10 @@ function mascotFace(mood, a) {
   }
 }
 let _svgUid = 0;
+/* One shared light for every Boo: a soft highlight from the upper left, a shadow toward the lower right. */
+document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <radialGradient id="booLight" cx=".34" cy=".26" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".45" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="booShade" cx=".4" cy=".34" r=".72"><stop offset=".55" stop-color="#2B1D5E" stop-opacity="0"/><stop offset=".85" stop-color="#2B1D5E" stop-opacity=".12"/><stop offset="1" stop-color="#2B1D5E" stop-opacity=".3"/></radialGradient></defs></svg>`);
 const uniqIds = svg => svg.replace(/@@/g, 'u' + (++_svgUid));
 function mascotSVG(kind = 'mandu', mood = 'happy', small = true) {
   const a = MASCOT_ART[kind] || MASCOT_ART.mandu, wear = typeof wearOverlay === 'function' ? wearOverlay(kind) : '';
@@ -7083,6 +7088,16 @@ function placesHTML() {
     <div class="hood-row">${places.map(([k, name, sub, act], i) => `<button class="place p-${k}" ${act} style="animation-delay:${i * 60}ms">${PLACE_ART[k]}<b>${name}</b><small>${esc(sub)}</small></button>`).join('')}</div></div>`;
 }
 
+/* Photo scenery for the Today card. Add a course code here once scenes/<code>_day.jpg and <code>_night.jpg exist;
+   courses that are not listed keep the drawn skyline. */
+const PHOTO_SCENES = [];
+function paintPhotoSky(code, sky) {
+  const el = $('#tab-now .sky'); if (!el || !PHOTO_SCENES.includes(code)) return;
+  const url = `scenes/${code}_${sky === 'night' || sky === 'dusk' ? 'night' : 'day'}.jpg`, img = new Image();
+  img.onload = () => { if (el.isConnected) { el.style.setProperty('background-image', `url("${url}")`, 'important'); el.classList.add('has-photo'); } };
+  img.src = url;
+}
+
 /* ---------- The Now screen ---------- */
 function renderNow() {
   const tab = $('#tab-now'); if (!tab) return;
@@ -7116,6 +7131,7 @@ function renderNow() {
     ${showInstall ? `<div class="install-banner">${ICON.download}<p>Add GabBoo to your home screen</p><button class="btn primary sm" data-install>Install</button><button class="icon-btn" data-hide-install aria-label="Dismiss">${ICON.x}</button></div>` : ''}
   </div>`;
   const hb = $('[data-sky-boo]', tab); if (hb) paintMascot(hb, p.mascot, part === 'night' ? 'sleep' : st.face || 'happy', true);
+  paintPhotoSky(c.code, sky);
   const rr = $('[data-rr-m]', tab); if (rr) paintMascot(rr, p.mascot, 'love', true);
   BooMood.apply();
 }
