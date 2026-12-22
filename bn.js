@@ -1279,3 +1279,15 @@ Object.assign(window.BN_UI, {
   'Earn 500 XP': '৫০০ পয়েন্ট অর্জন করুন',
   'Finish a lesson in Arabic': 'আরবিতে একটি পাঠ শেষ করুন'
 });
+
+/* The practice trail and games (games.js), and the new course parts. */
+Object.assign(window.BN_UI, {
+  'Today’s trail': 'আজকের পথ', 'Three small steps, then a chest.': 'ছোট তিনটি ধাপ, তারপর উপহারের বাক্স।', 'The chest is yours. Open it!': 'বাক্সটা আপনার। খুলুন!', 'All done. See you tomorrow!': 'সব শেষ। কাল দেখা হবে!',
+  'Warm up': 'ঝালাই', 'Start': 'শুরু করুন', 'A quick mix': 'একটু সবকিছু', 'Play': 'খেলা', 'Speak': 'বলুন', 'Out loud': 'মুখে মুখে', 'Chest': 'বাক্স', '+15 gems': '+১৫ রত্ন', 'Next step': 'পরের ধাপ', 'Open the chest': 'বাক্স খুলুন', 'Chest opened: +15 gems': 'বাক্স খুলেছে: +১৫ রত্ন',
+  'Games': 'খেলা', 'Quick drills': 'ছোট অনুশীলন', 'Lantern Catch': 'ফানুস ধরা', 'Tap the word before it lands': 'নামার আগেই শব্দটি ছুঁন', 'Memory Doors': 'মনে রাখার দরজা', 'Find the matching pairs': 'মিলে যাওয়া জোড়া খুঁজুন',
+  'Spell It': 'বানান করুন', 'Hear it, then build it': 'শুনে অক্ষর সাজান', 'Race Day': 'দৌড় প্রতিযোগিতা', 'Answer fast, reach the flag': 'দ্রুত উত্তর দিয়ে পতাকায় পৌঁছান',
+  'Catch the word for': 'এই শব্দটি ধরুন', 'Listen and catch': 'শুনে ধরুন', 'lanterns caught': 'ফানুস ধরেছেন', 'All pairs found. Turns:': 'সব জোড়া মিলেছে। চাল:', 'words spelled without a slip': 'শব্দ নির্ভুল বানান',
+  'Show the next letter': 'পরের অক্ষর দেখান', 'You reached the flag first!': 'আপনি আগে পতাকায় পৌঁছেছেন!', 'So close. One more race?': 'একটুর জন্য! আরেকবার?',
+  'Brilliant!': 'অসাধারণ!', 'Well played!': 'দারুণ খেলেছেন!', 'Good practice!': 'ভালো অনুশীলন!', 'New record!': 'নতুন রেকর্ড!', 'Look again': 'আবার দেখুন', 'Play again': 'আবার খেলুন', 'Done': 'শেষ',
+  'Spot the mistake': 'ভুল খুঁজুন', 'One word is wrong': 'একটি শব্দ ভুল', 'Review': 'ঝালাই', 'Words you may forget soon': 'যে শব্দ ভুলে যেতে পারেন'
+});

@@ -1622,14 +1622,13 @@ const CAST_ART = {
    ===================================================================== */
 function booBody(o) {
   const c = o.c, d = o.d, b = o.belly || '#ffffff';
-  const wave = 'M17 98C14 60 22 14 60 14S106 60 103 98q-10 12-21.5 1q-10 11-21.5 0q-10 11-21.5 0q-10 12-21.5-1z';
   let acc = '';
   switch (o.acc) {
     case 'sprout': acc = `<path d="M60 23q0-10 4-14" stroke="#3E8E3E" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M63 12q10-8 18-2-8 8-18 2zM61 14q-10-8-17-1 8 7 17 1z" fill="#7CC46B" stroke="#3E8E3E" stroke-width="2" stroke-linejoin="round"/>`; break;
     case 'bow': acc = `<path d="M60 26l-16-10v20zM60 26l16-10v20z" fill="${o.a || '#FF6B8B'}" stroke="${o.ad || '#C93A6B'}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="60" cy="26" r="5" fill="${o.a || '#FF6B8B'}" stroke="${o.ad || '#C93A6B'}" stroke-width="2.5"/>`; break;
     case 'antenna': acc = `<path d="M60 22V10" stroke="${d}" stroke-width="3.5" stroke-linecap="round"/><circle cx="60" cy="8" r="5.5" fill="#FFC23D" stroke="#D99A00" stroke-width="2"/>`; break;
     case 'bolt': acc = `<path d="M56 24l8-16-2 10 8-2-10 16 2-10z" fill="#FFE066" stroke="#D99A00" stroke-width="2" stroke-linejoin="round"/>`; break;
-    case 'nightcap': acc = `<path d="M34 34q20-26 50-14q10 6 18 24q-6-4-12-2q-20-16-56-8z" fill="#7157D9" stroke="#4F3AA8" stroke-width="2.5" stroke-linejoin="round"/><circle cx="102" cy="45" r="6" fill="#fff" stroke="#C9B8D8" stroke-width="2"/>`; break;
+    case 'nightcap': acc = `<g transform="translate(0 -13)"><path d="M34 34q20-26 50-14q10 6 18 24q-6-4-12-2q-20-16-56-8z" fill="#7157D9" stroke="#4F3AA8" stroke-width="2.5" stroke-linejoin="round"/><circle cx="102" cy="45" r="6" fill="#fff" stroke="#C9B8D8" stroke-width="2"/></g>`; break;
     case 'ears': acc = `<ellipse cx="38" cy="22" rx="8" ry="17" fill="${c}" stroke="${d}" stroke-width="3" transform="rotate(-20 38 22)"/><ellipse cx="82" cy="22" rx="8" ry="17" fill="${c}" stroke="${d}" stroke-width="3" transform="rotate(20 82 22)"/><ellipse cx="38" cy="23" rx="3.5" ry="10" fill="#FFB8CF" transform="rotate(-20 38 23)"/><ellipse cx="82" cy="23" rx="3.5" ry="10" fill="#FFB8CF" transform="rotate(20 82 23)"/>`; break;
     case 'flower': acc = `<g transform="translate(84 30)">${[0, 72, 144, 216, 288].map(a => `<circle cx="${7 * Math.cos(a * Math.PI / 180)}" cy="${7 * Math.sin(a * Math.PI / 180)}" r="5.5" fill="${o.a || '#FFB3C7'}" stroke="${o.ad || '#E07A98'}" stroke-width="1.5"/>`).join('')}<circle r="4" fill="#FFE066" stroke="#D4A800" stroke-width="1.5"/></g>`; break;
     case 'crescent': acc = `<path d="M84 14a14 14 0 1 0 10 24a11 11 0 0 1-10-24z" fill="#FFE066" stroke="#D4A800" stroke-width="2.5"/>`; break;
@@ -1645,20 +1644,26 @@ function booBody(o) {
     case 'cloud': acc = `<path d="M40 24q-8 0-8-7t9-7q3-8 12-6 6-6 14 0 10 0 10 8 6 2 4 8-3 4-9 4z" fill="#fff" stroke="#9AC8EE" stroke-width="2.5" stroke-linejoin="round"/>`; break;
     case 'glasses': acc = ''; break;
   }
-  const front = o.acc === 'glasses' ? '' : '';
-  const sw = o.sw || 3, white = /^#f{6}$/i.test(c), shade = o.shade || d;
-  return `${o.acc === 'gills' || o.acc === 'ears' ? acc : ''}
-    <ellipse class="arm-l" cx="15" cy="66" rx="9" ry="6.5" fill="${c}" stroke="${d}" stroke-width="${sw}" transform="rotate(-35 15 66)"/>
-    <ellipse class="arm-r" cx="105" cy="66" rx="9" ry="6.5" fill="${c}" stroke="${d}" stroke-width="${sw}" transform="rotate(35 105 66)"/>
-    <path d="${wave}" fill="${c}" stroke="${d}" stroke-width="${sw}" stroke-linejoin="round"/>
-    <path d="${wave}" fill="url(#booLight)"/><path d="${wave}" fill="url(#booShade)"/>
-    <path d="M22 88q2 10 16 11q10 10 22 0q12 10 22 0q14-1 16-11q-4 12-19 6q-8 9-19 1q-11 8-19-1q-15 6-19-6z" fill="${shade}" opacity="${white ? .55 : .14}"/>
-    <path d="M90 34q8 14 8 40" stroke="${shade}" stroke-width="7" fill="none" stroke-linecap="round" opacity="${white ? .45 : .12}"/>
-    ${white ? '' : '<ellipse cx="38" cy="36" rx="7" ry="11" fill="#fff" opacity=".45" transform="rotate(25 38 36)"/>'}
-    ${o.acc === 'gills' || o.acc === 'ears' ? '' : acc}${front}`;
+  /* Our own ghost: tall and pale, see-through at the bottom, one sleeve waving, and a hem that sweeps
+     into a tail like the tail of a speech bubble (gab = talk). */
+  const sw = o.sw || 3, hero = !!o.hero, onTop = o.acc === 'gills' || o.acc === 'ears';
+  const mid = hero ? '#F1ECFF' : `color-mix(in srgb, ${c} 45%, #fff)`, low = hero ? '#CFC0FF' : c, end = hero ? '#A98FF5' : d;
+  const defs = `<defs><linearGradient id="bg@@" x1=".3" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".42" stop-color="${mid}" style="stop-color:${mid}"/><stop offset=".78" stop-color="${low}"/><stop offset="1" stop-color="${end}" stop-opacity=".6"/></linearGradient><clipPath id="bc@@"><path d="${GHOST}"/></clipPath></defs>`;
+  /* Boo's hair: a pair of quotation marks. */
+  const quote = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(.74)"><path d="M0 14C-7 14-10 9-9 3C-8-5-1-10 6-11C2-7 1-4 2-1C7 0 9 3 9 7C9 11 5 14 0 14z" fill="#FFC23D" stroke="#B9720A" stroke-width="2.600" stroke-linejoin="round"/></g>`;
+  /* Boo's scarf: a red-checked gamcha, tied at the side. */
+  const checks = Array.from({ length: 10 }, (_, i) => { const x = 33 + i * 6, t = (x - 28) / 64.5; return `<path d="M${x} ${(70 + 26 * t * (1 - t)).toFixed(1)}v9" stroke="#fff" stroke-width="1.500" opacity=".9"/>`; }).join('');
+  const scarf = hero ? `<path d="M75.500 76l13 5 1 17-7-3-6 5-5-17z" fill="#D8343A" stroke="#8E1B28" stroke-width="2.200" stroke-linejoin="round"/><path d="M77.500 85l12 4M83.500 80l1 16" stroke="#fff" stroke-width="1.500" opacity=".9"/><path d="M28 70Q60 83 92.500 70L92 79Q60 93 28.500 79z" fill="#D8343A" stroke="#8E1B28" stroke-width="2.200" stroke-linejoin="round"/>${checks}<path d="M29 74.600Q60 88 91.500 74.600" stroke="#fff" stroke-width="1.500" fill="none" opacity=".9"/><ellipse cx="77.500" cy="78" rx="5.600" ry="6.400" fill="#E9484C" stroke="#8E1B28" stroke-width="2.200"/>` : '';
+  return `${defs}${onTop ? acc : ''}
+    <path class="arm-l" d="M29 64C20 66 11 62 8 56C7 51 13 50 17 53C21 56 26 57 30 55z" fill="${mid}" style="fill:${mid}" stroke="${d}" stroke-width="${sw}" stroke-linejoin="round"/>
+    <path class="arm-r" d="M91 62C101 58 107 49 106 42C104 37 99 39 97 44C95 50 93 53 90 54z" fill="${mid}" style="fill:${mid}" stroke="${d}" stroke-width="${sw}" stroke-linejoin="round"/>
+    <path d="${GHOST}" fill="url(#bg@@) ${low}" stroke="${d}" stroke-width="${sw}" stroke-linejoin="round"/>
+    <g clip-path="url(#bc@@)"><path d="M88 22Q98 60 90 122H110V10z" fill="${d}" opacity=".2"/><path d="M44 88q-2 12-1 24M61 90q1 10 0 20M78 88q3 12 2 24" stroke="${d}" stroke-width="2.600" opacity=".32" fill="none" stroke-linecap="round"/><ellipse cx="42" cy="28" rx="7" ry="3.400" fill="#fff" opacity=".95" transform="rotate(-48 42 28)"/></g>
+    ${scarf}${hero ? `<g class="boo-hair">${quote(53, 8, -10)}${quote(68, 7, 6)}</g><!--/hair-->` : ''}${onTop ? '' : acc}`;
 }
+const GHOST = 'M30 96C27 80 28 64 29 48C30 26 42 12 60 12S90 26 91 48C92 66 95 82 101 98C104 106 98 110 93 105C88 100 83 102 82 108C80 116 73 116 71 109C69 103 63 103 61 109C58 117 51 116 50 109C49 104 44 102 40 106C33 113 22 115 14 112C22 109 31 104 30 96z';
 const BOO_LOOK = {
-  mandu: { c: '#FFFFFF', d: '#2B1D14', shade: '#DCDDF0', sw: 3.4, ink: '#2B1D14' },          // Boo
+  mandu: { c: '#F1ECFF', d: '#6A54C4', hero: true, sw: 3, ink: '#2B1D3F' },          // Boo
   tokki: { c: '#E4DAFF', d: '#8E74E6', acc: 'ears' },                                     // Peeka
   horangi: { c: '#FFB870', d: '#E07A1F', acc: 'bolt' },                                    // Zap
   byte: { c: '#DCE4EE', d: '#7E8FA6', acc: 'antenna', ink: '#24384F' },                    // Blip
@@ -1676,19 +1681,19 @@ const BOO_LOOK = {
   churro: { c: '#F2C27E', d: '#B8742A', acc: 'sugar' },                                    // Spanish Boos
   oliva: { c: '#C9DD8E', d: '#6E8E2E', acc: 'pimento' },
   axo: { c: '#FFC9D8', d: '#E8577A', acc: 'gills' },
-  tuki: { c: '#4A4A5E', d: '#24243A', acc: 'tuft', belly: '#FFF7E6', ink: '#FFFFFF' }
+  tuki: { c: '#4A4A5E', d: '#24243A', acc: 'tuft' }
 };
 /* Spooky palette: each Boo gets an eerie colour (the leader stays pale and ghostly) */
 { const SP = [['#CDB8FF', '#6B4BC2'], ['#B8F2C9', '#2E9E63'], ['#FFC9A0', '#C2561B'], ['#D9E4F2', '#5B6F8E'], ['#FFB3C8', '#B3345E'], ['#E8E0A8', '#8F8420'], ['#A8E6F2', '#2B8FA8']]; let i = 0;
-  for (const [k, o] of Object.entries(BOO_LOOK)) { if (k === 'mandu') { o.c = '#F4F0FF'; o.d = '#8E7BD0'; o.shade = '#D8D0F0'; continue; } const p = SP[i++ % SP.length]; o.c = p[0]; o.d = p[1]; } }
+  for (const [k, o] of Object.entries(BOO_LOOK)) { if (k === 'mandu') continue; const p = SP[i++ % SP.length]; o.c = p[0]; o.d = p[1]; } }
 const BOO_ART = {};
-for (const [k, o] of Object.entries(BOO_LOOK)) BOO_ART[k] = { ink: o.ink || '#2A1E33', cheek: '#FFAA98', ey: 56, my: 68, sp: 16, c: o.c, d: o.d, screen: o.ink === '#FFFFFF' ? '#4A4A5E' : undefined, body: booBody(o) };
+for (const [k, o] of Object.entries(BOO_LOOK)) BOO_ART[k] = { ink: o.ink || '#2A1E33', cheek: '#FF9FB0', ey: 44, my: 57, sp: 14, c: o.c, d: o.d, screen: o.ink === '#FFFFFF' ? '#4A4A5E' : undefined, body: booBody(o) };
 
 /* ---------- The pickable tutors ---------- */
 const ROMAN = ['That’s romanization! Sweet. In the real script it’s “{right}”.'];
 Object.assign(MASCOTS, {
   mandu: { name: 'Boo', kind: 'boo', tagline: 'The original. Cheeky, loud, loves a surprise',
-    persona: 'Boo, the original GabBoo: a classic little white ghost, marshmallow-soft little Boo who loves popping out with "Peekaboo!", teases affectionately, and celebrates loudly.',
+    persona: 'Boo, the original GabBoo: a pale moonlit little ghost with two golden quote marks for hair and a red-checked gamcha scarf, who loves popping out with "Peekaboo!", teases affectionately, and celebrates loudly.',
     praise: ['PEEKABOO! That was perfect!', 'Nailed it. I’m doing my happy wobble.', 'Correct! I’d high-five you, but my arms are tiny.', 'Boo-tiful answer. Yes, I went there.'],
     oops: ['“{you}”? I covered my eyes for that one. It’s “{right}”.', 'Boo! Wrong-ish. The real answer is “{right}”.', 'Aww, “{you}”. Cute. Wrong. Cute though. It’s “{right}”.'],
     roman: ROMAN, mishear: ['I heard “{heard}”… which is a fun noise, but not a word. Try “{right}” ({rom}).'],
@@ -4075,6 +4080,14 @@ const MAIN_SECTIONS = {
   ar: [{ title: 'First conversations', blurb: 'Greet, introduce yourself, point, ask and pay.' }, { title: 'Daily life', blurb: 'Family, food, and a cup of coffee with friends.' }, { title: 'Out & about', blurb: 'Time and plans, finding your way, weather and feelings.' }]
 };
 if (typeof EXTRA_SECTIONS === 'object') for (const [k, list] of Object.entries(EXTRA_SECTIONS)) (MAIN_SECTIONS[k] || COURSES[k].sections).push(...list);
+/* More chapters and stories (more_lessons.js): each language gets a new part at the end of its path. */
+for (const [k, m] of Object.entries(window.MORE_LESSONS || {})) {
+  if (!COURSES[k]) continue;
+  const base = MAIN_SECTIONS[k] || COURSES[k].sections, at = base.length;
+  base.push({ ...m.section }); m.units.forEach(u => { u.s = at; COURSES[k].units.push(u); });
+}
+Object.assign(STORIES, window.MORE_STORIES || {});
+if (COURSES.en) COURSES.en.romExtra = { ...(window.MORE_ROM_EN || {}), ...(COURSES.en.romExtra || {}) };
 const MAIN_SECTION_OF = { 'ko-u8': 0, 'ko-u9': 0, 'ko-u10': 0, 'ko-u11': 1, 'ko-u12': 1, 'ko-u13': 1, 'ko-u14': 1, 'ar-u3': 0, 'ar-u4': 0, 'ar-u5': 0, 'ar-u6': 0, 'ar-u7': 1, 'ar-u8': 1 };
 /* Which chat scene each unit borrows its end-of-unit dialogue from, and who you talk to there. */
 const UNIT_DIALOG = { 'ko-u8': 'intro', 'ko-u9': 'intro', 'ko-u10': 'store', 'ko-u11': 'shopping', 'ko-u12': 'hotel', 'ko-u13': 'weekend', 'ko-u14': 'restaurant', 'ar-u3': 'greet', 'ar-u4': 'ar-intro', 'ar-u5': 'ar-cafe', 'ar-u6': 'ar-souk', 'ar-u7': 'ar-family', 'ar-u8': 'ar-cafe' };
@@ -4249,7 +4262,7 @@ function mascotFace(mood, a) {
     case 'dizzy': return cheeks + swirl(L) + swirl(R) + `<path d="M52 ${my + 2}q4-4 8 0t8 0" ${stroke}/>` + `<g transform="translate(60 ${ey - 32})"><circle cx="-14" cy="0" r="2.6" fill="#FFC23D"/><circle cx="0" cy="-5" r="2.6" fill="#B6A3FF"/><circle cx="14" cy="0" r="2.6" fill="#7CC8FF"/><ellipse cx="0" cy="-1" rx="20" ry="6" fill="none" stroke="#C9B8D8" stroke-width="1.4" stroke-dasharray="3 3"/></g>`;
     case 'oops': return cheeks + dotEye(L) + `<path d="M${R - 6} ${ey}h12" ${stroke} stroke-width="3.2"/>` + `<path d="M52 ${my}q8 6 16 0" ${stroke}/>` + `<path d="M60 ${my + 3}q3 9 8 3z" fill="#FF7A9A"/>` + drop(R + 13, ey - 6);
     case 'pout': return `<ellipse cx="${L - 9}" cy="${ey + 10}" rx="10" ry="7" fill="${cheek}" opacity=".9"/><ellipse cx="${R + 9}" cy="${ey + 10}" rx="10" ry="7" fill="${cheek}" opacity=".9"/>` + dotEye(L, 1) + dotEye(R, 1) + `<path d="M${L - 8} ${ey - 11}l11 5M${R + 8} ${ey - 11}l-11 5" ${stroke} stroke-width="3.2"/>` + `<path d="M54 ${my + 3}q6-6 12 0" ${stroke}/>` + `<path d="M100 28l6-6M104 34l8-2M98 22l2-8" stroke="#FF6B6B" stroke-width="2.6" stroke-linecap="round"/>`;
-    case 'sad': return cheeks + dotEye(L, 1) + dotEye(R, 1) + `<path d="M${L - 7} ${ey - 9}l9 3M${R + 7} ${ey - 9}l-9 3" ${stroke}/>` + `<path d="M52 ${my + 4}q8-7 16 0" ${stroke}/>` + `<path d="M${R + 6} ${ey + 8}q4 7 0 10q-4-3 0-10z" fill="#8FD3FF" stroke="#5BB6EA" stroke-width="1.2"/>`;
+    case 'sad': return cheeks + dotEye(L, 1) + dotEye(R, 1) + `<path d="M${L - 8} ${ey - 9}l9-4M${R + 8} ${ey - 9}l-9-4" ${stroke}/>` + `<path d="M52 ${my + 4}q8-7 16 0" ${stroke}/>` + `<path d="M${R + 6} ${ey + 8}q4 7 0 10q-4-3 0-10z" fill="#8FD3FF" stroke="#5BB6EA" stroke-width="1.2"/>`;
     case 'sleep': return cheeks + `<path d="M${L - 5} ${ey + 1}q5 5 10 0M${R - 5} ${ey + 1}q5 5 10 0" ${stroke}/>` + `<ellipse cx="60" cy="${my + 2}" rx="3.5" ry="2.5" fill="${ink}"/>` + `<text x="94" y="30" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#9C8FC4">z</text><text x="104" y="16" font-family="Fredoka, sans-serif" font-weight="700" font-size="12" fill="#9C8FC4">z</text>`;
     case 'peek': {
       const hc = a.c || '#fff', hd = a.d || ink;
@@ -4288,8 +4301,8 @@ document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="
 const uniqIds = svg => svg.replace(/@@/g, 'u' + (++_svgUid));
 function mascotSVG(kind = 'mandu', mood = 'happy', small = true) {
   const a = MASCOT_ART[kind] || MASCOT_ART.mandu, wear = typeof wearOverlay === 'function' ? wearOverlay(kind) : '';
-  const vb = a.under ? '-4 -4 146 154' : wear ? '-7 -14 134 134' : '0 0 120 120';
-  return uniqIds(`<svg viewBox="${vb}" role="img" aria-label="${esc((MASCOTS[kind] || MASCOTS.mandu).name)}, ${mood}">${a.under ? '' : '<ellipse cx="60" cy="110" rx="34" ry="5" fill="#33223F" opacity=".1"/>'}${a.under || ''}${a.body}${mascotFace(mood, a)}${a.after || ''}${wear}</svg>`);
+  const vb = a.under ? '-4 -4 146 154' : wear ? '-10 -20 140 140' : '-3 -7 126 126';
+  return uniqIds(`<svg viewBox="${vb}" role="img" aria-label="${esc((MASCOTS[kind] || MASCOTS.mandu).name)}, ${mood}">${a.under ? '' : '<ellipse cx="60" cy="117" rx="32" ry="3" fill="#33223F" opacity=".1"/>'}${a.under || ''}${a.body}${mascotFace(mood, a)}${a.after || ''}${wear}</svg>`);
 }
 /** Paint a mascot into an element (animated by mood class). */
 function paintMascot(el, kind, mood = 'happy', animate = true) {
@@ -5545,8 +5558,8 @@ function wardrobeHTML() {
   const p = P(), have = p.wardrobe || [], finds = p.dailyFinds || 0;
   return `<div class="card wardrobe"><h3>${esc(MASCOTS[p.mascot].name)}’s wardrobe <span class="muted num" style="font:700 14px var(--font-body)">${have.length}/${WARDROBE.length}</span></h3>
     <p class="note" style="margin:0 0 10px">Find your Boo in the Daily Peekaboo to unlock outfits. You’ve found it ${finds} time${finds === 1 ? '' : 's'}.</p>
-    <div class="wear-grid"><button class="wear ${!p.wear ? 'on' : ''}" data-wear=""><span class="wear-art"><svg viewBox="-4 -14 128 128">${MASCOT_ART[p.mascot].body}${mascotFace('happy', MASCOT_ART[p.mascot])}</svg></span><small>Nothing</small></button>
-    ${WARDROBE.map(w => { const ok = have.includes(w.id); return `<button class="wear ${p.wear === w.id ? 'on' : ''} ${ok ? '' : 'locked'}" ${ok ? `data-wear="${w.id}"` : 'disabled'}><span class="wear-art"><svg viewBox="-4 -14 128 128">${MASCOT_ART[p.mascot].body}${mascotFace('happy', MASCOT_ART[p.mascot])}${wearSVG(w.id, MASCOT_ART[p.mascot])}</svg></span><small>${ok ? esc(w.name) : `Find ${w.at}×`}</small></button>`; }).join('')}</div></div>`;
+    <div class="wear-grid"><button class="wear ${!p.wear ? 'on' : ''}" data-wear=""><span class="wear-art">${ghostAvatar(p.mascot, '')}</span><small>Nothing</small></button>
+    ${WARDROBE.map(w => { const ok = have.includes(w.id); return `<button class="wear ${p.wear === w.id ? 'on' : ''} ${ok ? '' : 'locked'}" ${ok ? `data-wear="${w.id}"` : 'disabled'}><span class="wear-art">${ghostAvatar(p.mascot, w.id)}</span><small>${ok ? esc(w.name) : `Find ${w.at}×`}</small></button>`; }).join('')}</div></div>`;
 }
 
 /* ---------- Daily Peekaboo ---------- */
@@ -6703,10 +6716,10 @@ function charArt(voice) {
   let extra = '';
   if (voice === 'voice_leo_04') extra = `<path d="M33 31q27-24 54 0q-27-8-54 0z" fill="#FF6B6B" stroke="#C94040" stroke-width="2.6" stroke-linejoin="round"/><path d="M35 30q-14-2-20 6q10 3 21-2z" fill="#FF6B6B" stroke="#C94040" stroke-width="2.4" stroke-linejoin="round"/><circle cx="60" cy="20" r="3" fill="#C94040"/>`;
   if (voice === 'voice_sophia_02') extra = `<circle cx="60" cy="13" r="9" fill="#8B5A3C" stroke="#5E3B24" stroke-width="2.5"/><path d="M50 18q10 6 20 0" stroke="#5E3B24" stroke-width="2.5" fill="none"/><g transform="translate(106 60)"><rect x="-7" y="-4" width="13" height="14" rx="3" fill="#fff" stroke="#5E3B24" stroke-width="2.2"/><path d="M6 0q6 0 6 4.5T6 9" fill="none" stroke="#5E3B24" stroke-width="2.2"/><path d="M-3-8q3-3 0-6M2-8q3-3 0-6" stroke="#B9825A" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`;
-  if (voice === 'voice_hiro_01') extra = `<g fill="none" stroke="#5B544A" stroke-width="2.4"><circle cx="44" cy="56" r="10.5"/><circle cx="76" cy="56" r="10.5"/><path d="M54.5 55q5.5-4 11 0"/></g><path d="M34 42q8-6 16-1M70 41q8-5 16 1" stroke="#fff" stroke-width="4.5" stroke-linecap="round" fill="none"/><path d="M34 42q8-6 16-1M70 41q8-5 16 1" stroke="#9A9284" stroke-width="1.2" stroke-linecap="round" fill="none"/><path d="M50 65q5-4 10-1q5-3 10 1q-5 3-10 1q-5 2-10-1z" fill="#fff" stroke="#9A9284" stroke-width="1.5"/>`;
-  return { ink: o.ink, cheek: '#FFAA98', ey: 56, my: 70, sp: 16, c: o.c, d: o.d, body: booBody({ c: o.c, d: o.d, sw: 3.2 }), extra };
+  if (voice === 'voice_hiro_01') extra = `<g transform="translate(0 -12)"><g fill="none" stroke="#5B544A" stroke-width="2.4"><circle cx="44" cy="56" r="10.5"/><circle cx="76" cy="56" r="10.5"/><path d="M54.5 55q5.5-4 11 0"/></g><path d="M34 42q8-6 16-1M70 41q8-5 16 1" stroke="#fff" stroke-width="4.5" stroke-linecap="round" fill="none"/><path d="M34 42q8-6 16-1M70 41q8-5 16 1" stroke="#9A9284" stroke-width="1.2" stroke-linecap="round" fill="none"/><path d="M50 65q5-4 10-1q5-3 10 1q-5 3-10 1q-5 2-10-1z" fill="#fff" stroke="#9A9284" stroke-width="1.5"/></g>`;
+  return { ink: o.ink, cheek: '#FF9FB0', ey: 44, my: 57, sp: 14, c: o.c, d: o.d, body: booBody({ c: o.c, d: o.d, sw: 3.2 }), extra };
 }
-function charSVG(voice, mood = 'happy') { const a = charArt(voice); return `<svg viewBox="-4 -6 128 126" role="img" aria-label="${esc(STORY_CAST[voice]?.short || 'Character')}, ${mood}"><ellipse cx="60" cy="112" rx="34" ry="5" fill="#33223F" opacity=".1"/>${a.body}${mascotFace(mood, a)}${a.extra}</svg>`; }
+function charSVG(voice, mood = 'happy') { const a = charArt(voice); return uniqIds(`<svg viewBox="-4 -6 128 126" role="img" aria-label="${esc(STORY_CAST[voice]?.short || 'Character')}, ${mood}"><ellipse cx="60" cy="117" rx="32" ry="3" fill="#33223F" opacity=".1"/>${a.body}${mascotFace(mood, a)}${a.extra}</svg>`); }
 function paintChar(el, voice, mood = 'happy') {
   if (!el) return; [...el.classList].filter(k => k.startsWith('m-')).forEach(k => el.classList.remove(k));
   el.classList.add('mascot', 'm-' + mood); el.innerHTML = charSVG(voice, mood);
@@ -7021,43 +7034,7 @@ function momentPhrases(code = course().code, part = dayPart()) {
 }
 
 /* ---------- The city skyline, lit for the hour ---------- */
-function skylineSVG(code, sky) {
-  const night = sky === 'night' || sky === 'dusk';
-  const far = { dawn: '#8E86C9', day: '#9CC9E4', dusk: '#6B4FA0', night: '#24285E' }[sky];
-  const near = { dawn: '#4B3F8E', day: '#4A6FA5', dusk: '#3A2A6E', night: '#15183D' }[sky];
-  const lit = night ? '#FFD66B' : 'rgba(255,255,255,.35)';
-  const win = (x, y, w, h, cols, rows) => { let s = ''; for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) if ((i * 7 + j * 3 + x) % 5 !== 0) s += `<rect x="${x + 4 + i * ((w - 8) / cols)}" y="${y + 6 + j * 9}" width="3.2" height="4.2" rx=".6" fill="${(i + j + x) % 3 === 0 && night ? '#FFB24D' : lit}" opacity="${night ? ((i + j) % 4 ? .95 : .35) : .8}"/>`; return s; };
-  const block = (x, y, w, c) => `<rect x="${x}" y="${y}" width="${w}" height="${130 - y}" fill="${c}"/>` + win(x, y, w, 130 - y, Math.max(2, Math.floor(w / 9)), Math.floor((120 - y) / 9));
-  let far_ = '', land = '';
-  if (code === 'ko') {
-    far_ = `<path d="M0 104q60-40 120-14q50-30 110-6q60-34 120-8q30-12 50 0V130H0z" fill="${far}"/>`;
-    land = `<g fill="${near}"><path d="M286 96V40h4v56z"/><rect x="281" y="34" width="14" height="9" rx="4"/><path d="M288 34v-14" stroke="${near}" stroke-width="2"/><circle cx="288" cy="19" r="2" fill="${night ? '#FF6B6B' : near}"/></g>`;
-  } else if (code === 'ar') {
-    far_ = `<path d="M30 112l40-36 40 36zM96 112l26-22 26 22z" fill="${far}"/><path d="M0 116h400v14H0z" fill="${far}"/>`;
-    land = `<g fill="${near}"><path d="M262 130V70h8v60z"/><path d="M259 72h14l-7-16z"/><circle cx="266" cy="52" r="2.2"/><path d="M276 130v-30q22-26 44 0v30z"/><path d="M298 74v-6"/></g>`;
-  } else if (code === 'fr') {   // Paris: the Eiffel Tower
-    far_ = `<path d="M0 110q80-26 160-10q70-30 140-4q60-16 100 2V130H0z" fill="${far}"/>`;
-    land = `<g fill="${near}"><path d="M299 16h2l1 26h-4z"/><path d="M297 42h6l3 36h-12z"/><rect x="291" y="76" width="18" height="4" rx="1"/><path d="M293 80h14l8 25h-30z"/><rect x="282" y="103" width="36" height="4" rx="1"/><path d="M284 107h32l8 23h-11q-7-14-13-14t-13 14h-11z"/></g>${night ? '<circle cx="300" cy="14" r="2" fill="#FFD66B"/>' : ''}`;
-  } else if (code === 'de') {   // Berlin: the TV Tower
-    far_ = `<path d="M0 112q70-24 150-10q80-28 160-2q50-12 90 4V130H0z" fill="${far}"/>`;
-    land = `<g fill="${near}"><rect x="298.6" y="12" width="2.8" height="34"/><circle cx="300" cy="56" r="11"/><rect x="294" y="66" width="12" height="4" rx="2"/><path d="M296.5 68h7l2 62h-11z"/></g><circle cx="300" cy="11" r="2" fill="${night ? '#FF6B6B' : near}"/>`;
-  } else if (code === 'ja') {   // Tokyo: Tokyo Tower (red and white by day)
-    const red = night ? near : '#D9542B';
-    far_ = `<path d="M0 106q60-34 130-14q70-34 150-4q70-20 120 2V130H0z" fill="${far}"/>`;
-    land = `<g fill="${red}"><path d="M299.2 14h1.6l1 22h-3.6z"/><rect x="295" y="36" width="10" height="6" rx="1"/><path d="M296.5 42h7l3 26h-13z"/><rect x="289" y="66" width="22" height="8" rx="1.5"/><path d="M292 74h16l10 36h-36z"/><rect x="284" y="107" width="32" height="4" rx="1"/><path d="M285 111h30l7 19h-10q-5-9-12-9t-12 9h-10z"/></g>`;
-  } else if (code === 'zh') {   // Shanghai: the Oriental Pearl Tower
-    const pearl = night ? '#C77DFF' : near;
-    far_ = `<path d="M0 108q70-32 150-12q60-30 140-2q60-18 110 0V130H0z" fill="${far}"/>`;
-    land = `<g fill="${near}"><rect x="298.6" y="10" width="2.8" height="22"/><rect x="297" y="40" width="6" height="22"/><rect x="296.5" y="74" width="7" height="20"/><path d="M287 130l9-19h8l9 19h-5l-8-12-8 12z"/></g><g fill="${pearl}"><circle cx="300" cy="36" r="4.5"/><circle cx="300" cy="67" r="10"/><circle cx="300" cy="104" r="13"/></g>`;
-  } else {
-    far_ = `<path d="M0 108q70-30 140-12q60-40 140-6q70-22 120 0V130H0z" fill="${far}"/>`;
-    land = `<g fill="${near}"><path d="M296 130V58h7v72z"/><rect x="292" y="52" width="15" height="7" rx="2"/><path d="M299.5 52l-5-12h10z"/><circle cx="299.5" cy="38" r="3" fill="${night ? '#FFD66B' : '#E9B949'}"/></g>`;
-  }
-  const blocks = code === 'es'
-    ? [[14, 86, 34, '#E76F51'], [50, 92, 30, '#F4A261'], [82, 80, 40, near], [124, 94, 28, '#2A9D8F'], [154, 84, 36, near], [192, 90, 30, '#E9C46A'], [224, 78, 42, near], [318, 88, 36, '#E76F51'], [356, 82, 44, near]]
-    : [[10, 70, 38, near], [50, 84, 28, near], [80, 62, 34, near], [116, 88, 30, near], [148, 74, 40, near], [190, 92, 26, near], [218, 66, 36, near], [320, 80, 34, near], [356, 70, 44, near]];
-  return `<svg class="skyline" viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${far_}${land}${blocks.map(b => block(...b)).join('')}<rect x="0" y="126" width="400" height="4" fill="${near}"/></svg>`;
-}
+function skylineSVG(code, sky) { return window.citySceneSVG(code, sky); }   // drawn in skylines.js
 function skyDeco(sky) {
   if (sky === 'night') return `<div class="stars">${Array.from({ length: 16 }, (_, i) => `<i style="left:${(i * 37) % 100}%;top:${(i * 23) % 55}%;animation-delay:${(i % 5) * .4}s"></i>`).join('')}</div><div class="moon"></div>`;
   if (sky === 'dusk') return '<div class="sun low"></div>';
@@ -7086,16 +7063,6 @@ function placesHTML() {
   ].filter(Boolean);
   return `<div class="hood"><div class="hood-head"><b>Your neighbourhood</b><small>Every place is a different way to practise</small></div>
     <div class="hood-row">${places.map(([k, name, sub, act], i) => `<button class="place p-${k}" ${act} style="animation-delay:${i * 60}ms">${PLACE_ART[k]}<b>${name}</b><small>${esc(sub)}</small></button>`).join('')}</div></div>`;
-}
-
-/* Photo scenery for the Today card. Add a course code here once scenes/<code>_day.jpg and <code>_night.jpg exist;
-   courses that are not listed keep the drawn skyline. */
-const PHOTO_SCENES = ['ko'];
-function paintPhotoSky(code, sky) {
-  const el = $('#tab-now .sky'); if (!el || !PHOTO_SCENES.includes(code)) return;
-  const url = `scenes/${code}_${sky === 'night' || sky === 'dusk' ? 'night' : 'day'}.jpg`, img = new Image();
-  img.onload = () => { if (el.isConnected) { el.style.setProperty('background-image', `url("${url}")`, 'important'); el.classList.add('has-photo'); } };
-  img.src = url;
 }
 
 /* ---------- The Now screen ---------- */
@@ -7131,7 +7098,7 @@ function renderNow() {
     ${showInstall ? `<div class="install-banner">${ICON.download}<p>Add GabBoo to your home screen</p><button class="btn primary sm" data-install>Install</button><button class="icon-btn" data-hide-install aria-label="Dismiss">${ICON.x}</button></div>` : ''}
   </div>`;
   const hb = $('[data-sky-boo]', tab); if (hb) paintMascot(hb, p.mascot, part === 'night' ? 'sleep' : st.face || 'happy', true);
-  paintPhotoSky(c.code, sky);
+  
   const rr = $('[data-rr-m]', tab); if (rr) paintMascot(rr, p.mascot, 'love', true);
   BooMood.apply();
 }
@@ -8826,16 +8793,16 @@ function goHome() {
 /* Boo hugging a little multi-language dictionary: used by the opening screen and app icons. */
 function booBookSVG(mood = 'happy') {   // Boo the ghost holding the language book
   const A = MASCOT_ART.mandu, ink = '#2B1D3F';
-  const body = A.body.replace(/<ellipse class="arm-[lr]"[^>]*\/>/g, '');
-  const book = `<g transform="rotate(-7 60 90)">
+  const body = A.body.replace(/<path class="arm-[lr]"[^>]*\/>/g, '');
+  const book = `<g transform="translate(9 21) scale(.85)"><g transform="rotate(-7 60 90)">
     <rect x="37" y="77" width="50" height="33" rx="5" fill="#2A1A3E" stroke="${ink}" stroke-width="3"/>
     <rect x="33" y="73" width="50" height="33" rx="5" fill="#5B2A86" stroke="#1B1030" stroke-width="3"/>
     <path d="M41 73v33" stroke="#1B1030" stroke-width="2.4"/>
     <rect x="47" y="79" width="31" height="21" rx="4" fill="#E9DFFF"/>
     <text x="62.5" y="94" text-anchor="middle" font-size="10" font-weight="900" fill="#2B1D3F" font-family="'Noto Sans KR','Noto Sans Arabic','Nunito',system-ui,sans-serif">A 가 ع</text></g>
-    <ellipse cx="33" cy="88" rx="7.5" ry="6.5" fill="#F4F0FF" stroke="${ink}" stroke-width="3.2"/>
-    <ellipse cx="86" cy="84" rx="7.5" ry="6.5" fill="#F4F0FF" stroke="${ink}" stroke-width="3.2"/>`;
-  return uniqIds(`<svg viewBox="-4 -4 128 124" width="100%" height="100%">${body}${mascotFace(mood, A)}${book}</svg>`);
+    <ellipse cx="33" cy="88" rx="7.5" ry="6.5" fill="#F1ECFF" stroke="${ink}" stroke-width="3.2"/>
+    <ellipse cx="86" cy="84" rx="7.5" ry="6.5" fill="#F1ECFF" stroke="${ink}" stroke-width="3.2"/></g>`;
+  return uniqIds(`<svg viewBox="-4 -8 128 128" width="100%" height="100%">${body}${mascotFace(mood, A)}${book}</svg>`);
 }
 /** Phones: shrink an exercise a little so it fits the screen and never needs scrolling. */
 let _fitQ = 0;
@@ -8927,7 +8894,7 @@ const Talk = {
     renderTalk(); this.hear();
   },
   line() { const st = this.cur.t.steps[this.cur.i]; return { say: fillSay(st.say), chips: (st.chips || []).slice(0, 3).map(fillSay), st }; },
-  hear() { if (!this.cur || this.cur.done || !P().autoVoice) return; const c = course(), L = this.line(); setTimeout(() => Voice.speak(L.say.t, c.tts, .9, this.who(this.cur.t)), 350); },
+  hear() { if (!this.cur || this.cur.done || !P().autoVoice) return; const c = course(), L = this.line(); const cur = this.cur; setTimeout(() => { if (this.cur === cur && !cur.done) Voice.speak(L.say.t, c.tts, .9, this.who(cur.t)); }, 350); },
   next() {
     const cur = this.cur; cur.i++; cur.tries = 0; cur.sel = 0; cur.ok = false;
     if (cur.i >= cur.t.steps.length) {
@@ -9157,7 +9124,7 @@ const ghostPose = (pose, cls = '') => `<div class="ghost-pose ${cls}">${booBookS
 /* ---- Game-style chrome (follows the design picture): wooden stats bar, corner buttons, carved bottom bar ---- */
 const ICON_CANDLE = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c3 4 6 7 6 11a6 6 0 0 1-12 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4 0-6 2-10z" fill="#FF9A1F" stroke="#C25A0A" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 9c1.500 2 2.500 3 2.500 5a2.500 2.500 0 0 1-5 0c0-1 1-2 2.500-5z" fill="#FFE29A"/><rect x="10" y="19" width="12" height="11" rx="3" fill="#F4F0FF" stroke="#8E7BD0" stroke-width="1.800"/><circle cx="13.500" cy="23.500" r="1.200" fill="#2B1D3F"/><circle cx="18.500" cy="23.500" r="1.200" fill="#2B1D3F"/></svg>`;
 const GI = {
-  ghost: `<svg viewBox="0 0 48 44" aria-hidden="true"><path d="M24 3C13 3 8 12 8 21v19l6-4 5 4 5-4 5 4 5-4 6 4V21C40 12 35 3 24 3z" fill="#F4F0FF" stroke="#8E7BD0" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="18" cy="20" rx="3" ry="4" fill="#2B1D3F"/><ellipse cx="30" cy="20" rx="3" ry="4" fill="#2B1D3F"/><ellipse cx="24" cy="29" rx="3.200" ry="4" fill="#2B1D3F"/></svg>`,
+  ghost: `<svg viewBox="0 0 48 44" aria-hidden="true"><path d="M11 33C10 27 10 22 10.500 17C11 8 17 3 25 3S38.500 8 39 17C39.500 24 40.500 30 43 36.500C44 40 41 41.500 39 39.500C37 37.500 35 38 34.500 40.500C33.500 43 31 43 30 40.500C29 38 26.500 38 25.500 40.500C24.500 43 21.500 43 21 40.500C20.500 38.500 18 38 16.500 39.500C13.500 42 9 42.500 5 41.500C9 40 11.500 37.500 11 33z" fill="#EFE9FF" stroke="#6A54C4" stroke-width="2.400" stroke-linejoin="round"/><ellipse cx="19.500" cy="17.500" rx="2.700" ry="3.600" fill="#2B1D3F"/><ellipse cx="30" cy="17.500" rx="2.700" ry="3.600" fill="#2B1D3F"/><path d="M21.500 24q3.300 3.300 6.600 0" stroke="#2B1D3F" stroke-width="2.200" fill="none" stroke-linecap="round"/><path d="M12.500 29.500Q25 35 38.500 29.500" stroke="#D8343A" stroke-width="3.400" fill="none"/></svg>`,
   book: `<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M4 8Q14 3 24 9 34 3 44 8V34Q34 29 24 35 14 29 4 34z" fill="#F6E7C1" stroke="#7A4E1E" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 9V35" stroke="#7A4E1E" stroke-width="2.4"/><path d="M9 14Q15 12 20 15M9 20Q15 18 20 21M28 15Q33 12 39 14M28 21Q33 18 39 20" stroke="#B58B52" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M4 34Q14 29 24 35 34 29 44 34V38Q34 33 24 39 14 33 4 38z" fill="#A5472E" stroke="#7A4E1E" stroke-width="2" stroke-linejoin="round"/></svg>`,
   swords: `<svg viewBox="0 0 48 44" aria-hidden="true"><g stroke="#4A4F5A" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M10 6l22 22-4 4L6 10z" fill="#DADFE8"/><path d="M38 6L16 28l4 4 22-22z" fill="#C7CED9"/><path d="M26 34l8 8M22 34l-8 8" stroke="#7A4E1E" stroke-width="4"/><path d="M26 28l8 8-3 3-8-8zM22 28l-8 8 3 3 8-8z" fill="#C9962E" stroke="#7A4E1E"/></g></svg>`,
   me: `<svg viewBox="0 0 48 44" aria-hidden="true"><circle cx="24" cy="15" r="9" fill="#FFD9B8" stroke="#B8470A" stroke-width="2.6"/><path d="M7 41c0-10 7-16 17-16s17 6 17 16z" fill="#FF9A4D" stroke="#B8470A" stroke-width="2.6" stroke-linejoin="round"/></svg>`,
@@ -9284,7 +9251,7 @@ WARDROBE.push({ id: 'witch', name: 'Witch hat', at: 99 }, { id: 'pumpkin', name:
 }
 const costumeUnlocked = (p, id) => levelFor(p.xp) >= (COSTUME_LEVEL[id] || 1);
 function syncCostumes(p) { p.wardrobe = WARDROBE.filter(w => costumeUnlocked(p, w.id)).map(w => w.id); if (p.wear && !costumeUnlocked(p, p.wear)) p.wear = null; }
-const ghostAvatar = (kind, wear, mood = 'happy') => { const a = MASCOT_ART[kind] || MASCOT_ART.mandu; return `<svg viewBox="-7 -14 134 134" aria-hidden="true">${a.body}${mascotFace(mood, a)}${wear ? wearSVG(wear, a) : ''}</svg>`; };
+const ghostAvatar = (kind, wear, mood = 'happy') => { const a = MASCOT_ART[kind] || MASCOT_ART.mandu; return tuckHair(uniqIds(`<svg viewBox="-10 -20 140 140" aria-hidden="true">${a.body}${mascotFace(mood, a)}${wear ? wearSVG(wear, a) : ''}</svg>`), wear); };
 
 /* ---- friends: a short code holds a friend's name, level, streak and costume; no account needed ---- */
 const Friends = {
@@ -12082,4 +12049,10 @@ Object.assign(Haptic.P, {
 }
 
 /* Start the app once every module has loaded. */
+/* Outfits fitted to the ghost's head: hats sit above the eyes and tuck the quote-mark hair away. */
+{ const w0 = wearSVG, UP = { beanie: -15, witch: -13, pumpkin: -24, flowercrown: -7, headphones: -10, crown: -5, grad: -5, partyhat: -3, halo: -9 };
+  wearSVG = (id, a) => { const s = w0(id, a); return s && UP[id] ? `<g transform="translate(0 ${UP[id]})">${s}</g>` : s; }; }
+const HAIR_OK = ['shades', 'halo'];
+const tuckHair = (svg, wear) => wear && !HAIR_OK.includes(wear) ? svg.replace(/<g class="boo-hair">[\s\S]*?<!--\/hair-->/, '') : svg;
+{ const m0 = mascotSVG; mascotSVG = (kind = 'mandu', mood = 'happy', small = true) => { const p = P(); return tuckHair(m0(kind, mood, small), p && p.wear && kind === p.mascot ? p.wear : ''); }; }
 bootApp();
