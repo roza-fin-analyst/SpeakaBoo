@@ -147,7 +147,7 @@ const League = (() => {
     const L = st(), c = L.cup, i = c.round; if (i > 2) return; let won = false;
     Games.open('race', { cup: true, title: ROUND()[i], rival: c.rivals[i], pace: [5900, 5000, 4300][i] * (1 - L.tier * .03),
       onEnd(w) { won = w; if (!w) return; c.round = i + 1; if (i === 2) { L.cups++; P().gems += 60; } Store.save(); },
-      onClose() { if (UI.tab === 'league') draw(); if (won && i === 2) { setTimeout(() => scrollTo(0, 0), 80); confetti(); toast(T('The Boo Cup is yours! +60 gems', 'বু কাপ আপনার! +৬০ রত্ন'), '★'); } } });
+      onClose() { if (UI.tab === 'league') draw(); if (won && i === 2) { setTimeout(() => Alive.toTop(), 80); confetti(); toast(T('The Boo Cup is yours! +60 gems', 'বু কাপ আপনার! +৬০ রত্ন'), '★'); } } });
   }
 
   /* ---------- the page ---------- */
@@ -179,13 +179,13 @@ const League = (() => {
     }
   };
   function draw() {
-    const el = $('#tab-league'), L = st(); if (!el || !L) return; const y = scrollY;
+    const el = $('#tab-league'), L = st(); if (!el || !L) return; const y = el.scrollTop;
     el.innerHTML = `<div class="pad lg"><div class="lg-seg" role="tablist">${[['league', T('League', 'লিগ')], ['season', T('Season', 'মৌসুম')], ['cup', T('Boo Cup', 'বু কাপ')]].map(([k, n]) => `<button role="tab" aria-selected="${k === view}" data-lg-view="${k}">${n}${k === 'season' && ready(L).length ? '<i class="ndot"></i>' : ''}</button>`).join('')}</div>${V[view](L)}</div>`;
-    scrollTo(0, y);
+    el.scrollTop = y;
   }
   document.addEventListener('click', e => {
     const q = s => e.target.closest && e.target.closest(s), v = q('[data-lg-view]'), a = q('[data-lg]'), c = q('[data-lg-claim]');
-    if (v) { view = v.dataset.lgView; Sfx.tap(); draw(); scrollTo(0, 0); }
+    if (v) { view = v.dataset.lgView; Sfx.tap(); draw(); Alive.toTop(); }
     else if (c) { const L = st(), i = +c.dataset.lgClaim; if (!ready(L).includes(i)) return; L.season.got.push(i); give(RW[i]); Store.save(); Sfx.complete(); Haptic.go(Haptic.P.streak); React.burst && React.burst(c.closest('.sn-step'), 'stars', 10); toast(RW[i][0] === 'medal' ? T('Season medal earned!', 'মৌসুমের পদক পেয়েছেন!') : '+ ' + rwName(RW[i]), '★'); if (RW[i][0] === 'medal') confetti(); renderChrome(); setTimeout(draw, 350); }
     else if (a) { const k = a.dataset.lg; if (k === 'cup') playCup(); else if (k === 'leave') leave(); else if (k === 'join') { const L = st(); L.on = true; Store.save(); push(0); draw(); toast(T('You’re in the league', 'আপনি লিগে যোগ দিয়েছেন'), '✓'); } }
   });

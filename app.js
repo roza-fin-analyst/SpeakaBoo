@@ -7077,7 +7077,7 @@ function renderNow() {
       ${skylineSVG(c.code, sky)}
     </section>
     ${streakCardHTML(p)}
-    ${cur ? `<button class="journey-card ${(p.xp || 0) === 0 ? 'first' : ''}" data-go="${cur.u.id}:${cur.i}:lesson">${(p.xp || 0) === 0 ? '<span class="jc-start">Start here</span>' : ''}<span class="jc-line"></span><span class="jc-txt"><small>Your journey · Chapter ${cur.u.index + 1}</small><b>${esc(cur.u.title)}</b><small>Scene ${cur.i + 1} of ${UNIT_LESSONS}</small></span><span class="jc-go">${ICON.play5 || '▶'}</span></button>` : ''}
+    ${cur ? `<button class="journey-card ${(p.xp || 0) === 0 ? 'first' : ''}" data-go="${cur.u.id}:${cur.i}:lesson">${(p.xp || 0) === 0 ? '<span class="jc-start">Start here</span>' : ''}<span class="jc-line"></span><span class="jc-txt"><small>Your journey · Part ${cur.u.s + 1}, chapter ${unitList(c, 'main').filter(x => x.s === cur.u.s).indexOf(cur.u) + 1}</small><b>${esc(cur.u.title)}</b><small>Scene ${cur.i + 1} of ${UNIT_LESSONS}</small></span><span class="jc-go">${ICON.play5 || '▶'}</span></button>` : ''}
     <section class="moment card-lift">
       <div class="moment-head"><span class="chip-time">${DAYPARTS[part].name}</span><b>Your next few hours</b></div>
       ${ph.map((x, i) => `<div class="phrase" style="animation-delay:${i * 80}ms"><button class="ph-play" data-say="${esc(x.t)}" aria-label="Play">${ICON.speaker}</button>
@@ -9332,6 +9332,15 @@ renderProfile = function () {
 };
 
 /* ---- the opening sequence ---- */
+/** The opening hands over to the first screen: the same Boo glides into his place, so there are never two of him. */
+function leave(el) {
+  const g = $('.sp-ghost', el), to = $('#ob-ghost') || $('#tab-now .sky-boo'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, same = to && to.id === 'ob-ghost';
+  if (!g || !to || calm || !to.getClientRects().length) { el.classList.add('out'); setTimeout(() => el.remove(), 600); return; }
+  const a = g.getBoundingClientRect(), b = to.getBoundingClientRect(), k = Math.max(.2, b.width / a.width); to.style.opacity = '0'; el.classList.add('handoff');
+  const fly = g.animate([{ transform: 'none' }, { transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px, ${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${k})` }], { duration: 640, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'forwards' });
+  const end = () => { to.style.opacity = ''; if (same) return el.remove(); el.style.transition = 'opacity .16s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 170); };
+  fly.onfinish = end; setTimeout(() => { if (el.isConnected) end(); }, 900);
+}
 function splash() {
   const el = document.createElement('div'); el.id = 'splash'; el.setAttribute('aria-hidden', 'false');
   const bat = `<svg viewBox="0 0 40 20"><path d="M20 6C16 0 8 0 0 4 4 6 5 9 6 14 9 10 12 10 14 13 16 10 18 9 20 11 22 9 24 10 26 13 28 10 31 10 34 14 35 9 36 6 40 4 32 0 24 0 20 6z" fill="#4B3A7A"/></svg>`;
@@ -9350,7 +9359,7 @@ function splash() {
   btn.onclick = () => { const v = !Sound.on(); Sound.set(v); btn.dataset.state = v ? 'on' : 'off'; btn.textContent = v ? '♪ Sound on' : 'Sound off'; if (v) { Sound.ready(); Sfx.chime(); } };
   document.addEventListener('pointerdown', () => Sound.ready(), { once: true });
   const t0 = Date.now(); let gone = false;
-  const hide = (now) => { if (gone) return; gone = true; timers.forEach(clearTimeout); setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 600); }, now ? 0 : Math.max(0, 4600 - (Date.now() - t0))); };
+  const hide = (now) => { if (gone) return; gone = true; timers.forEach(clearTimeout); setTimeout(() => leave(el), now ? 0 : Math.max(0, 4600 - (Date.now() - t0))); };
   $('.sp-skip', el).onclick = () => hide(true);
   setTimeout(hide, 5600);
   return hide;
