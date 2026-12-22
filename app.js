@@ -7408,7 +7408,7 @@ function showProfiles() { Store.data.active = null; Store.save(); UI.manage = fa
 /* =====================================================================
    APP SHELL & NAVIGATION
    ===================================================================== */
-const TABS = [['now', 'Today', 'sunI'], ['learn', 'Manor', 'route'], ['letters', 'Letters', 'letters'], ['quran', 'Quran & prayer', 'letters'], ['chat', 'Haunts', 'chat'], ['practice', 'Train', 'bag'], ['quests', 'Passport', 'target'], ['profile', 'Me', 'user']];
+const TABS = [['now', 'Today', 'sunI'], ['learn', 'Manor', 'route'], ['letters', 'Letters', 'letters'], ['quran', 'Quran & prayer', 'letters'], ['chat', 'Haunts', 'chat'], ['practice', 'Train', 'bag'], ['league', 'League', 'crown'], ['quests', 'Passport', 'target'], ['profile', 'Me', 'user']];
 const NAV_HIDDEN = ['letters', 'quran', 'quests'];
 
 function enterApp(id) {
@@ -7465,12 +7465,13 @@ function renderChrome() {
   $$('[data-speech]').forEach(el => { el.textContent = Mascot.line; });
   $$('[data-art]', $('#rail')).forEach(el => paintMascot(el, el.dataset.art, 'happy', false));
 }
+let renderLeague = () => {};   // league.js
 function showTab(tab) {
   UI.tab = tab;
   TABS.forEach(([id]) => { $('#tab-' + id).hidden = id !== tab; });
   const sec = $('#tab-' + tab); if (sec) { sec.classList.remove('tab-in'); void sec.offsetWidth; sec.classList.add('tab-in'); }
   $$('[data-tab]').forEach(b => { if (b.dataset.tab === (tab === 'letters' || tab === 'quran' ? 'learn' : tab === 'quests' ? 'profile' : tab)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  ({ now: renderNow, learn: renderLearn, letters: renderLetters, quran: () => renderPath('quran'), practice: renderPractice, chat: renderChat, quests: renderQuests, profile: renderProfile })[tab]();
+  ({ now: renderNow, learn: renderLearn, letters: renderLetters, quran: () => renderPath('quran'), practice: renderPractice, chat: renderChat, quests: renderQuests, league: () => renderLeague(), profile: renderProfile })[tab]();
 }
 function questHTML(q) {
   return `<div class="quest ${q.done ? 'done' : ''}"><div class="qi">${q.done ? ICON.check : ICON.target}</div>
@@ -9122,6 +9123,7 @@ const GI = {
   ghost: `<svg viewBox="0 0 48 44" aria-hidden="true"><path d="M24 3C13 3 8 12 8 21v19l6-4 5 4 5-4 5 4 5-4 6 4V21C40 12 35 3 24 3z" fill="#F4F0FF" stroke="#8E7BD0" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="18" cy="20" rx="3" ry="4" fill="#2B1D3F"/><ellipse cx="30" cy="20" rx="3" ry="4" fill="#2B1D3F"/><ellipse cx="24" cy="29" rx="3.200" ry="4" fill="#2B1D3F"/></svg>`,
   book: `<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M4 8Q14 3 24 9 34 3 44 8V34Q34 29 24 35 14 29 4 34z" fill="#F6E7C1" stroke="#7A4E1E" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 9V35" stroke="#7A4E1E" stroke-width="2.4"/><path d="M9 14Q15 12 20 15M9 20Q15 18 20 21M28 15Q33 12 39 14M28 21Q33 18 39 20" stroke="#B58B52" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M4 34Q14 29 24 35 34 29 44 34V38Q34 33 24 39 14 33 4 38z" fill="#A5472E" stroke="#7A4E1E" stroke-width="2" stroke-linejoin="round"/></svg>`,
   swords: `<svg viewBox="0 0 48 44" aria-hidden="true"><g stroke="#4A4F5A" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M10 6l22 22-4 4L6 10z" fill="#DADFE8"/><path d="M38 6L16 28l4 4 22-22z" fill="#C7CED9"/><path d="M26 34l8 8M22 34l-8 8" stroke="#7A4E1E" stroke-width="4"/><path d="M26 28l8 8-3 3-8-8zM22 28l-8 8 3 3 8-8z" fill="#C9962E" stroke="#7A4E1E"/></g></svg>`,
+  trophy: `<svg viewBox="0 0 48 44" aria-hidden="true"><path d="M13 9H5c0 8 4 13 10 14M35 9h8c0 8-4 13-10 14" fill="none" stroke="#B87A06" stroke-width="3" stroke-linecap="round"/><path d="M12 4h24v11c0 9-5 14-12 14S12 24 12 15z" fill="#FFCB45" stroke="#8A5B00" stroke-width="2.400" stroke-linejoin="round"/><path d="M22 29h4v5h-4z" fill="#B87A06"/><path d="M15 34h18v6H15z" fill="#7A4E1E"/></svg>`,
   me: `<svg viewBox="0 0 48 44" aria-hidden="true"><circle cx="24" cy="15" r="9" fill="#FFD9B8" stroke="#B8470A" stroke-width="2.6"/><path d="M7 41c0-10 7-16 17-16s17 6 17 16z" fill="#FF9A4D" stroke="#B8470A" stroke-width="2.6" stroke-linejoin="round"/></svg>`,
   chest: `<svg viewBox="0 0 48 44" aria-hidden="true"><path d="M6 20Q6 8 24 8t18 12v20H6z" fill="#B7793A" stroke="#5A3A1E" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 20h36" stroke="#5A3A1E" stroke-width="2.6"/><path d="M6 20Q6 8 24 8t18 12z" fill="#CF9150"/><rect x="19" y="18" width="10" height="12" rx="3" fill="#F2C94C" stroke="#8A6A12" stroke-width="2"/><circle cx="24" cy="24" r="2" fill="#5A3A1E"/><path d="M12 10v30M36 10v30" stroke="#8A5A28" stroke-width="2"/></svg>`,
   map: `<svg viewBox="0 0 48 44" aria-hidden="true"><path d="M5 12l12-4 14 4 12-4v26l-12 4-14-4-12 4z" fill="#EAD9A8" stroke="#7A4E1E" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 8v26M31 12v26" stroke="#B58B52" stroke-width="2"/><path d="M36 6a6 6 0 0 1 6 6c0 5-6 10-6 10s-6-5-6-10a6 6 0 0 1 6-6z" fill="#E4472E" stroke="#8A1F12" stroke-width="2"/><circle cx="36" cy="12" r="2.2" fill="#fff"/></svg>`
@@ -9138,6 +9140,7 @@ function gameChrome() {
   if (bn) bn.innerHTML = `<button class="bn" data-tab="now">${ICON.sunI}<span>Today</span></button><button class="bn" data-tab="learn">${GI.book}<span>Manor</span></button>
     <button class="bn" data-tab="chat">${GI.ghost}<span>Haunts</span></button>
     <button class="bn" data-tab="practice">${GI.swords}<span>Train</span></button>
+    <button class="bn" data-tab="league">${GI.trophy}<span>League</span>${typeof League === 'object' && League.dot() ? '<i class="ndot"></i>' : ''}</button>
     <button class="bn" data-tab="profile">${GI.me}<span>Me</span></button>`;
   markNav(UI.tab);
 }
@@ -11115,7 +11118,7 @@ authScreen = function (mode, msg = '') {
     try {
       if (mode === 'signup') await Acct.signUp(email, pw);
       else if (mode === 'signin') await Acct.signIn(email, pw);
-      else { await Account.reset(email); authScreen('signin', 'Check your inbox for the reset link, then sign in.'); return; }
+      else { await Account.reset(email); authScreen('signin', 'Check your inbox for the reset link, then sign in.'); $('#au-err')?.classList.add('ok'); return; }
       if (!Acct.cloud()) { el.hidden = true; Starter.go(); }
     } catch (x) { err.textContent = authError(x); btn.disabled = false; }
   };

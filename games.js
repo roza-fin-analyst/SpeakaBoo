@@ -4,7 +4,7 @@
      Lantern Catch  a word is asked for, lanterns fall, tap the right one
      Memory Doors   open two doors, find the word and its meaning
      Spell It       hear a word, build it letter by letter
-     Race Day       every right answer moves you; the rival never stops
+     Race Day       lives in race.js
    Nothing here costs hearts. Each game keeps 1 to 3 stars per language.
    ===================================================================== */
 const gNum = x => (window.I18N && I18N.BN ? I18N.num(x) : String(x));   // Bangla digits in the Bangla app
@@ -34,15 +34,16 @@ const Games = {
   stars(id) { const g = (LS().games ||= {}); return g[id] || { stars: 0, best: 0 }; },
 
   /* ---------- the frame every game shares ---------- */
-  open(id) {
+  open(id, opts = {}) {
     if (this.on || !this.LIST[id] || !P()) return;
-    if (!Access.need('game', 'g-' + id)) return;
+    const pass = 'g-' + (opts.cup ? 'cup' : id);
+    if (!opts.cup && !Access.need('game', pass)) return;   // cup races are free, retries included
     if (this.words(8).length < 6) return toast('Finish a lesson first, then practice it here.');
-    Access.countGame('g-' + id); closeSheet();
-    const el = document.createElement('div'); el.id = 'game'; el.className = 'rt game g-' + id; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', this.LIST[id][0]);
-    el.innerHTML = `<div class="rt-top"><button class="icon-btn" id="g-x" aria-label="Close">${ICON.x}</button><div class="g-title"><b>${this.LIST[id][0]}</b></div><span class="g-hud num" id="g-hud"></span></div><div class="g-body" id="g-body"></div>`;
+    if (!opts.cup) Access.countGame(pass); closeSheet();
+    const el = document.createElement('div'); el.id = 'game'; el.className = 'rt game g-' + id; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', opts.title || this.LIST[id][0]);
+    el.innerHTML = `<div class="rt-top"><button class="icon-btn" id="g-x" aria-label="Close">${ICON.x}</button><div class="g-title"><b>${opts.title || this.LIST[id][0]}</b></div><span class="g-hud num" id="g-hud"></span></div><div class="g-body" id="g-body"></div>`;
     document.body.append(el); void el.offsetWidth; el.classList.add('in');
-    this.on = { id, el, timers: new Set(), raf: 0, right: 0, wrong: 0, over: false, missed: [] };
+    this.on = { id, el, opts, timers: new Set(), raf: 0, right: 0, wrong: 0, over: false, missed: [] };
     $('#g-x').onclick = () => this.close();
     this[id](this.on, $('#g-body'));
   },
@@ -53,7 +54,7 @@ const Games = {
     const g = this.on; if (!g) return; this.on = null;
     g.timers.forEach(clearTimeout); cancelAnimationFrame(g.raf); try { Voice.stop(); } catch (e) { /* ignore */ }
     g.el.classList.remove('in'); setTimeout(() => g.el.remove(), 260);
-    renderChrome(); if (UI.tab === 'practice') renderPractice();
+    renderChrome(); if (UI.tab === 'practice') renderPractice(); if (g.opts.onClose) g.opts.onClose();
   },
   good(g, w) { g.right++; g.run = (g.run || 0) + 1; Sfx.bar(660 * Math.pow(1.0595, Math.min(g.run, 12) * 2), 0, .35, .15); Haptic.go(g.run % 4 === 0 ? Haptic.P.combo : Haptic.P.right); if (w) this.mark(w, true); P().stats.correct++; Quests.bump('correct'); },
   bad(g, w) { g.wrong++; g.run = 0; Sfx.wrong(); Haptic.go(Haptic.P.wrong); if (w) { this.mark(w, false); if (!g.missed.some(x => x.t === w.t)) g.missed.push(w); } },
@@ -63,18 +64,18 @@ const Games = {
     if (g.over || this.on !== g) return; g.over = true; cancelAnimationFrame(g.raf); g.timers.forEach(clearTimeout);
     const p = P(), old = this.stars(g.id), best = score > old.best, xp = 4 + stars * 3;
     LS().games[g.id] = { stars: Math.max(old.stars, stars), best: Math.max(old.best, score) };
-    Hearts.gain(1); Quests.bump('practice'); Trail.done('game'); award(xp); checkAchievements(); Store.save();
+    if (g.opts.onEnd) g.opts.onEnd(stars > 1 || g.won === true); Hearts.gain(1); Quests.bump('practice'); Trail.done('game'); award(xp); checkAchievements(); Store.save();
     this.hud('');
     $('#g-body').innerHTML = `<div class="g-end"><div class="mascot" id="g-m"></div>
       <div class="g-stars" role="img" aria-label="${stars} of 3 stars">${[1, 2, 3].map(i => `<i class="${i <= stars ? 'on' : ''}" style="animation-delay:${i * 180}ms">${ICON.star}</i>`).join('')}</div>
       <h2>${stars === 3 ? 'Brilliant!' : stars === 2 ? 'Well played!' : 'Good practice!'}</h2><p class="g-line">${line}</p>
       <div class="g-chips"><span>+${xp} XP</span>${best && old.best ? '<span class="new">New record!</span>' : ''}</div>
       ${g.missed.length ? `<div class="g-miss"><b>Look again</b>${g.missed.slice(0, 3).map((w, i) => `<button data-gm="${i}">${ICON.speaker}<span>${this.word(w, false)}</span><em>${esc(cleanEn(w.en))}</em></button>`).join('')}</div>` : ''}
-      <div class="g-btns"><button class="btn primary" id="g-again">Play again</button><button class="btn ghost" id="g-done">Done</button></div></div>`;
+      <div class="g-btns">${g.opts.cup ? '<button class="btn primary" id="g-done">Back to the cup</button>' : '<button class="btn primary" id="g-again">Play again</button><button class="btn ghost" id="g-done">Done</button>'}</div></div>`;
     paintMascot($('#g-m'), p.mascot, stars >= 2 ? 'cheer' : 'happy');
     $$('[data-gm]', g.el).forEach(b => b.onclick = () => this.say(g.missed[+b.dataset.gm]));
     $('#g-done').onclick = () => this.close();
-    $('#g-again').onclick = () => { const id = g.id; this.on = null; g.el.remove(); this.open(id); if (!this.on) { renderChrome(); showTab('practice'); } };
+    if ($('#g-again')) $('#g-again').onclick = () => { const id = g.id; this.on = null; g.el.remove(); this.open(id); if (!this.on) { renderChrome(); showTab('practice'); } };
     if (stars === 3) { Sfx.fanfare ? Sfx.fanfare(8) : Sfx.complete(); confetti(); } else Sfx.complete();
     Haptic.go(Haptic.P.win);
   },
@@ -170,29 +171,6 @@ const Games = {
   },
 
   /* ---------- 4. Race Day ---------- */
-  race(g, body) {
-    const p = P(), pool = this.words(20), GOAL = 10, wins = this.stars('race').stars, pace = [6600, 5600, 4700, 4200][wins] || 5600; let me = 0, him = 0, k = 0, lock = false;
-    const rgb = k => (MASCOT_ART[k]?.d || '#000000').match(/\w\w/g).map(h => parseInt(h, 16)), own = rgb(p.mascot), far = k => rgb(k).reduce((n, v, i) => n + Math.abs(v - own[i]), 0) > 150;
-    const rival = shuffle([...new Set([...courseCast(), 'horangi', 'ori', 'nabi'])].filter(x => x !== p.mascot && far(x)))[0] || 'horangi';   // never the same colour as you
-    body.innerHTML = `<div class="gr-track"><div class="gr-lane"><span class="gr-run mascot" id="gr-me"></span><i class="gr-flag"></i></div><div class="gr-lane two"><span class="gr-run mascot" id="gr-him"></span><i class="gr-flag"></i></div></div><div class="gr-q" id="gr-q"></div>`;
-    paintMascot($('#gr-me'), p.mascot, 'happy'); paintMascot($('#gr-him'), rival, 'happy');
-    const draw = () => { $('#gr-me').style.left = `calc(${Math.min(me, GOAL) / GOAL} * (100% - 64px))`; $('#gr-him').style.left = `calc(${Math.min(him, GOAL) / GOAL} * (100% - 64px))`; };
-    const end = won => { const s = !won ? 1 : g.wrong === 0 || GOAL - him >= 4 ? 3 : 2; this.finish(g, s, won ? GOAL + Math.round(GOAL - him) : me, won ? '<span>You reached the flag first!</span>' : '<span>So close. One more race?</span>'); };
-    let last = performance.now(), start = last + 1200;
-    const tick = t => { if (this.on !== g || g.over) return; const dt = Math.min(200, t - last); last = t; if (t > start) { him += dt / pace; draw(); } if (him >= GOAL) return end(false); g.raf = requestAnimationFrame(tick); };
-    const ask = () => {
-      if (g.over) return; lock = false; const w = pool[k++ % pool.length], rev = k % 2 === 0, opts = shuffle([w, ...shuffle(pool.filter(x => x.t !== w.t)).slice(0, 2)]);
-      this.hud(g.run >= 2 ? `<span class="g-run">${FLAME_SVG}${gNum(g.run)}</span>` : '');
-      $('#gr-q').innerHTML = `<div class="gr-ask">${rev ? `<b>${esc(cleanEn(w.en))}</b>` : this.word(w)}</div><div class="gr-opts">${opts.map((o, n) => `<button data-n="${n}">${rev ? this.word(o) : `<b>${esc(cleanEn(o.en))}</b>`}</button>`).join('')}</div>`;
-      if (!rev) this.say(w);
-      $$('.gr-opts button', body).forEach(b => b.onclick = () => {
-        if (lock || g.over) return; lock = true; const ok = opts[+b.dataset.n] === w; b.classList.add(ok ? 'yes' : 'no');
-        if (ok) { this.good(g, w); me += g.run && g.run % 3 === 0 ? 2 : 1; const m = $('#gr-me'); m.classList.remove('hop'); void m.offsetWidth; m.classList.add('hop'); draw(); if (rev) this.say(w); if (me >= GOAL) return this.later(g, () => end(true), 650); this.later(g, ask, 420); }
-        else { this.bad(g, w); $$('.gr-opts button', body).find((x, n) => opts[n] === w).classList.add('yes'); this.later(g, ask, 1300); }
-      });
-    };
-    draw(); ask(); g.raf = requestAnimationFrame(tick);
-  }
 };
 
 /* ---------- Today's trail: warm up, play, speak, then the chest. New every day. ---------- */
