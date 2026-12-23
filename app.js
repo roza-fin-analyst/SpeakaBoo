@@ -1,5 +1,5 @@
 'use strict';
-window.SPEAKABOO_PWA = true; window.SPEAKABOO_APP_URL = 'https://roza-fin-analyst.github.io/Dari/';
+window.SPEAKABOO_PWA = true; window.SPEAKABOO_APP_URL = 'https://roza-fin-analyst.github.io/SpeakaBoo/';
 /* =====================================================================
    SPEAKABOO — CONTENT DATA
    Everything a language needs lives in one COURSES entry with the same
