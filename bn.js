@@ -23,7 +23,7 @@ window.BN_UI = {
 'Fill in the blank': 'খালি জায়গা পূরণ করুন', 'Tap the matching pairs': 'মিলে যাওয়া জোড়াগুলোতে চাপ দিন', 'What sound is this letter?': 'এই বর্ণের উচ্চারণ কী?',
 'Which letter do you hear?': 'কোন বর্ণটি শুনলেন?', 'How do you read this word?': 'এই শব্দটি কীভাবে পড়বেন?', 'Which line did you hear?': 'কোন লাইনটি শুনলেন?',
 'About the story': 'গল্প নিয়ে প্রশ্ন', 'What do you say?': 'আপনি কী বলবেন?', 'Say it out loud': 'মুখে বলুন', 'Say it out loud first, then check.': 'আগে মুখে বলুন, তারপর মিলিয়ে দেখুন।',
-'Say your reply out loud': 'আপনার উত্তর মুখে বলুন', 'Say what you see!': 'যা দেখছেন, তা বলুন!', 'Can’t speak now': 'এখন বলতে পারছি না', 'Can’t listen now': 'এখন শুনতে পারছি না',
+'Say your reply out loud': 'আপনার উত্তর মুখে বলুন', 'Show me the word': 'শব্দটা দেখান', 'Say what you see!': 'যা দেখছেন, তা বলুন!', 'Can’t speak now': 'এখন বলতে পারছি না', 'Can’t listen now': 'এখন শুনতে পারছি না',
 'Look at the pictures and guess. No hearts lost.': 'ছবি দেখে আন্দাজ করুন। ভুল হলেও প্রাণ হারাবেন না।', 'Look at the moment and guess. No hearts lost.': 'পরিস্থিতি দেখে আন্দাজ করুন। ভুল হলেও প্রাণ হারাবেন না।',
 'Peek · new word': 'নতুন শব্দ', 'New word': 'নতুন শব্দ', 'Fresh word': 'নতুন শব্দ', 'Word drop': 'নতুন শব্দ', 'New letter': 'নতুন বর্ণ', 'Example': 'উদাহরণ',
 'Previous mistake': 'আগের ভুল', 'Correct answer:': 'সঠিক উত্তর:', 'Your line!': 'এবার আপনার পালা!', 'Fill the bubble': 'বাক্যটি পূর্ণ করুন',

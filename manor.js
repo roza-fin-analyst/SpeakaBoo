@@ -15,15 +15,15 @@
 const Manor = (() => {
   const T = (en, bn) => Ready.T(en, bn), N = x => Ready.N(x), wait = ms => new Promise(r => setTimeout(r, ms));
   /* ---------- what is inside each room ---------- */
-  const SAME = { t1: '✈️', t2: 'money', t3: 'map', t4: 'handshake', t5: 'meal', t6: 'bed', e1: 'calendar', e2: 'apple', e3: 'home', e4: 'phone', e5: 'shirt', d1: 'tag', d2: 'phone', d3: 'speak', d4: 'book', m1: 'family', m2: 'cat', m3: 'work' };
-  const EAST = { c1: 'wave', c2: 'namebadge', c3: 'bag', c4: 'coin', c5: 'coffee', m2: 'sun', m3: 'sunrise', m4: 'doctor' };
+  const SAME = { t1: 'plane', t2: 'money', t3: 'map', t4: 'chat', t5: 'food', t6: 'bed', e1: 'week', e2: 'apple', e3: 'house', e4: 'phone', e5: 'shirt', d1: 'price', d2: 'phone', d3: 'chat', d4: 'book', m1: 'house', m2: 'cat', m3: 'briefcase' };
+  const EAST = { c1: 'chat', c2: 'passport', c3: 'bag', c4: 'coins', c5: 'coffee', m2: 'sun', m3: 'morning', m4: 'medicine' };
   const INSIDE = {
-    ko: { u8: 'wave', u9: 'namebadge', u10: 'bag', u11: 'coin', u12: 'gift', u13: 'walk', u14: 'coffee', u15: 'clock', u16: 'bus', u17: 'sun', u18: 'mic', u19: 'sunrise', u20: 'doctor' },
-    ar: { u3: 'wave', u4: 'namebadge', u5: 'bag', u6: 'coin', u7: 'family', u8: 'coffee', u9: 'clock', u10: 'bus', u11: 'sun', u12: 'mic', u13: 'sunrise', u14: 'doctor', m1: 'soup' },
-    es: { u1: 'wave', u2: 'namebadge', u3: 'bag', u4: 'coin', u5: 'gift', u6: 'walk', u7: 'coffee', u8: 'clock', u9: 'bus', u10: 'sun', u11: 'mic', u12: 'sunrise', u13: 'doctor' },
-    en: { u1: 'wave', u2: 'namebadge', u3: 'family', u4: 'coin', t2: 'map', d1: 'phone', u5: 'tea', u6: 'bag', u7: 'doctor', u8: 'clock', m1: 'soup', m2: 'sun', m3: 'work' }, fr: EAST, de: EAST, ja: EAST, zh: EAST
+    ko: { u8: 'chat', u9: 'passport', u10: 'bag', u11: 'coins', u12: 'gift', u13: 'shoes', u14: 'coffee', u15: 'clock', u16: 'bus', u17: 'sun', u18: 'mic', u19: 'morning', u20: 'medicine' },
+    ar: { u3: 'chat', u4: 'passport', u5: 'bag', u6: 'coins', u7: 'house', u8: 'coffee', u9: 'clock', u10: 'bus', u11: 'sun', u12: 'mic', u13: 'morning', u14: 'medicine', m1: 'soup' },
+    es: { u1: 'chat', u2: 'passport', u3: 'bag', u4: 'coins', u5: 'gift', u6: 'shoes', u7: 'coffee', u8: 'clock', u9: 'bus', u10: 'sun', u11: 'mic', u12: 'morning', u13: 'medicine' },
+    en: { u1: 'chat', u2: 'passport', u3: 'house', u4: 'coins', t2: 'map', d1: 'phone', u5: 'tea', u6: 'bag', u7: 'medicine', u8: 'clock', m1: 'soup', m2: 'sun', m3: 'briefcase' }, fr: EAST, de: EAST, ja: EAST, zh: EAST
   };
-  const inside = (u, track) => { if (track !== 'main') return ''; const [c, id] = u.id.split('-'); let k = (INSIDE[c] || {})[id] || SAME[id] || 'book'; if (!ART[k] && typeof emojiArt === 'function') k = emojiArt(k); return ART[k] ? artSVG(k, 'rm-art') : ''; };
+  const inside = (u, track) => { if (track !== 'main') return ''; const [c, id] = u.id.split('-'); let k = (INSIDE[c] || {})[id] || SAME[id] || 'book'; return ART[k] ? artSVG(k, 'rm-art') : ''; };
   const LOCK = '<svg class="rm-lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 11V8.500a4.500 4.500 0 0 1 9 0V11" fill="none" stroke="#E8DDC8" stroke-width="2.600" stroke-linecap="round"/><rect x="4.500" y="10.500" width="15" height="11" rx="3.500" fill="#F2C14E" stroke="#7A5410" stroke-width="1.200"/><circle cx="12" cy="16" r="1.900" fill="#5E3E08"/></svg>';
   const STAR = '<svg class="rm-badge star" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FFF7E3"/><path d="M12 4.200l2.400 4.900 5.400.8-3.900 3.800.9 5.400-4.800-2.600-4.800 2.600.9-5.400-3.900-3.800 5.400-.8z" fill="#F5A623" stroke="#9A5B00" stroke-width="1" stroke-linejoin="round"/></svg>';
   const TICK = '<svg class="rm-badge" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1F7A4D" stroke="#fff" stroke-width="2"/><path d="M7 12.500l3.400 3.400L17 9.200" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>';
