@@ -19,6 +19,42 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['store', 'savedAt', 'email']);
       allow delete: if me(uid);
     }
+    // Weekly leagues. Signed-in learners who tapped "Join" share a group of up to 12.
+    // Others can see only: name, chosen Boo, outfit and points. Never the email.
+    function learner() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function thisWeek(week) {   // weeks run Monday to Sunday (UTC), counted from 5 January 1970
+      return week == string(int(math.floor((request.time.toMillis() - 345600000) / 604800000.0)));
+    }
+    match /leagues/{week}/tiers/{tier} {
+      // Which group is filling up (g) and how many places are taken (c).
+      allow get: if learner();
+      allow create: if learner() && thisWeek(week) && tier in ['0', '1', '2', '3', '4', '5']
+        && request.resource.data.keys().hasOnly(['g', 'c'])
+        && request.resource.data.g == 0 && request.resource.data.c == 1;
+      allow update: if learner() && thisWeek(week)
+        && request.resource.data.keys().hasOnly(['g', 'c'])
+        && ((resource.data.c < 12 && request.resource.data.g == resource.data.g && request.resource.data.c == resource.data.c + 1)
+         || (resource.data.c >= 12 && request.resource.data.g == resource.data.g + 1 && request.resource.data.c == 1));
+      match /groups/{group}/members/{uid} {
+        function entry() {
+          return request.resource.data.keys().hasOnly(['n', 'm', 'w', 'x', 'at'])
+            && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 20
+            && request.resource.data.m is string && request.resource.data.m.size() <= 20
+            && request.resource.data.w is string && request.resource.data.w.size() <= 20
+            && request.resource.data.x is int && request.resource.data.x >= 0
+            && request.resource.data.at == request.time;
+        }
+        allow read: if learner();
+        allow create: if me(uid) && thisWeek(week) && entry() && request.resource.data.x <= 5000;
+        // Points only go up, and only by a believable amount at a time.
+        allow update: if me(uid) && thisWeek(week) && entry()
+          && request.resource.data.x >= resource.data.x
+          && request.resource.data.x <= resource.data.x + 1500;
+        allow delete: if me(uid);
+      }
+    }
     // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;

@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="styles.css">
 </head><body>
 <!-- The app's own fonts. Korean, Japanese, Chinese and Arabic fonts load only for the language you learn (see loadScriptFont in app.js). -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap"></noscript>
 
 
 <!-- ======================= SCREENS ======================= -->
@@ -25,9 +25,11 @@
     <section class="tab" id="tab-now" aria-label="Today"></section>
     <section class="tab" id="tab-learn" aria-label="Journey" hidden></section>
     <section class="tab" id="tab-letters" aria-label="Letters" hidden></section>
+    <section class="tab" id="tab-quran" aria-label="Quran & prayer" hidden></section>
     <section class="tab" id="tab-practice" aria-label="Practice" hidden></section>
     <section class="tab" id="tab-chat" aria-label="Chat with your tutor" hidden></section>
     <section class="tab" id="tab-quests" aria-label="Quests" hidden></section>
+    <section class="tab" id="tab-league" aria-label="League" hidden></section>
     <section class="tab" id="tab-profile" aria-label="Profile" hidden></section>
   </main>
   <aside class="right" id="right" aria-label="Your progress"></aside>
@@ -55,4 +57,8 @@
 <div class="overlay" id="modal" hidden></div>
 <div id="toasts" aria-live="polite"></div>
 <canvas id="confetti" hidden></canvas>
-<script src="app.js"></script></body></html>
+<script src="bn.js"></script><script src="i18n.js"></script><script src="quran.js"></script><script src="en_bn.js"></script><script src="more_lessons.js"></script><script src="skylines.js"></script><script src="pictures.js"></script><script src="friends.js"></script>
+<script src="voice/index.js"></script>
+<script src="recorded.js"></script>
+<script src="app.js"></script><script src="games.js"></script><script src="race.js"></script><script src="league.js"></script><script src="alive.js"></script><script src="ready.js"></script>
+<script src="manor.js"></script></body></html>
