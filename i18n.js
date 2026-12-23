@@ -159,25 +159,25 @@
     } catch (e) { /* ignore */ }
   };
   const SCENE_BN = {
-    'You run into Jamal on the street.': 'রাস্তায় জামালের সাথে দেখা হলো।',
-    'You walk into Grandpa Yusuf’s shop.': 'আপনি দাদা ইউসুফের দোকানে ঢুকলেন।',
+    'You run into Otto on the street.': 'রাস্তায় অটোর সাথে দেখা হলো।',
+    'You walk into Grandpa Sheldon’s shop.': 'আপনি দাদা শেলডনের দোকানে ঢুকলেন।',
     'Sara hands you your tea.': 'সারা আপনার চা এগিয়ে দিলেন।',
     '“Sugar?” Yes, please.': '“চিনি দেব?” হ্যাঁ, দিন।',
     '“Do you need a bag?” You don’t.': '“ব্যাগ লাগবে?” আপনার লাগবে না।',
-    '“How are you?” asks Jamal.': 'জামাল জিজ্ঞেস করল, “কেমন আছেন?”',
+    '“How are you?” asks Otto.': 'অটো জিজ্ঞেস করল, “কেমন আছেন?”',
     'First day of class. Introduce yourself.': 'ক্লাসের প্রথম দিন। নিজের পরিচয় দিন।',
     'You’re leaving the shop.': 'আপনি দোকান থেকে বের হচ্ছেন।',
     'The teacher asks who’s new.': 'শিক্ষক জানতে চাইলেন কে নতুন।',
     'You meet your friend’s grandpa.': 'বন্ধুর দাদার সাথে দেখা হলো।',
     'You point at the book in front of you.': 'সামনের বইটার দিকে আঙুল দেখালেন।',
-    'Jamal shows you something very strange.': 'জামাল আপনাকে খুব অদ্ভুত একটা জিনিস দেখাল।',
+    'Otto shows you something very strange.': 'অটো আপনাকে খুব অদ্ভুত একটা জিনিস দেখাল।',
     'Ordering at the counter.': 'কাউন্টারে অর্ডার দিচ্ছেন।',
     'You hold up a lantern. No price tag.': 'আপনি একটা লণ্ঠন তুলে ধরলেন। দাম লেখা নেই।',
     '“500 pounds!” Way too much.': '“৫০০ পাউন্ড!” অনেক বেশি।',
     '“Only 10 pounds!” What a deal.': '“মাত্র ১০ পাউন্ড!” দারুণ সস্তা।',
-    'Jamal thanks you for the coffee.': 'জামাল কফির জন্য আপনাকে ধন্যবাদ দিল।',
+    'Otto thanks you for the coffee.': 'অটো কফির জন্য আপনাকে ধন্যবাদ দিল।',
     'You’ve finished eating.': 'আপনার খাওয়া শেষ।',
-    'You taste Grandpa Yusuf’s cooking.': 'দাদা ইউসুফের রান্না চেখে দেখলেন।',
+    'You taste Grandpa Sheldon’s cooking.': 'দাদা শেলডনের রান্না চেখে দেখলেন।',
     '“Do you have a brother?”': '“আপনার কি ভাই আছে?”'
   };
 
@@ -276,6 +276,9 @@
     [/^Protects your streak for one missed day\. You have (\d+) of 2\.$/, m => `একদিন না এলেও টানা শেখা ভাঙবে না। আপনার আছে ২টির মধ্যে ${num(m[1])}টি।`],
     [/^You have (\d+) of (\d+)\.$/, m => `আপনার আছে ${num(m[2])}টির মধ্যে ${num(m[1])}টি।`],
     [/^(\w+), (happy|think|cheer|star|love|oops|cry|peek|pout|laugh|giggle|proud|shocked|dizzy)$/, m => `${T(m[1])}, ${({ happy: 'খুশি', think: 'ভাবছে', cheer: 'উল্লাস', star: 'তারকা', love: 'ভালোবাসা', oops: 'ওহো', cry: 'কান্না', peek: 'উঁকি', pout: 'অভিমান', laugh: 'হাসি', giggle: 'খিলখিল', proud: 'গর্বিত', shocked: 'অবাক', dizzy: 'মাথা ঘোরা' })[m[2]]}`],
+    [/^Not quite\. Try “(.*)”\.$/, m => `পুরোপুরি হয়নি। বলুন: “${m[1]}”।`],
+    [/^(?:It’s okay\. I get nervous too\.|Not yet\. Let’s say|Nearly\. We say|One stitch is loose\. Try|Almost! Try|Try again\. It’s|Slowly…) ?(?:It’s )?“(.*)”\.$/, m => `সঠিক উত্তর: “${m[1]}”।`],
+    [/^(?:Never mind, dear|Nearly|No|So close|Not yet|Not quite|Slowly…|No rush…|Again)[.!]? ?[Ii]t’s “(.*)”\.$/, m => `সঠিক উত্তর: “${m[1]}”।`],
     [/^Aw, pop! It’s “(.*)”\.$/, m => `সঠিক উত্তর: “${m[1]}”।`],
     [/^Argh! It was “(.*)”\.$/, m => `হলো না! সঠিক উত্তর: “${m[1]}”।`],
     [/^Wrong\. But brave\. It’s “(.*)”\.$/, m => `হয়নি, তবে ভালো চেষ্টা। সঠিক উত্তর: “${m[1]}”।`],

@@ -26,9 +26,7 @@
   Games.race = function (g, body) {
     const p = P(), o = g.opts || {}, pool = this.words(20), GOAL = 10, wins = this.stars('race').stars, pace = o.pace || [6600, 5600, 4700, 4200][wins] || 5600;
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    /* The rival is never the same colour as you. */
-    const rgb = k => (MASCOT_ART[k]?.d || '#000000').match(/\w\w/g).map(h => parseInt(h, 16)), own = rgb(p.mascot), far = k => rgb(k).reduce((n, v, i) => n + Math.abs(v - own[i]), 0) > 150;
-    const rival = o.rival || shuffle([...new Set([...courseCast(), 'horangi', 'ori', 'nabi'])].filter(x => x !== p.mascot && far(x)))[0] || 'horangi', rName = (MASCOTS[rival] || {}).name || 'Zap';
+    const rival = o.rival || shuffle(courseCast())[0], rName = (MASCOTS[rival] || {}).name || 'Otto';
 
     body.innerHTML = `<div class="rc">
         <div class="rc-map" aria-hidden="true"><i class="rc-line"></i><i class="rc-fill" id="rc-fill"></i><span class="rc-pin him mascot" id="rc-ph"></span><span class="rc-pin me mascot" id="rc-pm"></span><i class="rc-goal"></i></div>
@@ -120,7 +118,7 @@
     };
 
     /* ---- 3, 2, 1, Go ---- */
-    const beat = n => { const e = $('#rc-count'); if (!e) return; e.className = 'rc-count'; void e.offsetWidth; e.textContent = n ? gNum(n) : T('Go!', 'দৌড়!'); e.className = 'rc-count on' + (n ? '' : ' go'); Sfx.bar(n ? 440 : 880, 0, n ? .18 : .4, .16);
+    const beat = n => { const e = $('#rc-count'); if (!e) return; e.className = 'rc-count'; void e.offsetWidth; e.textContent = n ? gNum(n) : T('Go!', 'দৌড়!'); e.className = 'rc-count on' + (n ? '' : ' off'); Sfx.bar(n ? 440 : 880, 0, n ? .18 : .4, .16);
       if (n) return this.later(g, () => beat(n - 1), 700); phase = 'run'; lock = false; M.push = .5; H.push = .5; nextStep = performance.now() + pace * .5; puff(M.x + 14, SH - 13, 8, true); puff(H.x + 14, SH - 56, 6, true); };
     ask(); lock = true; beat(3); g.raf = requestAnimationFrame(frame);
   };

@@ -322,77 +322,49 @@ const COURSES = {
    {you} {right} {rom} {heard} are filled in at runtime.
    ===================================================================== */
 const MASCOTS = {
-  mandu: {
-    name: 'Mandu', kind: 'dumpling', tagline: 'Sassy, food-obsessed dumpling',
-    persona: 'Mandu, a small steamed dumpling with big opinions. Sassy, food-obsessed, makes food puns, calls the learner "my little dumpling" occasionally, dramatic about kimchi.',
-    praise: ['Perfect! I’d give you a dumpling, but I AM the dumpling.', 'Steamed to perfection. Chef’s kiss.', 'Look at you. Crispy on the outside, fluent on the inside.', 'That was so good I almost burst my pleats.'],
-    oops: ['You said “{you}”. Bold. Like putting ketchup on kimchi. Try “{right}”.', '“{you}”?! My filling just fell out. It’s “{right}”.', 'Hmm, “{you}” is a recipe I don’t know. The classic is “{right}”.'],
-    roman: ['Romanization! Adorable, like a dumpling wearing a disguise. In Hangul it’s “{right}”.'],
-    mishear: ['I heard “{heard}”… which sounds like something you’d order by accident. Aim for “{right}” ({rom}).'],
-    help: ['No shame, even dumplings need help getting out of the steamer. Try: “{right}” ({rom}).']
-  },
-  horangi: {
-    name: 'Horangi', kind: 'tiger cub', tagline: 'Dramatic, overconfident tiger cub',
-    persona: 'Horangi, a tiger cub who believes he is the fiercest tutor on the mountain. Dramatic, overconfident, roars when excited, secretly very soft-hearted.',
-    praise: ['RAWR. That’s tiger for “nailed it”.', 'My grandmother, a legendary mountain tiger, would approve.', 'Correct! I taught you that. Obviously.', 'That answer had claws. I respect it.'],
-    oops: ['“{you}”?! I roared so hard my stripes fell off. It’s “{right}”.', 'A valiant attempt! Also wrong. The mighty answer is “{right}”.', 'You said “{you}”. Even a rabbit would say “{right}”. No offense to rabbits.'],
-    roman: ['Romanization? Cute. Real tigers write Hangul: “{right}”.'],
-    mishear: ['I heard “{heard}”. That’s not Korean, that’s a sneeze. Try “{right}” ({rom}) with more ROAR.'],
-    help: ['Even the fiercest tigers ask for directions. Say: “{right}” ({rom}).']
-  },
-  tokki: {
-    name: 'Tokki', kind: 'bunny', tagline: 'Sweetly sarcastic bunny',
-    persona: 'Tokki, a lavender bunny who is sweet on the surface and gently sarcastic underneath. Deadpan compliments, carrot jokes, never actually mean.',
-    praise: ['Oh wow, correct. I’m only slightly surprised.', 'Hop hop. That’s the sound of your brain growing.', 'Correct! Carrots for everyone. Except you. Kidding. Mostly.', 'Look at you being competent. Who knew.'],
-    oops: ['Aww, “{you}”. Bold choice. Wrong, but bold. Try “{right}”.', 'I love your confidence. I don’t love “{you}”. It’s “{right}”.', '“{you}”? That’s cute. Like a baby carrot. The grown-up version is “{right}”.'],
-    roman: ['Typing in romanization? Sweet. The Hangul looks like this: “{right}”.'],
-    mishear: ['I heard “{heard}”. Which is… a sound. The goal is “{right}” ({rom}).'],
-    help: ['Of course I’ll help. That’s literally my job. Try: “{right}” ({rom}).']
-  },
-  byte: {
-    name: 'Byte', kind: 'robot', tagline: 'Deadpan, painfully literal robot',
-    persona: 'Byte, a tiny mint-green robot with a screen face. Deadpan, literal, speaks in system-log style ("Processing…", "ERROR 404"), secretly loves the learner.',
-    praise: ['Answer verified. Emotional subroutine: delighted (simulated).', 'Accuracy 100%. Updating my opinion of humans by +2%.', 'Correct. Filing under “unexpected competence”.', 'Beep. That was the happy beep.'],
-    oops: ['ERROR 404: “{you}” not found in Korean. Did you mean “{right}”?', 'Processing “{you}”… my circuits are giggling. Correct output: “{right}”.', 'Input “{you}” rejected. Patch available: “{right}”.'],
-    roman: ['Romanized input detected. Converting to Hangul… “{right}”. You’re welcome.'],
-    mishear: ['Audio decoded as “{heard}”. Probability you meant that: 3%. Target: “{right}” ({rom}).'],
-    help: ['Help request received. Deploying answer: “{right}” ({rom}).']
-  }
+  mandu: { name: 'Boo', kind: 'boo', tagline: 'Your friendly ghost guide',
+    persona: 'Boo, a friendly little ghost who haunts the learner until they can speak. Patient, encouraging, plain and short.',
+    praise: ['Peekaboo! That was perfect.', 'Nailed it!', 'Yes! Well said.', 'Correct! Happy wobble.'],
+    oops: ['Not quite. It’s “{right}”.', 'Almost! Try “{right}”.'], roman: ['Yes! In the real script it’s “{right}”.'],
+    mishear: ['I heard “{heard}”. Try “{right}” ({rom}).'], help: ['Say: “{right}” ({rom}).'] },
+  nabi: { name: 'Ellie', kind: 'elephant', tagline: 'Warm grandma who never forgets',
+    persona: 'Ellie, an elephant grandma in glasses and an orange shawl. She never forgets a word, fusses over everyone and asks if you have eaten. Warm, patient, short sentences.',
+    praise: ['Lovely! You remembered.', 'Well done, dear.', 'I’m so proud of you.', 'Yes! You’ve got it.'],
+    oops: ['Never mind, dear. It’s “{right}”.', 'Nearly. We say “{right}”.'], roman: ['Yes, dear! In the real script it’s “{right}”.'],
+    mishear: ['I heard “{heard}”, dear. Try “{right}” ({rom}).'], help: ['Of course, dear. Say: “{right}” ({rom}).'] },
+  horangi: { name: 'Snappy', kind: 'gharial', tagline: 'Shy, but always tries',
+    persona: 'Snappy, a shy young gharial in a purple scarf who is nervous about saying things wrong but always tries anyway. Practises every line three times. Gentle, hesitant, brave.',
+    praise: ['You said it! So brave.', 'Yes! That was clear.', 'Wow. I want to try too.', 'That was perfect.'],
+    oops: ['It’s okay. I get nervous too. It’s “{right}”.', 'Not yet. Let’s say “{right}”.'], roman: ['Yes! In the real script it’s “{right}”.'],
+    mishear: ['I think I heard “{heard}”. Let’s try “{right}” ({rom}).'], help: ['Let’s say it together: “{right}” ({rom}).'] },
+  byte: { name: 'Chirpy', kind: 'tailorbird', tagline: 'Tiny, loud, knows all the news',
+    persona: 'Chirpy, a tiny, loud tailorbird who knows everyone’s news, cannot keep a secret and stitches words into sentences like leaves. Quick, excited, friendly.',
+    praise: ['All stitched up!', 'Yes! Every word fits.', 'I’m telling everyone!', 'Neat work!'],
+    oops: ['Nearly! It’s “{right}”.', 'One stitch is loose. Try “{right}”.'], roman: ['Yes! In the real script it’s “{right}”.'],
+    mishear: ['I heard “{heard}”. Try “{right}” ({rom}).'], help: ['Psst! Say: “{right}” ({rom}).'] },
+  tokki: { name: 'Tabby', kind: 'cat', tagline: 'Hard to impress, secretly proud of you',
+    persona: 'Tabby, an orange cat in a purple bow tie who is very hard to impress and hides it when she is proud of the learner. Dry, brief, never unkind.',
+    praise: ['Hm. Not bad.', 'Correct.', 'Fine. That was good.', 'I’m not smiling. You are.'],
+    oops: ['No. It’s “{right}”.', 'Try again. It’s “{right}”.'], roman: ['Correct. In the real script it’s “{right}”.'],
+    mishear: ['I heard “{heard}”. Say “{right}” ({rom}).'], help: ['Just this once: “{right}” ({rom}).'] },
+  gom: { name: 'Shelly', kind: 'turtle', tagline: 'Slow, calm and never worried',
+    persona: 'Shelly, a calm turtle who always wears headphones and is never in a rush. Speaks slowly and kindly, believes slow is fine.',
+    praise: ['Nice and calm.', 'Yes… well heard.', 'Well done!', 'Slow and right.'],
+    oops: ['No rush… it’s “{right}”.', 'Slowly… “{right}”.'], roman: ['Yes… in the real script it’s “{right}”.'],
+    mishear: ['I heard “{heard}”. Slowly now: “{right}” ({rom}).'], help: ['No rush. Try: “{right}” ({rom}).'] },
+  ori: { name: 'Otto', kind: 'otter', tagline: 'Turns everything into a contest',
+    persona: 'Otto, a sporty otter in a red headband who turns everything into a contest and wears a medal he made himself. He loses often and never minds. Lively, cheerful, a good sport.',
+    praise: ['Yes! Great point!', 'You win this one!', 'So good!', 'What a move!'],
+    oops: ['So close! It’s “{right}”.', 'Again! It’s “{right}”.'], roman: ['Yes! In the real script it’s “{right}”.'],
+    mishear: ['I heard “{heard}”. Another go: “{right}” ({rom}).'], help: ['Team play! Say: “{right}” ({rom}).'] },
+  sheldon: { name: 'Grandpa Sheldon', kind: 'turtle', tagline: 'Shelly’s wise old grandpa', persona: 'Grandpa Sheldon, Shelly’s wise old grandpa, a turtle with glasses and a red cap. Calm, kind, patient.' }
 };
-Object.assign(MASCOTS, {
-  gom: {
-    name: 'Gom', kind: 'bear', tagline: 'Sleepy, gentle bear who loves snacks',
-    persona: 'Gom, a big soft bear who is always a little sleepy, speaks slowly and warmly, loves honey and naps, and makes gentle, cozy jokes.',
-    praise: ['Mmm… correct. That was as sweet as honey.', 'Perfect. I’m so proud I might need a nap.', 'Big bear hug for that answer.', 'Correct! Wake me up for the next one.'],
-    oops: ['“{you}”? Yawn… close, but it’s “{right}”.', 'Hmm, “{you}”. Even half-asleep I know it’s “{right}”.', 'Oopsie. Let’s go slow: “{right}”.'],
-    roman: ['Romanization, cozy. In Hangul it looks like “{right}”.'],
-    mishear: ['I heard “{heard}”… sounds like a bear sleep-talking. Try “{right}” ({rom}).'],
-    help: ['No rush. Try: “{right}” ({rom}).']
-  },
-  nabi: {
-    name: 'Nabi', kind: 'cat', tagline: 'Elegant, picky cat with standards',
-    persona: 'Nabi, an elegant cat with very high standards. Slightly aloof, dry wit, secretly delighted when the learner does well.',
-    praise: ['Acceptable. Very acceptable, actually.', 'Purr-fect. I don’t say that often.', 'Correct. You may pet me. Once.', 'Elegant answer. I approve.'],
-    oops: ['“{you}”? I’m knocking that off the table. It’s “{right}”.', 'Hiss. “{you}” is not it. “{right}” is.', 'I expected more. The answer is “{right}”.'],
-    roman: ['Romanization? How… practical. The Hangul is “{right}”.'],
-    mishear: ['I heard “{heard}”. That sounded like a hairball. Try “{right}” ({rom}).'],
-    help: ['Fine, I’ll help. Just this once: “{right}” ({rom}).']
-  },
-  ori: {
-    name: 'Ori', kind: 'duck', tagline: 'Hyper, chatty duckling',
-    persona: 'Ori, a tiny hyperactive duckling who talks fast, gets over-excited, and quacks when happy. Always encouraging.',
-    praise: ['QUACK! Correct! Correct! Correct!', 'You’re on fire! Well, not literally. Quack!', 'Yay! Waddle dance time!', 'So good! I’m telling all my duck friends!'],
-    oops: ['Quack?! “{you}”? Nope nope, it’s “{right}”!', 'Oh no, “{you}”! Splash! The answer is “{right}”!', 'Almost-ish! It’s “{right}”! Try again, you got this!'],
-    roman: ['Romanization! Fun! In Hangul it’s “{right}”! Quack!'],
-    mishear: ['I heard “{heard}”! Sounds like a duck call! Try “{right}” ({rom})!'],
-    help: ['Here here here! Say: “{right}” ({rom})!']
-  }
-});
 const MASCOT_ORDER = ['mandu', 'horangi', 'tokki', 'byte', 'gom', 'nabi', 'ori'];
 /* Each character's voice: pitch and speed for the device's text-to-speech. */
-const VOICES = { mandu: [1.15, .92], horangi: [.8, .95], tokki: [1.35, .9], byte: [.7, .85], gom: [.65, .8], nabi: [1.05, .88], ori: [1.6, 1.0] };
+const VOICES = { mandu: [1.25, .95], nabi: [1, .88], horangi: [1.12, .9], byte: [1.5, 1.02], tokki: [1.05, .92], gom: [.85, .82], ori: [.92, 1], sheldon: [.7, .85] };
 /* Who you meet in each chat scene (the learner's own tutor still reacts to mistakes). */
-const SCENE_NPC = { intro: null, cafe: 'nabi', lost: 'horangi', restaurant: 'nabi', shopping: 'tokki', taxi: 'gom', hotel: 'byte', weekend: 'horangi', family: 'ori', pharmacy: 'gom', store: 'ori', greet: null, 'ar-cafe': 'nabi' };
+const SCENE_NPC = { intro: 'nabi', cafe: 'tokki', lost: 'horangi', restaurant: 'nabi', shopping: 'byte', taxi: 'gom', hotel: 'gom', weekend: 'ori', family: 'nabi', pharmacy: 'tokki', store: 'byte',
+  greet: 'nabi', 'ar-cafe': 'tokki', 'ar-intro': 'ori', 'ar-souk': 'byte', 'ar-family': 'horangi', 'es-intro': 'ori', 'es-cafe': 'tokki', 'es-tapas': 'nabi', 'es-market': 'byte', 'es-weekend': 'ori' };
 const SCENE_ROLE = { cafe: 'barista', lost: 'passer-by', restaurant: 'server', shopping: 'shop owner', taxi: 'taxi driver', hotel: 'receptionist', weekend: 'your friend', family: 'new friend', pharmacy: 'pharmacist', store: 'cashier', 'ar-cafe': 'barista' };
 
 /* Achievements: g = the glyph on the badge. */
@@ -1196,7 +1168,7 @@ COURSES.ar.chat.topics.push(
   scene('ar-intro', 'Meeting someone', 'Introduce yourself to a new friend', 'Beginner', [
     st(['السلام عليكم!', 'as-salāmu ʿalaykum!', 'Peace be upon you!'], ['وعليكمالسلام', 'مرحبا', 'اهلا'], ['waalaykum', 'marhaban', 'ahlan'],
       [['وعليكم السلام!', 'wa-ʿalaykum as-salām!', 'And peace be upon you!'], ['مرحبا!', 'marḥaban!', 'Hello!']], [['وعليكم السلام', 'wa-ʿalaykum as-salām', 'reply to a salam']]),
-    st(['أنا جمال. ما اسمك؟', 'anā jamāl. mā ismuk?', 'I’m Jamal. What’s your name?'], ['اسمي', 'انا'], ['ismi', 'ana'],
+    st(['أنا أوتو. ما اسمك؟', 'anā ūtū. mā ismuk?', 'I’m Otto. What’s your name?'], ['اسمي', 'انا'], ['ismi', 'ana'],
       [['اسمي {name}.', 'ismī {name}.', 'My name is {name}.'], ['أنا {name}.', 'anā {name}.', 'I’m {name}.']]),
     st(['تشرفنا! من أين أنت؟', 'tasharrafnā! min ayna anta?', 'Nice to meet you! Where are you from?'], ['من'], ['min'],
       [['أنا من بنغلاديش.', 'anā min banghlādīsh.', 'I’m from Bangladesh.'], ['أنا من أمريكا.', 'anā min amrīkā.', 'I’m from America.']]),
@@ -1444,7 +1416,7 @@ COURSES.es.chat.topics.push(
   scene('es-intro', 'Meeting someone', 'Introduce yourself at a language café', 'Beginner', [
     st(['¡Hola! ¿Qué tal?', 'OH-lah! keh TAHL?', 'Hi! How are you?'], ['bien', 'hola', 'genial', 'mal', 'regular'], [],
       [['¡Bien, gracias! ¿Y tú?', 'byehn, GRAH-syahs! ee too?', 'Good, thanks! And you?'], ['Muy bien.', 'mwee byehn.', 'Very well.']], [['¿Y tú?', 'ee too?', 'and you?']]),
-    st(['Muy bien. Me llamo Axo. ¿Cómo te llamas?', 'mwee byehn. meh YAH-moh AHK-soh. KOH-moh teh YAH-mahs?', 'Very well. I’m Axo. What’s your name?'], ['mellamo', 'soy', 'minombre'], [],
+    st(['Muy bien. Me llamo Otto. ¿Cómo te llamas?', 'mwee byehn. meh YAH-moh OHT-toh. KOH-moh teh YAH-mahs?', 'Very well. I’m Otto. What’s your name?'], ['mellamo', 'soy', 'minombre'], [],
       [['Me llamo {name}.', 'meh YAH-moh {name}.', 'My name is {name}.'], ['Soy {name}.', 'soy {name}.', 'I’m {name}.']]),
     st(['¡Mucho gusto! ¿De dónde eres?', 'MOO-choh GOOS-toh! deh DOHN-deh EH-rehs?', 'Nice to meet you! Where are you from?'], ['soyde', 'de'], [],
       [['Soy de Bangladés.', 'soy deh bahn-glah-DEHS.', 'I’m from Bangladesh.'], ['Soy de Estados Unidos.', 'soy deh ehs-TAH-dohs oo-NEE-dohs.', 'I’m from the United States.']]),
@@ -1514,208 +1486,23 @@ COURSES.es.chat.topics.push(
 );
 
 
-/* ============================ CULTURAL CASTS ============================
-   The learner keeps the tutor they picked; these characters live inside each
-   language’s lessons, paths and chat scenes. */
-Object.assign(MASCOTS, {
-  jamal: { name: 'Jamal', kind: 'camel', tagline: 'Calm, wise camel who has crossed every desert', culture: 'ar', persona: 'Jamal, a calm, wise camel. Patient, proverb-loving, generous host who always offers tea.' },
-  saqr: { name: 'Saqr', kind: 'falcon', tagline: 'Proud, sharp-eyed falcon', culture: 'ar', persona: 'Saqr, a proud falcon with sharp eyes and a big heart. Speaks crisply and loves precision.' },
-  fanous: { name: 'Fanous', kind: 'lantern', tagline: 'Glowing Ramadan lantern who loves evenings', culture: 'ar', persona: 'Fanous, a cheerful glowing lantern who loves evening gatherings, sweets and stories.' },
-  tamra: { name: 'Tamra', kind: 'date', tagline: 'Sweet, bubbly date fruit', culture: 'ar', persona: 'Tamra, a sweet date fruit, bubbly and kind, the heart of every market.' },
-  churro: { name: 'Churro', kind: 'churro', tagline: 'Crispy, sugary churro from Madrid', culture: 'es', persona: 'Churro, a crispy churro from Madrid. Upbeat, loves chocolate and late nights.' },
-  oliva: { name: 'Oliva', kind: 'olive', tagline: 'Chic Andalusian olive with a pimento hat', culture: 'es', persona: 'Oliva, a stylish olive from Andalusia. Warm, dramatic, loves flamenco music and tapas.' },
-  axo: { name: 'Axo', kind: 'axolotl', tagline: 'Smiley axolotl from Mexico City', culture: 'es', persona: 'Axo, a smiling axolotl from the canals of Mexico City. Relaxed, friendly, loves markets and tacos.' },
-  tuki: { name: 'Tuki', kind: 'toucan', tagline: 'Chatty toucan from the rainforest', culture: 'es', persona: 'Tuki, a chatty toucan from the Latin American rainforest. Loud, joyful, loves music and fruit.' }
-});
-const CULTURE_CAST = { ko: ['horangi', 'tokki', 'mandu', 'gom'], ar: ['jamal', 'saqr', 'fanous', 'tamra'], es: ['churro', 'oliva', 'axo', 'tuki'] };
-Object.assign(VOICES, { jamal: [.75, .85], saqr: [.95, .95], fanous: [1.25, .92], tamra: [1.4, .95], churro: [1.1, 1], oliva: [1.2, .92], axo: [1.3, .9], tuki: [1.5, 1.05] });
-Object.assign(SCENE_NPC, {
-  cafe: 'tokki', lost: 'horangi', restaurant: 'mandu', shopping: 'tokki', taxi: 'horangi', hotel: 'gom', weekend: 'horangi', family: 'tokki', pharmacy: 'gom', store: 'mandu',
-  greet: 'jamal', 'ar-cafe': 'fanous', 'ar-intro': 'jamal', 'ar-souk': 'tamra', 'ar-family': 'saqr',
-  'es-intro': 'axo', 'es-cafe': 'churro', 'es-tapas': 'oliva', 'es-market': 'axo', 'es-weekend': 'tuki'
-});
+/* The friends you meet in lessons, paths and chat scenes, in every language. */
+const FRIEND_CAST = ['nabi', 'ori', 'horangi', 'byte', 'gom', 'tokki'];
 Object.assign(SCENE_ROLE, { greet: 'new friend', 'ar-intro': 'new friend', 'ar-souk': 'market seller', 'ar-family': 'friend', 'es-intro': 'new friend', 'es-cafe': 'waiter', 'es-tapas': 'waitress', 'es-market': 'fruit seller', 'es-weekend': 'your friend' });
 
-/* Art for the cultural casts (merged into MASCOT_ART by 3-core.js). */
-const CAST_ART = {
-  jamal: { ink: '#3A2410', cheek: '#FF9A7A', ey: 62, my: 97, sp: 15, body: `
-    <ellipse cx="30" cy="40" rx="8" ry="11" fill="#E3B777" stroke="#B98A45" stroke-width="3" transform="rotate(-25 30 40)"/>
-    <ellipse cx="90" cy="40" rx="8" ry="11" fill="#E3B777" stroke="#B98A45" stroke-width="3" transform="rotate(25 90 40)"/>
-    <ellipse cx="60" cy="66" rx="36" ry="38" fill="#E8C185" stroke="#B98A45" stroke-width="3"/>
-    <path d="M48 30q4-10 12-6q8-6 12 4" fill="#B98A45"/>
-    <ellipse cx="60" cy="88" rx="24" ry="15" fill="#F4D9AE" stroke="#B98A45" stroke-width="2"/>
-    <path d="M52 84q2 3 0 5M68 84q-2 3 0 5" stroke="#6B4A22" stroke-width="2.5" fill="none" stroke-linecap="round"/>` },
-  saqr: { ink: '#1F1A14', cheek: '#FFB08A', ey: 58, my: 96, sp: 16, body: `
-    <path d="M22 60q0-40 38-44q38 4 38 44q0 36-38 44q-38-8-38-44z" fill="#8C7A68" stroke="#5E4E3E" stroke-width="3"/>
-    <ellipse cx="60" cy="74" rx="24" ry="24" fill="#F3E6D2"/>
-    <path d="M38 64q2 12 6 18M82 64q-2 12-6 18" stroke="#5E4E3E" stroke-width="4" stroke-linecap="round"/>
-    <path d="M52 70h16l-8 14z" fill="#F2B233" stroke="#C68A12" stroke-width="2" stroke-linejoin="round"/>` },
-  fanous: { ink: '#5A3A00', cheek: '#FF9A6B', ey: 66, my: 82, sp: 14, body: `
-    <path d="M60 6v10" stroke="#B8860B" stroke-width="3"/><circle cx="60" cy="6" r="4" fill="none" stroke="#B8860B" stroke-width="3"/>
-    <path d="M38 34l22-18 22 18z" fill="#E0A100" stroke="#B8860B" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M30 40h60l-6 56H36z" fill="#FFE59A" stroke="#B8860B" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M30 40h60M36 96h48" stroke="#B8860B" stroke-width="5" stroke-linecap="round"/>
-    <path d="M46 40l-4 56M74 40l4 56" stroke="#E7B83A" stroke-width="2"/>
-    <circle cx="36" cy="52" r="3" fill="#E85D75"/><circle cx="84" cy="52" r="3" fill="#4FA3E0"/>
-    <path d="M40 100h40l-4 8H44z" fill="#E0A100" stroke="#B8860B" stroke-width="2"/>` },
-  tamra: { ink: '#FFF3E0', cheek: '#FF9A8A', ey: 62, my: 78, sp: 13, screen: '#7A3D1E', body: `
-    <path d="M60 14q4-8 12-6" stroke="#6B8E23" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <ellipse cx="60" cy="64" rx="30" ry="46" fill="#8B4A2B" stroke="#5C2E17" stroke-width="3"/>
-    <path d="M44 34q-6 20 0 50" stroke="#B0694A" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>` },
-  churro: { ink: '#4A2A10', cheek: '#FF9A7A', ey: 56, my: 72, sp: 11, body: `
-    <rect x="38" y="12" width="44" height="98" rx="20" fill="#D99A4E" stroke="#A8692A" stroke-width="3"/>
-    <path d="M44 24v80M52 18v88M60 16v92M68 18v88M76 24v80" stroke="#C0823A" stroke-width="2"/>
-    <circle cx="46" cy="30" r="1.8" fill="#fff"/><circle cx="72" cy="40" r="1.8" fill="#fff"/><circle cx="50" cy="92" r="1.8" fill="#fff"/><circle cx="70" cy="98" r="1.8" fill="#fff"/><circle cx="64" cy="26" r="1.8" fill="#fff"/>` },
-  oliva: { ink: '#1F2A10', cheek: '#FFA3B8', ey: 68, my: 84, sp: 15, body: `
-    <path d="M70 16q14-8 22 2-12 6-22-2z" fill="#6E9A3A" stroke="#4E6E24" stroke-width="2"/>
-    <ellipse cx="60" cy="70" rx="36" ry="40" fill="#8DB34B" stroke="#5E7F2C" stroke-width="3"/>
-    <ellipse cx="60" cy="34" rx="12" ry="7" fill="#E5484D" stroke="#B32E37" stroke-width="2"/>
-    <ellipse cx="44" cy="54" rx="6" ry="10" fill="#fff" opacity=".35"/>` },
-  axo: { ink: '#3B1F2B', cheek: '#FF6F91', ey: 64, my: 80, sp: 18, body: `
-    <path d="M22 44q-12-6-14 4M20 56q-14 0-12 10M22 68q-12 6-8 14" stroke="#E8577A" stroke-width="7" fill="none" stroke-linecap="round"/>
-    <path d="M98 44q12-6 14 4M100 56q14 0 12 10M98 68q12 6 8 14" stroke="#E8577A" stroke-width="7" fill="none" stroke-linecap="round"/>
-    <ellipse cx="60" cy="68" rx="40" ry="36" fill="#FFC2D1" stroke="#E8577A" stroke-width="3"/>` },
-  tuki: { ink: '#111', cheek: '#FF9A6B', ey: 50, my: 102, sp: 14, body: `
-    <circle cx="56" cy="62" r="40" fill="#2F2F3A" stroke="#15151C" stroke-width="3"/>
-    <ellipse cx="54" cy="56" rx="24" ry="20" fill="#FFF7E6"/>
-    <path d="M56 70q30-6 52 4q-20 16-52 8z" fill="#FF9F1C" stroke="#D97A00" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="M58 72q26-5 46 2" stroke="#FFD166" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <circle cx="100" cy="76" r="3" fill="#2F2F3A"/>` }
-};
 /* =====================================================================
-   SPEAKABOO — THE BOOS
-   Every character is a "Boo": a soft, round, wavy-bottomed little buddy
-   who loves a game of peekaboo. You pick one Boo as your tutor; each
-   language has its own local Boos who show up in lessons, stories and
-   chat scenes. Ids are kept from earlier versions so saved profiles
-   carry over.
+   BOO: the only ghost. His friends are animals and live in friends.js.
+   Ids are kept from earlier versions so saved profiles carry over.
    ===================================================================== */
-function booBody(o) {
-  const c = o.c, d = o.d, b = o.belly || '#ffffff';
-  const wave = 'M17 98C14 60 22 14 60 14S106 60 103 98q-10 12-21.5 1q-10 11-21.5 0q-10 11-21.5 0q-10 12-21.5-1z';
-  let acc = '';
-  switch (o.acc) {
-    case 'sprout': acc = `<path d="M60 23q0-10 4-14" stroke="#3E8E3E" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M63 12q10-8 18-2-8 8-18 2zM61 14q-10-8-17-1 8 7 17 1z" fill="#7CC46B" stroke="#3E8E3E" stroke-width="2" stroke-linejoin="round"/>`; break;
-    case 'bow': acc = `<path d="M60 26l-16-10v20zM60 26l16-10v20z" fill="${o.a || '#FF6B8B'}" stroke="${o.ad || '#C93A6B'}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="60" cy="26" r="5" fill="${o.a || '#FF6B8B'}" stroke="${o.ad || '#C93A6B'}" stroke-width="2.5"/>`; break;
-    case 'antenna': acc = `<path d="M60 22V10" stroke="${d}" stroke-width="3.5" stroke-linecap="round"/><circle cx="60" cy="8" r="5.5" fill="#FFC23D" stroke="#D99A00" stroke-width="2"/>`; break;
-    case 'bolt': acc = `<path d="M56 24l8-16-2 10 8-2-10 16 2-10z" fill="#FFE066" stroke="#D99A00" stroke-width="2" stroke-linejoin="round"/>`; break;
-    case 'nightcap': acc = `<path d="M34 34q20-26 50-14q10 6 18 24q-6-4-12-2q-20-16-56-8z" fill="#7157D9" stroke="#4F3AA8" stroke-width="2.5" stroke-linejoin="round"/><circle cx="102" cy="45" r="6" fill="#fff" stroke="#C9B8D8" stroke-width="2"/>`; break;
-    case 'ears': acc = `<ellipse cx="38" cy="22" rx="8" ry="17" fill="${c}" stroke="${d}" stroke-width="3" transform="rotate(-20 38 22)"/><ellipse cx="82" cy="22" rx="8" ry="17" fill="${c}" stroke="${d}" stroke-width="3" transform="rotate(20 82 22)"/><ellipse cx="38" cy="23" rx="3.5" ry="10" fill="#FFB8CF" transform="rotate(-20 38 23)"/><ellipse cx="82" cy="23" rx="3.5" ry="10" fill="#FFB8CF" transform="rotate(20 82 23)"/>`; break;
-    case 'flower': acc = `<g transform="translate(84 30)">${[0, 72, 144, 216, 288].map(a => `<circle cx="${7 * Math.cos(a * Math.PI / 180)}" cy="${7 * Math.sin(a * Math.PI / 180)}" r="5.5" fill="${o.a || '#FFB3C7'}" stroke="${o.ad || '#E07A98'}" stroke-width="1.5"/>`).join('')}<circle r="4" fill="#FFE066" stroke="#D4A800" stroke-width="1.5"/></g>`; break;
-    case 'crescent': acc = `<path d="M84 14a14 14 0 1 0 10 24a11 11 0 0 1-10-24z" fill="#FFE066" stroke="#D4A800" stroke-width="2.5"/>`; break;
-    case 'palm': acc = `<path d="M60 24q-2-10 2-16" stroke="#8B5E3C" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M62 10q-14-6-22 4 10-2 22-4zM62 10q12-10 22-2-12 0-22 2zM62 10q-2-10 8-12-6 6-8 12z" fill="#6BBF59" stroke="#3E8E3E" stroke-width="2" stroke-linejoin="round"/>`; break;
-    case 'lantern': acc = `<path d="M100 56v-8" stroke="#B8860B" stroke-width="2.5"/><path d="M92 58h16l-2 22H94z" fill="#FFE59A" stroke="#B8860B" stroke-width="2.5" stroke-linejoin="round"/><path d="M93 58h14M95 80h10" stroke="#B8860B" stroke-width="3.5" stroke-linecap="round"/><circle cx="100" cy="69" r="3" fill="#FFB627"/>`; break;
-    case 'sugar': acc = [[36, 44], [80, 40], [46, 32], [72, 30], [88, 56], [30, 62]].map(([x, y]) => `<rect x="${x}" y="${y}" width="3.5" height="3.5" rx="1" fill="#fff" transform="rotate(30 ${x} ${y})"/>`).join(''); break;
-    case 'pimento': acc = `<ellipse cx="60" cy="24" rx="11" ry="6" fill="#E5484D" stroke="#B32E37" stroke-width="2.5"/>`; break;
-    case 'gills': acc = `<path d="M24 46q-12-6-14 4M20 58q-14 0-12 10M22 70q-12 6-8 14M96 46q12-6 14 4M100 58q14 0 12 10M98 70q12 6 8 14" stroke="${o.a || '#E8577A'}" stroke-width="6" fill="none" stroke-linecap="round"/>`; break;
-    case 'tuft': acc = `<path d="M52 24q-2-14 6-16q-2 8 2 14q2-12 10-12q-4 8-2 14" fill="${o.a || '#FF9F1C'}" stroke="${o.ad || '#D97A00'}" stroke-width="2" stroke-linejoin="round"/>`; break;
-    case 'cube': acc = `<path d="M48 22l12-8 12 8-12 8z" fill="#FFFDF6" stroke="#C9B48A" stroke-width="2"/><path d="M48 22v10l12 8V30zM72 22v10l-12 8V30z" fill="#F4EBD3" stroke="#C9B48A" stroke-width="2" stroke-linejoin="round"/>`; break;
-    case 'curl': acc = `<path d="M58 23q-6-10 2-15q8-3 9 4q0 5-5 5q-4 0-3-4" fill="none" stroke="${d}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`; break;
-    case 'leaf': acc = `<path d="M60 22q2-12 14-14-2 12-14 14z" fill="#7CC46B" stroke="#3E8E3E" stroke-width="2" stroke-linejoin="round"/>`; break;
-    case 'cloud': acc = `<path d="M40 24q-8 0-8-7t9-7q3-8 12-6 6-6 14 0 10 0 10 8 6 2 4 8-3 4-9 4z" fill="#fff" stroke="#9AC8EE" stroke-width="2.5" stroke-linejoin="round"/>`; break;
-    case 'glasses': acc = ''; break;
-  }
-  const front = o.acc === 'glasses' ? '' : '';
-  const sw = o.sw || 3, white = /^#f{6}$/i.test(c), shade = o.shade || d;
-  return `${o.acc === 'gills' || o.acc === 'ears' ? acc : ''}
-    <ellipse class="arm-l" cx="15" cy="66" rx="9" ry="6.5" fill="${c}" stroke="${d}" stroke-width="${sw}" transform="rotate(-35 15 66)"/>
-    <ellipse class="arm-r" cx="105" cy="66" rx="9" ry="6.5" fill="${c}" stroke="${d}" stroke-width="${sw}" transform="rotate(35 105 66)"/>
-    <path d="${wave}" fill="${c}" stroke="${d}" stroke-width="${sw}" stroke-linejoin="round"/>
-    <path d="${wave}" fill="url(#booLight)"/><path d="${wave}" fill="url(#booShade)"/>
-    <path d="M22 88q2 10 16 11q10 10 22 0q12 10 22 0q14-1 16-11q-4 12-19 6q-8 9-19 1q-11 8-19-1q-15 6-19-6z" fill="${shade}" opacity="${white ? .55 : .14}"/>
-    <path d="M90 34q8 14 8 40" stroke="${shade}" stroke-width="7" fill="none" stroke-linecap="round" opacity="${white ? .45 : .12}"/>
-    ${white ? '' : '<ellipse cx="38" cy="36" rx="7" ry="11" fill="#fff" opacity=".45" transform="rotate(25 38 36)"/>'}
-    ${o.acc === 'gills' || o.acc === 'ears' ? '' : acc}${front}`;
-}
-const BOO_LOOK = {
-  mandu: { c: '#FFFFFF', d: '#2B1D14', shade: '#DCDDF0', sw: 3.4, ink: '#2B1D14' },          // Boo
-  tokki: { c: '#E4DAFF', d: '#8E74E6', acc: 'ears' },                                     // Peeka
-  horangi: { c: '#FFB870', d: '#E07A1F', acc: 'bolt' },                                    // Zap
-  byte: { c: '#DCE4EE', d: '#7E8FA6', acc: 'antenna', ink: '#24384F' },                    // Blip
-  gom: { c: '#BFE0FF', d: '#5B9BD6', acc: 'nightcap' },                                    // Snooze
-  nabi: { c: '#FFF3DE', d: '#D4AE74', acc: 'flower' },                                     // Mimi
-  ori: { c: '#FFE680', d: '#D9AE00', acc: 'sprout' },                                      // Pop
-  bora: { c: '#D7B8FF', d: '#8A5CD6', acc: 'flower', a: '#FFFFFF', ad: '#B79AE8' },        // Korean Boos
-  dubu: { c: '#FFFDF6', d: '#C9B48A', acc: 'cube' },
-  hodu: { c: '#E3B98C', d: '#9C6A3C', acc: 'leaf' },
-  haneul: { c: '#CFEBFF', d: '#4FA3E0', acc: 'cloud' },
-  jamal: { c: '#FFE9A8', d: '#C9A13A', acc: 'crescent' },                                  // Arabic Boos
-  saqr: { c: '#C8EBC0', d: '#4E9A52', acc: 'palm' },
-  fanous: { c: '#FFD3A8', d: '#E0872E', acc: 'lantern' },
-  tamra: { c: '#D9A58A', d: '#8B4A2B', acc: 'leaf' },
-  churro: { c: '#F2C27E', d: '#B8742A', acc: 'sugar' },                                    // Spanish Boos
-  oliva: { c: '#C9DD8E', d: '#6E8E2E', acc: 'pimento' },
-  axo: { c: '#FFC9D8', d: '#E8577A', acc: 'gills' },
-  tuki: { c: '#4A4A5E', d: '#24243A', acc: 'tuft', belly: '#FFF7E6', ink: '#FFFFFF' }
-};
-/* Spooky palette: each Boo gets an eerie colour (the leader stays pale and ghostly) */
-{ const SP = [['#CDB8FF', '#6B4BC2'], ['#B8F2C9', '#2E9E63'], ['#FFC9A0', '#C2561B'], ['#D9E4F2', '#5B6F8E'], ['#FFB3C8', '#B3345E'], ['#E8E0A8', '#8F8420'], ['#A8E6F2', '#2B8FA8']]; let i = 0;
-  for (const [k, o] of Object.entries(BOO_LOOK)) { if (k === 'mandu') { o.c = '#F4F0FF'; o.d = '#8E7BD0'; o.shade = '#D8D0F0'; continue; } const p = SP[i++ % SP.length]; o.c = p[0]; o.d = p[1]; } }
-const BOO_ART = {};
-for (const [k, o] of Object.entries(BOO_LOOK)) BOO_ART[k] = { ink: o.ink || '#2A1E33', cheek: '#FFAA98', ey: 56, my: 68, sp: 16, c: o.c, d: o.d, screen: o.ink === '#FFFFFF' ? '#4A4A5E' : undefined, body: booBody(o) };
-
-/* ---------- The pickable tutors ---------- */
-const ROMAN = ['That’s romanization! Sweet. In the real script it’s “{right}”.'];
-Object.assign(MASCOTS, {
-  mandu: { name: 'Boo', kind: 'boo', tagline: 'The original. Cheeky, loud, loves a surprise',
-    persona: 'Boo, the original GabBoo: a classic little white ghost, marshmallow-soft little Boo who loves popping out with "Peekaboo!", teases affectionately, and celebrates loudly.',
-    praise: ['PEEKABOO! That was perfect!', 'Nailed it. I’m doing my happy wobble.', 'Correct! I’d high-five you, but my arms are tiny.', 'Boo-tiful answer. Yes, I went there.'],
-    oops: ['“{you}”? I covered my eyes for that one. It’s “{right}”.', 'Boo! Wrong-ish. The real answer is “{right}”.', 'Aww, “{you}”. Cute. Wrong. Cute though. It’s “{right}”.'],
-    roman: ROMAN, mishear: ['I heard “{heard}”… which is a fun noise, but not a word. Try “{right}” ({rom}).'],
-    help: ['Peek-a-hint! Say: “{right}” ({rom}).'] },
-  tokki: { name: 'Peeka', kind: 'boo', tagline: 'Sweetly sarcastic, floppy-eared',
-    persona: 'Peeka, a lavender Boo with floppy ears. Sweet on the surface, gently sarcastic underneath, deadpan compliments, never actually mean.',
-    praise: ['Oh wow, correct. I’m only slightly surprised.', 'Look at you being competent. Who knew.', 'Correct. My ears just stood up. They never do that.', 'Fine. That was good. Don’t let it go to your head.'],
-    oops: ['Aww, “{you}”. Bold choice. Wrong, but bold. Try “{right}”.', 'I love your confidence. I don’t love “{you}”. It’s “{right}”.', '“{you}”? Adorable. The grown-up version is “{right}”.'],
-    roman: ROMAN, mishear: ['I heard “{heard}”. Which is… a sound. The goal is “{right}” ({rom}).'],
-    help: ['Of course I’ll help. That’s literally my job. Try: “{right}” ({rom}).'] },
-  horangi: { name: 'Zap', kind: 'boo', tagline: 'Dramatic, overconfident, full of energy',
-    persona: 'Zap, an orange Boo with a lightning-bolt tuft. Dramatic, overconfident, shouts when excited, secretly very soft-hearted.',
-    praise: ['ZAP! That’s Boo for “nailed it”.', 'Correct! I taught you that. Obviously.', 'That answer had sparks. I respect it.', 'Electric! My tuft is buzzing.'],
-    oops: ['“{you}”?! My tuft just short-circuited. It’s “{right}”.', 'A valiant attempt! Also wrong. The mighty answer is “{right}”.', 'You said “{you}”. Dramatic. Incorrect. It’s “{right}”.'],
-    roman: ROMAN, mishear: ['I heard “{heard}”. That’s not a word, that’s a sneeze. Try “{right}” ({rom}) with more ZAP.'],
-    help: ['Even heroes ask for directions. Say: “{right}” ({rom}).'] },
-  byte: { name: 'Blip', kind: 'boo', tagline: 'Deadpan, painfully literal',
-    persona: 'Blip, a mint Boo with an antenna who talks like a computer log ("Processing…", "ERROR 404"), deadpan and literal, secretly adores the learner.',
-    praise: ['Answer verified. Emotional subroutine: delighted (simulated).', 'Accuracy 100%. Updating my opinion of humans by +2%.', 'Correct. Filing under “unexpected competence”.', 'Blip. That was the happy blip.'],
-    oops: ['ERROR 404: “{you}” not found. Did you mean “{right}”?', 'Processing “{you}”… my circuits are giggling. Correct output: “{right}”.', 'Input “{you}” rejected. Patch available: “{right}”.'],
-    roman: ['Romanized input detected. Converting to script… “{right}”. You’re welcome.'], mishear: ['Audio decoded as “{heard}”. Probability you meant that: 3%. Target: “{right}” ({rom}).'],
-    help: ['Help request received. Deploying answer: “{right}” ({rom}).'] },
-  gom: { name: 'Snooze', kind: 'boo', tagline: 'Sleepy, cozy, never in a rush',
-    persona: 'Snooze, a sky-blue Boo in a nightcap. Always a little sleepy, speaks slowly and warmly, makes gentle, cozy jokes.',
-    praise: ['Mmm… correct. That was as sweet as a nap.', 'Perfect. I’m so proud I might need a lie-down.', 'Big sleepy hug for that answer.', 'Correct! Wake me up for the next one.'],
-    oops: ['“{you}”? Yawn… close, but it’s “{right}”.', 'Hmm, “{you}”. Even half-asleep I know it’s “{right}”.', 'Oopsie. Let’s go slow: “{right}”.'],
-    roman: ROMAN, mishear: ['I heard “{heard}”… sounds like sleep-talking. Try “{right}” ({rom}).'],
-    help: ['No rush. Try: “{right}” ({rom}).'] },
-  nabi: { name: 'Mimi', kind: 'boo', tagline: 'Elegant, picky, very high standards',
-    persona: 'Mimi, a cream-coloured Boo with a flower clip and very high standards. Slightly aloof, dry wit, secretly delighted when the learner does well.',
-    praise: ['Acceptable. Very acceptable, actually.', 'Exquisite. I don’t say that often.', 'Correct. You may compliment my flower.', 'Elegant answer. I approve.'],
-    oops: ['“{you}”? I’m pretending I didn’t hear that. It’s “{right}”.', 'Tsk. “{you}” is not it. “{right}” is.', 'I expected more. The answer is “{right}”.'],
-    roman: ROMAN, mishear: ['I heard “{heard}”. Darling, no. Try “{right}” ({rom}).'],
-    help: ['Fine, I’ll help. Just this once: “{right}” ({rom}).'] },
-  ori: { name: 'Pop', kind: 'boo', tagline: 'Hyper, chatty, cheers for everything',
-    persona: 'Pop, a sunny yellow Boo with a sprout on top. Talks fast, gets over-excited, cheers for everything. Always encouraging.',
-    praise: ['POP! Correct! Correct! Correct!', 'You’re on fire! Not literally! Yay!', 'Yay! Happy bounce time!', 'So good! I’m telling all my Boo friends!'],
-    oops: ['Eek! “{you}”? Nope nope, it’s “{right}”!', 'Oh no, “{you}”! The answer is “{right}”! You got this!', 'Almost-ish! It’s “{right}”! Again, again!'],
-    roman: ROMAN, mishear: ['I heard “{heard}”! Funny! Try “{right}” ({rom})!'],
-    help: ['Here here here! Say: “{right}” ({rom})!'] },
-  /* Local Boos you meet in each language */
-  bora: { name: 'Bora', kind: 'boo', culture: 'ko', tagline: 'Purple Seoul buddy who knows every café', persona: 'Bora (보라 = purple), a trendy Boo from Seoul who knows every café and K-drama.' },
-  dubu: { name: 'Dubu', kind: 'boo', culture: 'ko', tagline: 'Soft, polite tofu buddy', persona: 'Dubu (두부 = tofu), a soft, extremely polite Boo who bows a lot.' },
-  hodu: { name: 'Hodu', kind: 'boo', culture: 'ko', tagline: 'Walnut buddy from the countryside', persona: 'Hodu (호두 = walnut), a warm, chatty Boo from the countryside who loves market food.' },
-  haneul: { name: 'Haneul', kind: 'boo', culture: 'ko', tagline: 'Dreamy sky buddy', persona: 'Haneul (하늘 = sky), a dreamy, gentle Boo who loves weather and walks along the Han river.' },
-  jamal: { name: 'Qamar', kind: 'boo', culture: 'ar', tagline: 'Moon buddy who loves evening chats', persona: 'Qamar (قمر = moon), a calm, generous Boo who loves evening conversations and always offers tea.' },
-  saqr: { name: 'Nakhla', kind: 'boo', culture: 'ar', tagline: 'Palm-tree buddy, proud and precise', persona: 'Nakhla (نخلة = palm tree), a proud Boo with a big heart who loves precise pronunciation.' },
-  fanous: { name: 'Fanous', kind: 'boo', culture: 'ar', tagline: 'Glowing lantern buddy', persona: 'Fanous (فانوس = lantern), a cheerful Boo who carries a little lantern and loves stories and sweets.' },
-  tamra: { name: 'Tamra', kind: 'boo', culture: 'ar', tagline: 'Sweet date buddy from the souk', persona: 'Tamra (تمرة = date), a bubbly, kind Boo who runs a stall in the souk.' },
-  churro: { name: 'Churro', kind: 'boo', culture: 'es', tagline: 'Sugary buddy from Madrid', persona: 'Churro, a sugar-dusted Boo from Madrid. Upbeat, loves chocolate and late nights.' },
-  oliva: { name: 'Oliva', kind: 'boo', culture: 'es', tagline: 'Chic Andalusian olive buddy', persona: 'Oliva, a stylish Boo from Andalusia. Warm, dramatic, loves flamenco and tapas.' },
-  axo: { name: 'Axo', kind: 'boo', culture: 'es', tagline: 'Smiley buddy from Mexico City', persona: 'Axo, a smiley pink Boo from the canals of Mexico City. Relaxed, friendly, loves markets and tacos.' },
-  tuki: { name: 'Tuki', kind: 'boo', culture: 'es', tagline: 'Chatty rainforest buddy', persona: 'Tuki, a chatty Boo with an orange tuft from the Latin American rainforest. Loud, joyful, loves music and fruit.' }
-});
-CULTURE_CAST.ko = ['bora', 'dubu', 'hodu', 'haneul'];
-Object.assign(VOICES, { mandu: [1.25, .95], bora: [1.2, .95], dubu: [1.05, .85], hodu: [.85, .95], haneul: [1.3, .88] });
-Object.assign(SCENE_NPC, { cafe: 'bora', lost: 'hodu', restaurant: 'hodu', shopping: 'bora', taxi: 'hodu', hotel: 'dubu', weekend: 'haneul', family: 'dubu', pharmacy: 'dubu', store: 'haneul', intro: 'bora' });
+const BOO_ART = { ink: '#2B1D14', cheek: '#FFAA98', ey: 56, my: 68, sp: 16, c: '#F4F0FF', d: '#8E7BD0', body: `
+    <ellipse class="arm-l" cx="15" cy="66" rx="9" ry="6.5" fill="#F4F0FF" stroke="#8E7BD0" stroke-width="3.4" transform="rotate(-35 15 66)"/>
+    <ellipse class="arm-r" cx="105" cy="66" rx="9" ry="6.5" fill="#F4F0FF" stroke="#8E7BD0" stroke-width="3.4" transform="rotate(35 105 66)"/>
+    <path d="M17 98C14 60 22 14 60 14S106 60 103 98q-10 12-21.5 1q-10 11-21.5 0q-10 11-21.5 0q-10 12-21.5-1z" fill="#F4F0FF" stroke="#8E7BD0" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="M17 98C14 60 22 14 60 14S106 60 103 98q-10 12-21.5 1q-10 11-21.5 0q-10 11-21.5 0q-10 12-21.5-1z" fill="url(#booLight)"/><path d="M17 98C14 60 22 14 60 14S106 60 103 98q-10 12-21.5 1q-10 11-21.5 0q-10 11-21.5 0q-10 12-21.5-1z" fill="url(#booShade)"/>
+    <path d="M22 88q2 10 16 11q10 10 22 0q12 10 22 0q14-1 16-11q-4 12-19 6q-8 9-19 1q-11 8-19-1q-15 6-19-6z" fill="#D8D0F0" opacity="0.14"/>
+    <path d="M90 34q8 14 8 40" stroke="#D8D0F0" stroke-width="7" fill="none" stroke-linecap="round" opacity="0.12"/>
+    <ellipse cx="38" cy="36" rx="7" ry="11" fill="#fff" opacity=".45" transform="rotate(25 38 36)"/>
+    ` };
 /* Flags, drawn by hand on a 100x100 stage. Every other picture lives in pictures.js. */
 const ART = (() => {
   const K = '#33223F';
@@ -3334,7 +3121,7 @@ COURSES.fr.chat = { topics: [] };
 COURSES.fr.chat.topics.push(
   scene("fr-intro", "Meeting someone", "Introduce yourself at a café", "Beginner", [
     st(["Bonjour ! Comment ça va ?", "bon-ZHOOR! koh-mohn sah VAH?", "Hello! How are you?"], ["bien", "cava", "merci", "mal"], [], [["Ça va bien, merci.", "sah vah byehn, mehr-SEE.", "I am fine, thanks."], ["Très bien, et vous ?", "treh byehn, ay VOO?", "Very well, and you?"]], [["ça va", "sah VAH", "how are you / I’m fine"]]),
-    st(["Je m’appelle Léa. Comment vous appelez-vous ?", "zhuh mah-PEL lay-AH. koh-mohn voo zah-play VOO?", "I’m Léa. What’s your name?"], ["mappelle", "suis", "nom"], [], [["Je m’appelle {name}.", "zhuh mah-PEL {name}.", "My name is {name}."], ["Moi, c’est {name}.", "mwah, seh {name}.", "I’m {name}."]], [["je m’appelle", "zhuh mah-PEL", "my name is"]]),
+    st(["Je m’appelle Otto. Comment vous appelez-vous ?", "zhuh mah-PEL oh-TOH. koh-mohn voo zah-play VOO?", "I’m Otto. What’s your name?"], ["mappelle", "suis", "nom"], [], [["Je m’appelle {name}.", "zhuh mah-PEL {name}.", "My name is {name}."], ["Moi, c’est {name}.", "mwah, seh {name}.", "I’m {name}."]], [["je m’appelle", "zhuh mah-PEL", "my name is"]]),
     st(["Enchantée ! D’où venez-vous ?", "ohn-shohn-TAY! doo vuh-nay VOO?", "Nice to meet you! Where are you from?"], ["viens", "suis", "de"], [], [["Je viens du Bangladesh.", "zhuh vyehn doo bahn-glah-DESH.", "I am from Bangladesh."], ["Je suis des États-Unis.", "zhuh swee day zay-tah-zoo-NEE.", "I am from the United States."]], [["je viens de", "zhuh VYEHN duh", "I come from"]]),
     st(["Super ! À bientôt !", "soo-PEHR! ah byehn-TOH!", "Great! See you soon!"], ["revoir", "bientot", "salut", "merci"], [], [["Au revoir !", "oh ruh-VWAHR!", "Goodbye!"], ["À bientôt, merci !", "ah byehn-TOH, mehr-SEE!", "See you soon, thanks!"]], [])
   ], ["Nouvel ami !", "noo-VEL ah-MEE", "A new friend!"]),
@@ -3351,7 +3138,7 @@ COURSES.de.chat = { topics: [] };
 COURSES.de.chat.topics.push(
   scene("de-intro", "Meeting someone", "Introduce yourself at a café", "Beginner", [
     st(["Hallo! Wie geht es dir?", "HAH-loh! vee GAYT es DEER?", "Hello! How are you?"], ["gut", "danke", "schlecht", "super"], [], [["Gut, danke. Und dir?", "GOOT, DAHN-keh. oont DEER?", "Good, thanks. And you?"], ["Sehr gut!", "zair GOOT!", "Very good!"]], [["wie geht’s", "vee GAYTS", "how are you"]]),
-    st(["Ich heiße Jonas. Wie heißt du?", "ikh HY-seh YOH-nahs. vee HYST DOO?", "I’m Jonas. What’s your name?"], ["heisse", "bin", "ich"], [], [["Ich heiße {name}.", "ikh HY-seh {name}.", "My name is {name}."], ["Ich bin {name}.", "ikh bin {name}.", "I’m {name}."]], [["ich heiße", "ikh HY-seh", "my name is"]]),
+    st(["Ich heiße Otto. Wie heißt du?", "ikh HY-seh OT-oh. vee HYST DOO?", "I’m Otto. What’s your name?"], ["heisse", "bin", "ich"], [], [["Ich heiße {name}.", "ikh HY-seh {name}.", "My name is {name}."], ["Ich bin {name}.", "ikh bin {name}.", "I’m {name}."]], [["ich heiße", "ikh HY-seh", "my name is"]]),
     st(["Freut mich! Woher kommst du?", "FROYT mikh! voh-HAIR KOMST doo?", "Nice to meet you! Where are you from?"], ["komme", "aus", "bin"], [], [["Ich komme aus Bangladesch.", "ikh KOM-meh ows bahn-glah-DESH.", "I am from Bangladesh."], ["Ich komme aus den USA.", "ikh KOM-meh ows dayn oo-ess-AH.", "I am from the USA."]], [["ich komme aus", "ikh KOM-meh ows", "I come from"]]),
     st(["Toll! Bis bald!", "TOL! biss BAHLT!", "Great! See you soon!"], ["tschuss", "wiedersehen", "bald", "danke"], [], [["Tschüss!", "CHUSS!", "Bye!"], ["Bis bald, danke!", "biss BAHLT, DAHN-keh!", "See you soon, thanks!"]], [])
   ], ["Neuer Freund!", "NOY-er FROYNT", "A new friend!"]),
@@ -3385,7 +3172,7 @@ COURSES.zh.chat = { topics: [] };
 COURSES.zh.chat.topics.push(
   scene("zh-intro", "Meeting someone", "Introduce yourself at a café", "Beginner", [
     st(["你 好！你 好 吗？", "nǐ hǎo! nǐ hǎo ma?", "Hello! How are you?"], ["好", "很好", "谢谢"], ["hao", "henhao", "xiexie"], [["我 很 好，谢谢。", "wǒ hěn hǎo, xièxie.", "I am fine, thanks."], ["很 好！你 呢？", "hěn hǎo! nǐ ne?", "Very good! And you?"]], [["你 好 吗", "nǐ hǎo ma", "how are you"]]),
-    st(["我 叫 小雨。你 叫 什么 名字？", "wǒ jiào Xiǎoyǔ. nǐ jiào shénme míngzi?", "I’m Xiaoyu. What’s your name?"], ["叫", "我", "名字"], ["jiao", "wo", "mingzi"], [["我 叫 {name}。", "wǒ jiào {name}.", "My name is {name}."], ["我 是 {name}。", "wǒ shì {name}.", "I am {name}."]], [["我 叫", "wǒ jiào", "my name is"]]),
+    st(["我 叫 奥托。你 叫 什么 名字？", "wǒ jiào Àotuō. nǐ jiào shénme míngzi?", "I’m Otto. What’s your name?"], ["叫", "我", "名字"], ["jiao", "wo", "mingzi"], [["我 叫 {name}。", "wǒ jiào {name}.", "My name is {name}."], ["我 是 {name}。", "wǒ shì {name}.", "I am {name}."]], [["我 叫", "wǒ jiào", "my name is"]]),
     st(["很 高兴 认识 你！你 来自 哪里？", "hěn gāoxìng rènshi nǐ! nǐ láizì nǎlǐ?", "Nice to meet you! Where are you from?"], ["来自", "我", "美国", "孟加拉"], ["laizi", "wo", "meiguo"], [["我 来自 孟加拉国。", "wǒ láizì Mèngjiālāguó.", "I am from Bangladesh."], ["我 来自 美国。", "wǒ láizì Měiguó.", "I am from the USA."]], [["我 来自", "wǒ láizì", "I am from"]]),
     st(["太 好 了！再见！", "tài hǎo le! zàijiàn!", "Great! Goodbye!"], ["再见", "谢谢", "拜拜"], ["zaijian", "xiexie", "baibai"], [["再见！", "zàijiàn!", "Goodbye!"], ["谢谢，再见！", "xièxie, zàijiàn!", "Thanks, goodbye!"]], [])
   ], ["新 朋友！", "xīn péngyou!", "A new friend!"]),
@@ -3402,8 +3189,9 @@ if (window.COURSE_EN_BN) {
   COURSES.en = window.COURSE_EN_BN.course;
   COURSES.en.chat.topics.push(...window.COURSE_EN_BN.chat.map(([id, title, en, level, steps, outro]) => scene(id, title, en, level, steps.map(x => st(...x)), outro)));
 }
+/* The same friend plays the same part in every language: Otto says hello, Tabby runs the café. */
+for (const c of Object.values(COURSES)) for (const t of (c.chat && c.chat.topics) || []) if (!(t.id in SCENE_NPC)) { const k = { intro: 'ori', cafe: 'tokki', restaurant: 'nabi', market: 'byte', shop: 'byte', shopping: 'byte', weekend: 'ori', directions: 'horangi', lost: 'horangi', hotel: 'gom', taxi: 'gom', family: 'nabi', travel: 'gom', station: 'horangi', doctor: 'tokki' }[t.id.replace(/^[a-z]+-/, '')]; if (k) SCENE_NPC[t.id] = k; }
 const EN_OFFERED = c => c.code !== 'en' || !!(window.I18N && I18N.BN);
-Object.assign(CULTURE_CAST, {"en": ["horangi", "tokki", "mandu", "gom"], "fr": ["churro", "oliva", "axo", "tuki"], "de": ["churro", "oliva", "axo", "tuki"], "ja": ["horangi", "tokki", "mandu", "gom"], "zh": ["horangi", "tokki", "mandu", "gom"]});
 
 /* =====================================================================
    DARI — FINALIZE: runs after all content files are loaded.
@@ -3517,60 +3305,13 @@ const ICON = {
   trash: '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'
 };
 
-/* ---------- 3. Mascot art: 4 original characters × 5 moods ---------- */
-const MASCOT_ART = {
-  gom: { ink: '#3A2418', cheek: '#FF9A8A', ey: 62, my: 84, sp: 17, body: `
-    <circle cx="26" cy="34" r="15" fill="#B9835A" stroke="#85573A" stroke-width="3"/><circle cx="26" cy="34" r="7" fill="#F2C9A0"/>
-    <circle cx="94" cy="34" r="15" fill="#B9835A" stroke="#85573A" stroke-width="3"/><circle cx="94" cy="34" r="7" fill="#F2C9A0"/>
-    <circle cx="60" cy="68" r="42" fill="#B9835A" stroke="#85573A" stroke-width="3"/>
-    <ellipse cx="60" cy="84" rx="20" ry="15" fill="#F6E3CF"/>
-    <ellipse cx="60" cy="76" rx="6" ry="4.5" fill="#3A2418"/>` },
-  nabi: { ink: '#2E2A33', cheek: '#FFA3B8', ey: 66, my: 82, sp: 16, body: `
-    <path d="M22 50L26 16l26 22z" fill="#D8D0C6" stroke="#8F8578" stroke-width="3" stroke-linejoin="round"/><path d="M28 42l2-16 12 11z" fill="#FFC4D2"/>
-    <path d="M98 50L94 16 68 38z" fill="#D8D0C6" stroke="#8F8578" stroke-width="3" stroke-linejoin="round"/><path d="M92 42l-2-16-12 11z" fill="#FFC4D2"/>
-    <ellipse cx="60" cy="70" rx="42" ry="37" fill="#EAE4DC" stroke="#8F8578" stroke-width="3"/>
-    <path d="M52 30q8 6 16 0" stroke="#B4A99B" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <path d="M57 76l3 3 3-3z" fill="#FF8FB1"/>
-    <path d="M22 78h14M24 86l12-4M98 78H84M96 86l-12-4" stroke="#8F8578" stroke-width="2" stroke-linecap="round"/>` },
-  ori: { ink: '#3A2A10', cheek: '#FF9A6B', ey: 60, my: 90, sp: 15, body: `
-    <path d="M60 22q6-10 12-4-8 0-10 8z" fill="#FFC928" stroke="#D99A00" stroke-width="2"/>
-    <circle cx="60" cy="68" r="42" fill="#FFE066" stroke="#E0A800" stroke-width="3"/>
-    <ellipse cx="60" cy="78" rx="15" ry="7" fill="#FF9A3D" stroke="#E07A1F" stroke-width="2"/>
-    <path d="M47 78h26" stroke="#E07A1F" stroke-width="2" stroke-linecap="round"/>` },
-  mandu: { ink: '#4A3228', cheek: '#FFA3B8', ey: 66, my: 79, sp: 16, body: `
-    <path d="M12 86C12 50 34 30 60 30s48 20 48 56c0 15-18 20-48 20S12 101 12 86z" fill="#FFF9EF" stroke="#E6CBA8" stroke-width="3"/>
-    <path d="M44 36q4-14 10-3M56 31q4-15 8 0M66 33q6-11 10 3" fill="none" stroke="#E0BF93" stroke-width="3" stroke-linecap="round"/>
-    <path d="M24 92q36 10 72 0" fill="none" stroke="#F1DEC4" stroke-width="3" stroke-linecap="round"/>` },
-  horangi: { ink: '#3A2418', cheek: '#FF7F7F', ey: 60, my: 85, sp: 17, body: `
-    <circle cx="28" cy="36" r="14" fill="#FFA24C" stroke="#E07A1F" stroke-width="3"/><circle cx="28" cy="36" r="7" fill="#FFD9B0"/>
-    <circle cx="92" cy="36" r="14" fill="#FFA24C" stroke="#E07A1F" stroke-width="3"/><circle cx="92" cy="36" r="7" fill="#FFD9B0"/>
-    <circle cx="60" cy="66" r="42" fill="#FFA24C" stroke="#E07A1F" stroke-width="3"/>
-    <ellipse cx="60" cy="84" rx="22" ry="15" fill="#FFF3E4"/>
-    <path d="M53 26l3 12M60 24v13M67 26l-3 12M19 58l12 3M18 70h12M101 58l-12 3M102 70H90" stroke="#4A2B1A" stroke-width="4" stroke-linecap="round"/>
-    <path d="M55 74h10l-5 5z" fill="#4A2B1A" stroke="#4A2B1A" stroke-width="2" stroke-linejoin="round"/>` },
-  tokki: { ink: '#3B2E5A', cheek: '#FFA3C4', ey: 68, my: 83, sp: 17, body: `
-    <g transform="rotate(-10 44 30)"><ellipse cx="44" cy="28" rx="11" ry="26" fill="#EFE7FF" stroke="#A58EF0" stroke-width="3"/><ellipse cx="44" cy="30" rx="5" ry="17" fill="#FFB8CF"/></g>
-    <g transform="rotate(10 76 30)"><ellipse cx="76" cy="28" rx="11" ry="26" fill="#EFE7FF" stroke="#A58EF0" stroke-width="3"/><ellipse cx="76" cy="30" rx="5" ry="17" fill="#FFB8CF"/></g>
-    <ellipse cx="60" cy="72" rx="42" ry="36" fill="#F6F1FF" stroke="#A58EF0" stroke-width="3"/>
-    <ellipse cx="60" cy="77" rx="3.2" ry="2.3" fill="#FF8FB1"/>` },
-  byte: { ink: '#7CFFCB', cheek: '#FF8FB1', ey: 62, my: 76, sp: 15, screen: '#233447', body: `
-    <path d="M60 30V17" stroke="#3FA884" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="13" r="6" fill="#FFC23D" stroke="#D99A00" stroke-width="2"/>
-    <rect x="7" y="56" width="11" height="24" rx="5" fill="#3FA884"/><rect x="102" y="56" width="11" height="24" rx="5" fill="#3FA884"/>
-    <rect x="16" y="30" width="88" height="74" rx="24" fill="#C4F2E0" stroke="#3FA884" stroke-width="3"/>
-    <rect x="26" y="42" width="68" height="50" rx="16" fill="#233447"/>` }
-};
-
-Object.assign(MASCOT_ART, typeof CAST_ART === 'object' ? CAST_ART : {}, typeof BOO_ART === 'object' ? BOO_ART : {});
-/* ---- Cast: the ghost Boos ---- */
-{
-  Object.assign(MASCOT_ART, BOO_ART);   // the ghost Boos are the cast
-  MASCOT_ART.tavi = BOO_ART.nabi;
-  MASCOTS.tavi = Object.assign({}, MASCOTS.mandu, { name: 'Wisp', kind: 'boo', tagline: 'A pale little ghost friend', persona: 'Wisp, a pale, shy little ghost who whispers hints. Short, plain and encouraging.' });
-  Object.assign(MASCOTS.mandu, { name: 'Boo', kind: 'boo', tagline: 'Your friendly ghost guide',
-    persona: 'Boo, a friendly little ghost who haunts the learner until they can speak. Patient, encouraging, plain and short.' });
-}
+/* ---------- 3. Mascot art: Boo and his friends ---------- */
+const MASCOT_ART = { mandu: BOO_ART, ...window.FRIENDS };
+/* Characters from earlier versions that may still sit in saved data. */
+for (const [k, now] of Object.entries({ bora: 'tokki', dubu: 'gom', hodu: 'nabi', haneul: 'byte', jamal: 'nabi', saqr: 'horangi', fanous: 'byte', tamra: 'ori', churro: 'ori', oliva: 'tokki', axo: 'horangi', tuki: 'byte', tavi: 'gom' })) { MASCOTS[k] = MASCOTS[now]; MASCOT_ART[k] = MASCOT_ART[now]; }
 
 function mascotFace(mood, a) {
+  if (a.face) return a.face(mood);   // a friend draws its own face
   const { ink, cheek, ey, my, sp } = a, L = 60 - sp, R = 60 + sp, eyeBg = a.screen || '#fff';
   const cheeks = `<ellipse cx="${L - 9}" cy="${ey + 11}" rx="7.5" ry="4.6" fill="${cheek}" opacity=".7"/><ellipse cx="${R + 9}" cy="${ey + 11}" rx="7.5" ry="4.6" fill="${cheek}" opacity=".7"/><circle cx="${L - 11}" cy="${ey + 9.5}" r="1.4" fill="#fff" opacity=".8"/><circle cx="${R + 7}" cy="${ey + 9.5}" r="1.4" fill="#fff" opacity=".8"/>`;
   const hi = eyeBg === '#fff' ? '#fff' : eyeBg;
@@ -5950,14 +5691,14 @@ const RealTalk = {
    the `feedback` object when you pick.
    ===================================================================== */
 const STORY_CAST = {
-  voice_leo_04: { name: 'Leo (Energetic Teen)', short: 'Leo', pitch: 1.3, rate: 1, pick: 0,
-    look: { c: '#C4F0F6', d: '#2F9C95', ink: '#2B1D14' } },
-  voice_sophia_02: { name: 'Sophia (Sarcastic Barista)', short: 'Sophia', pitch: .9, rate: 1, pick: 1,
-    look: { c: '#FFE6D2', d: '#B9825A', ink: '#3A2416' } },
-  voice_hiro_01: { name: 'Grandpa Hiro (Wise/Calm)', short: 'Grandpa Hiro', pitch: .7, rate: 1, pick: 2,
-    look: { c: '#F3F1EA', d: '#7A7466', ink: '#2E2A22' } }
+  voice_leo_04: { name: 'Otto (Energetic Teen)', short: 'Otto', pitch: .92, rate: 1, pick: 0,
+    who: 'ori' },
+  voice_sophia_02: { name: 'Tabby (Sarcastic Barista)', short: 'Tabby', pitch: 1.05, rate: 1, pick: 1,
+    who: 'tokki' },
+  voice_hiro_01: { name: 'Grandpa Sheldon (Wise/Calm)', short: 'Grandpa Sheldon', pitch: .7, rate: 1, pick: 2,
+    who: 'sheldon' }
 };
-const VOICE_OF = { 'Leo (Energetic Teen)': 'voice_leo_04', 'Sophia (Sarcastic Barista)': 'voice_sophia_02', 'Grandpa Hiro (Wise/Calm)': 'voice_hiro_01' };
+const VOICE_OF = { 'Otto (Energetic Teen)': 'voice_leo_04', 'Tabby (Sarcastic Barista)': 'voice_sophia_02', 'Grandpa Sheldon (Wise/Calm)': 'voice_hiro_01' };
 /** Emotion → how the voice and the face change. */
 const EMOTION_TTS = {
   excited: { pitch: 1.12, rate: 1.06, volume: 1, face: 'cheer' },
@@ -5978,50 +5719,50 @@ const STORY_SC = (voice, emotion, speed, line, scene, choices, key, why) => ({
 const V_LEO = 'voice_leo_04', V_SOPH = 'voice_sophia_02', V_HIRO = 'voice_hiro_01';
 
 const ADV_STORIES = {
-  ko: { id: 'ko-midnight', title: 'Midnight in Seoul', blurb: 'You missed the last subway. Leo, Sophia and Grandpa Hiro are your only hope.', art: 'moon', scenes: [
+  ko: { id: 'ko-midnight', title: 'Midnight in Seoul', blurb: 'You missed the last subway. Otto, Tabby and Grandpa Sheldon are your only hope.', art: 'moon', scenes: [
     STORY_SC(V_LEO, 'panicked', 1.15, ['헐, 막차 끊겼어!', '[heol, mak-cha kkeun-kyeo-sseo] - Whoa, the last train’s gone!'], 'Seoul Station, 12:07 am. The gates slam shut. A teen in a hoodie stares at you in horror.',
       [['진짜? 어떡해?', '[jin-jja? eo-tteo-kae] - Really? What do we do?'], ['안녕히 주무세요.', '[an-nyeong-hi ju-mu-se-yo] - Good night (very polite)']], 1,
       ['Matching his panic in casual speech makes him your instant ally.', 'You wished him sweet dreams on a freezing platform. He looks betrayed.']),
-    STORY_SC(V_LEO, 'excited', 1.15, ['편의점 가자! 배고파 죽겠어.', '[pyeo-nui-jeom ga-ja! bae-go-pa juk-ge-sseo] - Let’s hit the convenience store! I’m starving.'], 'Leo is already jogging toward a glowing convenience-store sign.',
+    STORY_SC(V_LEO, 'excited', 1.15, ['편의점 가자! 배고파 죽겠어.', '[pyeo-nui-jeom ga-ja! bae-go-pa juk-ge-sseo] - Let’s hit the convenience store! I’m starving.'], 'Otto is already jogging toward a glowing convenience-store sign.',
       [['좋아, 가자!', '[jo-a, ga-ja] - Okay, let’s go!'], ['저는 배가 부릅니다.', '[jeo-neun bae-ga bu-reum-ni-da] - I am full (formal)']], 1,
-      ['Short and casual: exactly how friends agree to a plan.', 'Formal AND a buzzkill. Leo goes anyway, dragging you along.']),
+      ['Short and casual: exactly how friends agree to a plan.', 'Formal AND a buzzkill. Otto goes anyway, dragging you along.']),
     STORY_SC(V_SOPH, 'sarcastic', 1.0, ['또 막차 놓친 사람이네요.', '[tto mak-cha no-chin sa-ra-mi-ne-yo] - Another one who missed the last train, I see.'], 'The clerk doesn’t look up from her phone. She has seen this a thousand times.',
       [['네… 라면 하나 주세요.', '[ne… ra-myeon ha-na ju-se-yo] - Yeah… one ramyeon, please.'], ['야, 라면 줘.', '[ya, ra-myeon jwo] - Hey, gimme ramyeon.']], 1,
       ['Polite -요 with a stranger, and ramyeon is the official midnight cure.', 'Casual speech to a stranger at work. Her eyebrow says “try again”.']),
     STORY_SC(V_SOPH, 'sarcastic', 1.0, ['택시 승강장은 저쪽이에요.', '[taek-si seung-gang-jang-eun jeo-jjo-gi-e-yo] - The taxi stand is over there.'], 'She points at a sign outside that says 택시. Decode it to find your way home.',
       [['택시! 감사합니다.', '[taek-si! gam-sa-ham-ni-da] - Taxi! Thank you.'], ['버스요?', '[beo-seu-yo] - The bus?']], 1,
-      ['You decoded 택시 = taxi. Sophia almost smiles. Almost.', '택 is “taek”, not “beo”. Sophia sighs dramatically.']),
+      ['You decoded 택시 = taxi. Tabby almost smiles. Almost.', '택 is “taek”, not “beo”. Tabby sighs dramatically.']),
     STORY_SC(V_HIRO, 'warm', 0.85, ['어디로 모실까요?', '[eo-di-ro mo-sil-kka-yo] - Where may I take you?'], 'A grandpa taxi driver with kind eyes and a flask of barley tea.',
       [['홍대 가 주세요.', '[hong-dae ga ju-se-yo] - To Hongdae, please.'], ['홍대 줘.', '[hong-dae jwo] - Give me Hongdae.']], 1,
       ['“Place + 가 주세요” is the golden taxi phrase in Korea.', 'You can’t be handed a neighbourhood. And casual speech to an elder? Oof.']),
-    STORY_SC(V_HIRO, 'warm', 0.85, ['조심히 들어가요. 다음엔 막차 놓치지 마요.', '[jo-sim-hi deu-reo-ga-yo. da-eu-men mak-cha no-chi-ji ma-yo] - Get home safe. Don’t miss the last train next time.'], 'You’re home. Your phone buzzes: Leo texts “ㅋㅋㅋ 내일 또 놀자!” (lol let’s hang tomorrow!).',
+    STORY_SC(V_HIRO, 'warm', 0.85, ['조심히 들어가요. 다음엔 막차 놓치지 마요.', '[jo-sim-hi deu-reo-ga-yo. da-eu-men mak-cha no-chi-ji ma-yo] - Get home safe. Don’t miss the last train next time.'], 'You’re home. Your phone buzzes: Otto texts “ㅋㅋㅋ 내일 또 놀자!” (lol let’s hang tomorrow!).',
       [['감사합니다! 안녕히 가세요!', '[gam-sa-ham-ni-da! an-nyeong-hi ga-se-yo] - Thank you! Goodbye!'], ['잘 자!', '[jal ja] - Night! (casual)']], 1,
-      ['He’s driving away, so 안녕히 가세요 is perfect. Chapter complete!', 'Too casual for Grandpa Hiro. Save “잘 자” for Leo.'])
+      ['He’s driving away, so 안녕히 가세요 is perfect. Chapter complete!', 'Too casual for Grandpa Sheldon. Save “잘 자” for Otto.'])
   ] },
   es: { id: 'es-tacos', title: 'Mystery tacos in Mexico City', blurb: 'Midnight street food with a hyper teen, a sarcastic taquera and a wise old regular.', art: 'taco', scenes: [
-    STORY_SC(V_LEO, 'excited', 1.15, ['¡Güey, tienes que probar los tacos de aquí!', '[GWAY, TYEH-nehs keh proh-BAR lohs TAH-kohs deh ah-KEE] - Dude, you have to try the tacos here!'], 'Midnight in Mexico City. Leo drags you to a tiny stall with a spinning trompo of al pastor.',
+    STORY_SC(V_LEO, 'excited', 1.15, ['¡Güey, tienes que probar los tacos de aquí!', '[GWAY, TYEH-nehs keh proh-BAR lohs TAH-kohs deh ah-KEE] - Dude, you have to try the tacos here!'], 'Midnight in Mexico City. Otto drags you to a tiny stall with a spinning trompo of al pastor.',
       [['¡Órale, vamos!', '[OH-rah-leh, BAH-mohs] - Alright, let’s go!'], ['Prefiero cenar en un restaurante.', '[preh-FYEH-roh seh-NAR ehn oon rehs-tow-RAHN-teh] - I prefer to dine at a restaurant.']], 1,
-      ['“Órale” is pure Mexico: okay, let’s do this!', 'Leo gasps. Refusing street tacos in CDMX is basically a crime.']),
+      ['“Órale” is pure Mexico: okay, let’s do this!', 'Otto gasps. Refusing street tacos in CDMX is basically a crime.']),
     STORY_SC(V_SOPH, 'sarcastic', 1.0, ['¿Qué van a querer? Y no me digan “lo que sea”.', '[keh bahn ah keh-REHR? ee noh meh DEE-gahn loh keh SEH-ah] - What’ll it be? And don’t say “whatever”.'], 'The taquera wipes the counter, deeply unimpressed.',
       [['Dos de pastor, por favor.', '[dohs deh pahs-TOR, por fah-BOR] - Two al pastor, please.'], ['Lo que sea.', '[loh keh SEH-ah] - Whatever.']], 1,
       ['Number + “de” + filling is exactly how locals order tacos.', 'She literally just told you not to say that. Bold.']),
     STORY_SC(V_SOPH, 'sarcastic', 1.0, ['¿Con todo?', '[kohn TOH-doh] - With everything?'], 'She gestures at onion, cilantro, salsa and a suspicious bright-green sauce.',
       [['¡Con todo!', '[kohn TOH-doh] - With everything!'], ['¿Qué es “todo”? ¿El universo?', '[keh ehs TOH-doh? ehl oo-nee-BEHR-soh] - What’s “everything”? The universe?']], 1,
-      ['“Con todo” = onion, cilantro and salsa. The local default.', 'Sophia: “Sí, el universo. Cinco pesos extra.” Try again.']),
-    STORY_SC(V_LEO, 'panicked', 1.15, ['¡Aguas! ¡Esa salsa pica muchísimo!', '[AH-gwahs! EH-sah SAHL-sah PEE-kah moo-CHEE-see-moh] - Watch out! That salsa is super spicy!'], 'You reach for the green sauce. Leo grabs your arm. Decode what he means!',
+      ['“Con todo” = onion, cilantro and salsa. The local default.', 'Tabby: “Sí, el universo. Cinco pesos extra.” Try again.']),
+    STORY_SC(V_LEO, 'panicked', 1.15, ['¡Aguas! ¡Esa salsa pica muchísimo!', '[AH-gwahs! EH-sah SAHL-sah PEE-kah moo-CHEE-see-moh] - Watch out! That salsa is super spicy!'], 'You reach for the green sauce. Otto grabs your arm. Decode what he means!',
       [['¿Pica mucho? Mejor poquito.', '[PEE-kah MOO-choh? meh-HOR poh-KEE-toh] - Is it really spicy? Just a little, then.'], ['¿Agua? Sí, quiero agua.', '[AH-gwah? see, KYEH-roh AH-gwah] - Water? Yes, I want water.']], 1,
       ['“¡Aguas!” means “watch out!” in Mexico. You saved your tongue.', '“Aguas” here means watch out, not water. Your mouth is now on fire.']),
     STORY_SC(V_SOPH, 'sarcastic', 1.0, ['Son ochenta pesos, joven.', '[sohn oh-CHEHN-tah PEH-sohs, HOH-behn] - That’s eighty pesos, young one.'], 'She slides the bill across the counter. Time to pay.',
       [['Aquí tiene. ¡Estaban buenísimos!', '[ah-KEE TYEH-neh. ehs-TAH-bahn bweh-NEE-see-mohs] - Here you go. They were amazing!'], ['¿Ocho pesos? ¡Qué barato!', '[OH-choh PEH-sohs? keh bah-RAH-toh] - Eight pesos? So cheap!']], 1,
-      ['Paying plus praise? Sophia nods. That’s her version of a hug.', 'Ochenta is 80, ocho is 8. Nice try.']),
+      ['Paying plus praise? Tabby nods. That’s her version of a hug.', 'Ochenta is 80, ocho is 8. Nice try.']),
     STORY_SC(V_HIRO, 'warm', 0.85, ['Así se come en México, mijo. Despacito y con amigos.', '[ah-SEE seh KOH-meh ehn MEH-hee-koh, MEE-hoh. dehs-pah-SEE-toh ee kohn ah-MEE-gohs] - That’s how we eat in Mexico, kid. Slowly, with friends.'], 'An old man on the next stool raises his horchata to you.',
       [['¡Salud, señor!', '[sah-LOOD, seh-NYOR] - Cheers, sir!'], ['¿Qué onda, viejo?', '[keh OHN-dah, BYEH-hoh] - What’s up, old man?']], 1,
-      ['Respectful “señor” plus a toast. Chapter complete!', '“Viejo” to an elder you just met sounds rude. Leo winces.'])
+      ['Respectful “señor” plus a toast. Chapter complete!', '“Viejo” to an elder you just met sounds rude. Otto winces.'])
   ] },
   ar: { id: 'ar-souq', title: 'Lost in a Cairo souq', blurb: 'Haggle, decode signs and drink tea in Egyptian Arabic.', art: 'lantern', scenes: [
-    STORY_SC(V_LEO, 'excited', 1.15, ['يلا بينا! السوق ده تحفة!', '[YAL-la BEE-na! is-SOO’ da TOH-fa] - Let’s go! This market is awesome!'], 'Cairo at sunset. Leo, a hyper local teen, offers to show you around the old souq.',
+    STORY_SC(V_LEO, 'excited', 1.15, ['يلا بينا! السوق ده تحفة!', '[YAL-la BEE-na! is-SOO’ da TOH-fa] - Let’s go! This market is awesome!'], 'Cairo at sunset. Otto, a hyper local teen, offers to show you around the old souq.',
       [['يلا!', '[YAL-la] - Let’s go!'], ['لا أرغب في ذلك.', '[la AR-gha-bu fee DHA-lik] - I do not desire that.']], 1,
-      ['“يلا” is the most useful word in Arabic: let’s go, hurry, come on!', 'Textbook Fusha. Leo thinks you’re a robot tourist.']),
+      ['“يلا” is the most useful word in Arabic: let’s go, hurry, come on!', 'Textbook Fusha. Otto thinks you’re a robot tourist.']),
     STORY_SC(V_SOPH, 'sarcastic', 1.0, ['عايز إيه؟ بص بس، ببلاش.', '[AA-yiz EH? BUSS bass, bi-ba-LAASH] - What do you want? Looking is free.'], 'A shopkeeper with a bored stare guards a mountain of copper lanterns.',
       [['بكام ده؟', '[bi-KAAM da] - How much is this?'], ['كم ثمن هذا المصباح من فضلك؟', '[kam THA-man HAA-dha al-mis-BAAH min FAD-lik] - What is the price of this lamp, please?']], 1,
       ['“بكام” is THE Egyptian price question.', 'Fusha in a souq? She jokes the price just doubled.']),
@@ -6030,35 +5771,28 @@ const ADV_STORIES = {
       ['Haggling is expected. “كتير أوي” plus a counter-offer is the move.', 'You paid the joke price. She’s telling her friends tonight.']),
     STORY_SC(V_LEO, 'panicked', 1.15, ['اقرا اليافطة دي بسرعة!', '[I’-ra il-YAF-ta di bi-SUR-a] - Read that sign, quick!'], 'The alley splits in two. A sign above one path says: مخرج. Decode it!',
       [['مخرج! من هنا.', '[MAKH-rag! min HI-na] - Exit! This way.'], ['مطعم؟', '[MAT-am] - Restaurant?']], 1,
-      ['You decoded مخرج (makhrag) = exit. Leo is impressed.', 'مطعم is restaurant. You’re now standing in someone’s kitchen.']),
+      ['You decoded مخرج (makhrag) = exit. Otto is impressed.', 'مطعم is restaurant. You’re now standing in someone’s kitchen.']),
     STORY_SC(V_HIRO, 'warm', 0.85, ['اتفضل اقعد، اشرب شاي.', '[it-FAD-dal U’-ud, ISH-rab shaay] - Please sit, have some tea.'], 'Outside the souq, an old café owner pulls up a chair for you.',
       [['تسلم إيدك يا حاج.', '[TIS-lam EE-dak ya HAAGG] - Bless your hand, sir.'], ['مش عايز.', '[mish AA-yiz] - Don’t want it.']], 1,
-      ['“يا حاج” is a warm, respectful way to address an older man in Egypt.', 'Refusing an elder’s tea? Grandpa Hiro looks genuinely hurt.']),
-    STORY_SC(V_HIRO, 'warm', 0.85, ['نورتنا! تعالى تاني.', '[naw-WAR-ti-na! TA-a-la TAA-ni] - You lit up our place! Come again.'], 'The sun sets behind the minarets. Leo is already planning tomorrow.',
+      ['“يا حاج” is a warm, respectful way to address an older man in Egypt.', 'Refusing an elder’s tea? Grandpa Sheldon looks genuinely hurt.']),
+    STORY_SC(V_HIRO, 'warm', 0.85, ['نورتنا! تعالى تاني.', '[naw-WAR-ti-na! TA-a-la TAA-ni] - You lit up our place! Come again.'], 'The sun sets behind the minarets. Otto is already planning tomorrow.',
       [['ده نورك! إن شاء الله.', '[da NOO-rak! in shaa’ AL-laah] - That’s your light! God willing.'], ['أنا مش لمبة.', '[A-na mish LAM-ba] - I’m not a lightbulb.']], 1,
-      ['“ده نورك” is the perfect polite comeback. Chapter complete!', '“You lit up the place” is a compliment, not about lamps. Leo is crying laughing.'])
+      ['“ده نورك” is the perfect polite comeback. Chapter complete!', '“You lit up the place” is a compliment, not about lamps. Otto is crying laughing.'])
   ] }
 };
 /* =====================================================================
    SPEAKABOO — STORY ADVENTURE + LETTER EXPLORER
    Interactive fiction with three very different characters (each with
    their own voice, emotion and speed), and an alphabet "intuition" game
-   where Grandpa Hiro shows letters living inside real words.
+   where Grandpa Sheldon shows letters living inside real words.
    Scenes always flow through one JSON shape (see 3j-adventure-data.js),
    whether scripted or written live by the AI.
    ===================================================================== */
 const ADV_MODES = ['LETTER_EXPLORER', 'STORY_ADVENTURE'], ADV_EMOS = Object.keys(EMOTION_TTS), ADV_SPEEDS = [.85, 1, 1.15];
 
-/* ---------- The three characters: Boo-style ghosts with their own props ---------- */
-function charArt(voice) {
-  const c = STORY_CAST[voice] || STORY_CAST.voice_leo_04, o = c.look;
-  let extra = '';
-  if (voice === 'voice_leo_04') extra = `<path d="M33 31q27-24 54 0q-27-8-54 0z" fill="#FF6B6B" stroke="#C94040" stroke-width="2.6" stroke-linejoin="round"/><path d="M35 30q-14-2-20 6q10 3 21-2z" fill="#FF6B6B" stroke="#C94040" stroke-width="2.4" stroke-linejoin="round"/><circle cx="60" cy="20" r="3" fill="#C94040"/>`;
-  if (voice === 'voice_sophia_02') extra = `<circle cx="60" cy="13" r="9" fill="#8B5A3C" stroke="#5E3B24" stroke-width="2.5"/><path d="M50 18q10 6 20 0" stroke="#5E3B24" stroke-width="2.5" fill="none"/><g transform="translate(106 60)"><rect x="-7" y="-4" width="13" height="14" rx="3" fill="#fff" stroke="#5E3B24" stroke-width="2.2"/><path d="M6 0q6 0 6 4.5T6 9" fill="none" stroke="#5E3B24" stroke-width="2.2"/><path d="M-3-8q3-3 0-6M2-8q3-3 0-6" stroke="#B9825A" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`;
-  if (voice === 'voice_hiro_01') extra = `<g fill="none" stroke="#5B544A" stroke-width="2.4"><circle cx="44" cy="56" r="10.5"/><circle cx="76" cy="56" r="10.5"/><path d="M54.5 55q5.5-4 11 0"/></g><path d="M34 42q8-6 16-1M70 41q8-5 16 1" stroke="#fff" stroke-width="4.5" stroke-linecap="round" fill="none"/><path d="M34 42q8-6 16-1M70 41q8-5 16 1" stroke="#9A9284" stroke-width="1.2" stroke-linecap="round" fill="none"/><path d="M50 65q5-4 10-1q5-3 10 1q-5 3-10 1q-5 2-10-1z" fill="#fff" stroke="#9A9284" stroke-width="1.5"/>`;
-  return { ink: o.ink, cheek: '#FFAA98', ey: 56, my: 70, sp: 16, c: o.c, d: o.d, body: booBody({ c: o.c, d: o.d, sw: 3.2 }), extra };
-}
-function charSVG(voice, mood = 'happy') { const a = charArt(voice); return `<svg viewBox="-4 -6 128 126" role="img" aria-label="${esc(STORY_CAST[voice]?.short || 'Character')}, ${mood}"><ellipse cx="60" cy="112" rx="34" ry="5" fill="#33223F" opacity=".1"/>${a.body}${mascotFace(mood, a)}${a.extra}</svg>`; }
+/* ---------- The three story characters: Otto, Tabby and Grandpa Sheldon ---------- */
+const charArt = voice => MASCOT_ART[(STORY_CAST[voice] || STORY_CAST.voice_leo_04).who];
+function charSVG(voice, mood = 'happy') { const a = charArt(voice); return `<svg viewBox="-4 -6 128 126" role="img" aria-label="${esc(STORY_CAST[voice]?.short || 'Character')}, ${mood}"><ellipse cx="60" cy="112" rx="34" ry="5" fill="#33223F" opacity=".1"/>${a.body}${mascotFace(mood, a)}</svg>`; }
 function paintChar(el, voice, mood = 'happy') {
   if (!el) return; [...el.classList].filter(k => k.startsWith('m-')).forEach(k => el.classList.remove(k));
   el.classList.add('mascot', 'm-' + mood); el.innerHTML = charSVG(voice, mood);
@@ -6076,11 +5810,11 @@ function advRules(mode) {
   return `You are the Story Adventure and Letter Explorer engine inside GabBoo, a language app. Language being learned: ${c.name}${c.code === 'ar' ? ' (use Egyptian Arabic for dialogue)' : ''}. Learner: beginner, English speaker.
 Focus on natural expressions, alphabet intuition and rich character dynamics.
 DUAL-LANGUAGE PHONETICS: for every phrase give the ${c.name} script AND an English phonetic/literal guide in the form "[pho-ne-tic] - meaning".
-VOICE & EMOTION: tag every line with a character and TTS data. Characters: "Leo (Energetic Teen)" voice_leo_04, fast-talking, heavy slang, speed 1.15; "Sophia (Sarcastic Barista)" voice_sophia_02, slow, dry, sarcastic native idioms, speed 1.0; "Grandpa Hiro (Wise/Calm)" voice_hiro_01, calm and warm, speed 0.85.
+VOICE & EMOTION: tag every line with a character and TTS data. Characters: "Otto (Energetic Teen)" voice_leo_04, fast-talking, heavy slang, speed 1.15; "Tabby (Sarcastic Barista)" voice_sophia_02, slow, dry, sarcastic native idioms, speed 1.0; "Grandpa Sheldon (Wise/Calm)" voice_hiro_01, calm and warm, speed 0.85.
 STORY_ADVENTURE: an ongoing interactive fiction scene. Progress depends on choosing the right contextual expression or decoding a piece of text. Give exactly 2 user_choices (one right, one that backfires funnily).
 LETTER_EXPLORER: pair target letters with an English guide tied to them, inside a real short word.
 Respond ONLY with one JSON object, no markdown, exactly:
-{"current_mode":"${mode}","character_engine":{"speaker_name":"Leo (Energetic Teen)|Sophia (Sarcastic Barista)|Grandpa Hiro (Wise/Calm)","tts_voice_id":"voice_leo_04|voice_sophia_02|voice_hiro_01","tts_modifiers":{"emotion":"excited|sarcastic|warm|whisper|panicked","speed":0.85|1.0|1.15}},"display_text":{"primary_target_language":"","secondary_english_subtext":"[phonetic] - meaning"},"story_state":{"scene_description":"","user_choices":[{"choice_id":1,"ui_button_text":"","english_translation":"[phonetic] - meaning"},{"choice_id":2,"ui_button_text":"","english_translation":""}]},"feedback":{"is_correct":true|false,"system_explanation":"one sentence about the learner's LAST choice; empty on the first scene"}}`;
+{"current_mode":"${mode}","character_engine":{"speaker_name":"Otto (Energetic Teen)|Tabby (Sarcastic Barista)|Grandpa Sheldon (Wise/Calm)","tts_voice_id":"voice_leo_04|voice_sophia_02|voice_hiro_01","tts_modifiers":{"emotion":"excited|sarcastic|warm|whisper|panicked","speed":0.85|1.0|1.15}},"display_text":{"primary_target_language":"","secondary_english_subtext":"[phonetic] - meaning"},"story_state":{"scene_description":"","user_choices":[{"choice_id":1,"ui_button_text":"","english_translation":"[phonetic] - meaning"},{"choice_id":2,"ui_button_text":"","english_translation":""}]},"feedback":{"is_correct":true|false,"system_explanation":"one sentence about the learner's LAST choice; empty on the first scene"}}`;
 }
 function advClean(j, mode) {
   const s = v => (typeof v === 'string' ? v : '').slice(0, 300).trim(), o = j && typeof j === 'object' ? j : {};
@@ -6129,7 +5863,7 @@ function explorerScenes() {
         current_mode: 'LETTER_EXPLORER',
         character_engine: { speaker_name: STORY_CAST.voice_hiro_01.name, tts_voice_id: 'voice_hiro_01', tts_modifiers: { emotion: 'warm', speed: .85 } },
         display_text: { primary_target_language: show.t, secondary_english_subtext: guide(show) },
-        story_state: { scene_description: `Grandpa Hiro circles ${l.g} in this word. It sounds like “${l.r}”. Which other word hides ${l.g}?`,
+        story_state: { scene_description: `Grandpa Sheldon circles ${l.g} in this word. It sounds like “${l.r}”. Which other word hides ${l.g}?`,
           user_choices: choices.map((w, i) => ({ choice_id: i + 1, ui_button_text: w.t, english_translation: guide(w) })) },
         feedback: { is_correct: false, system_explanation: '' },
         _key: choices.indexOf(right) + 1, _letter: l, _say: show.t,
@@ -6237,7 +5971,7 @@ const Adventure = {
     const body = $('#adv-body'); body.innerHTML = `<div class="rt-end"><div class="adv-char big" id="adv-char"></div><p class="adv-narr">Writing your bonus chapter…</p></div>`;
     paintChar($('#adv-char'), 'voice_sophia_02', 'think');
     try {
-      this.turns = [{ role: 'user', content: `Start a NEW short chapter (4 scenes) continuing "${this.story.title}" with Leo, Sophia and Grandpa Hiro. Give scene 1 now.` }];
+      this.turns = [{ role: 'user', content: `Start a NEW short chapter (4 scenes) continuing "${this.story.title}" with Otto, Tabby and Grandpa Sheldon. Give scene 1 now.` }];
       const first = advClean(await advAsk('STORY_ADVENTURE', this.turns), 'STORY_ADVENTURE');
       if (!first.story_state.user_choices.length || !first.display_text.primary_target_language) throw new Error('empty');
       Object.assign(this, { ai: true, scenes: [first], i: 0, wins: 0, aiLeft: 3 }); this.show();
@@ -6777,7 +6511,7 @@ function loadScriptFont(code) {
 function setLang(code) {
   closeSheet(); if (P().lang === code) return;
   P().lang = code; Store.save(); applyLang(); renderChrome(); showTab(UI.tab);
-  Mascot.set('cheer', ({ ar: 'مرحبا! Arabic mode. Right to left, here we go.', es: '¡Hola! Spanish mode on. ¡Vamos!', ko: '안녕하세요! Korean mode on.', fr: 'Bonjour ! French mode on.', de: 'Hallo! German mode on.', ja: 'こんにちは！ Japanese mode on.', zh: '你好！ Chinese mode on.', en: 'Hello! English mode on.' })[code]); toast(`Meet the ${COURSES[code].name} crew: ${CULTURE_CAST[code].map(k => MASCOTS[k].name).join(', ')}`);
+  Mascot.set('cheer', ({ ar: 'مرحبا! Arabic mode. Right to left, here we go.', es: '¡Hola! Spanish mode on. ¡Vamos!', ko: '안녕하세요! Korean mode on.', fr: 'Bonjour ! French mode on.', de: 'Hallo! German mode on.', ja: 'こんにちは！ Japanese mode on.', zh: '你好！ Chinese mode on.', en: 'Hello! English mode on.' })[code]); 
 }
 function statsHTML(p) {
   const live = p.lastDay === dayKey(), h = Hearts.left(p);
@@ -7008,7 +6742,7 @@ const allSentences = () => { const c = course(), q = QPOOL.on || (typeof Runner 
 const unitsUpTo = u => unitList(course(), u.track).slice(0, u.index + 1);
 /** A cast member other than the learner's own tutor, so lessons feel like meeting people. */
 /** Characters from the language’s own culture (never the learner’s chosen tutor). */
-const courseCast = () => (CULTURE_CAST[P().lang] || MASCOT_ORDER).filter(k => k !== P().mascot);
+const courseCast = () => FRIEND_CAST.filter(k => k !== P().mascot);
 function castMember(seed = Math.random()) { const others = courseCast(); return others[Math.floor(seed * others.length) % others.length]; }
 
 /** Friendly, varied question wording. */
@@ -8027,7 +7761,7 @@ function renderProfile() {
   const saveAI = () => { Tutor.pickBrain(); Store.save(); renderProfile(); };
   $('#ai-provider').onchange = e => { ai.provider = e.target.value; saveAI(); };
   $('#ai-studio') && ($('#ai-studio').onchange = e => { ai.studio = e.target.value === 'on'; Studio.failed = 0; saveAI(); });
-  $('#voice-test') && ($('#voice-test').onclick = async () => { const l = { ko: ['안녕! 나는 레오야!', '어서 오세요.', '천천히 하세요.'], ar: ['أهلا! أنا ليو!', 'أهلا وسهلا.', 'على مهلك يا ابني.'], es: ['¡Hola! ¡Soy Leo!', 'Bienvenido.', 'Tranquilo, hijo.'], en: ['Hello! I’m Leo!', 'Welcome.', 'Take it easy.'] }[c.code] || c.units.flatMap(u => u.sentences || []).slice(0, 3).map(x => x.t); await Voice.speakThen(l[0], c.tts, .95, { id: 'voice_leo_04', emotion: 'excited' }); await Voice.speakThen(l[1], c.tts, .95, { id: 'voice_sophia_02', emotion: 'sarcastic' }); await Voice.speakThen(l[2], c.tts, .9, { id: 'voice_hiro_01', emotion: 'warm' }); });
+  $('#voice-test') && ($('#voice-test').onclick = async () => { const l = { ko: ['안녕! 나는 오토야!', '어서 오세요.', '천천히 하세요.'], ar: ['أهلا! أنا أوتو!', 'أهلا وسهلا.', 'على مهلك يا ابني.'], es: ['¡Hola! ¡Soy Otto!', 'Bienvenido.', 'Tranquilo, hijo.'], en: ['Hello! I’m Otto!', 'Welcome.', 'Take it easy.'] }[c.code] || c.units.flatMap(u => u.sentences || []).slice(0, 3).map(x => x.t); await Voice.speakThen(l[0], c.tts, .95, { id: 'voice_leo_04', emotion: 'excited' }); await Voice.speakThen(l[1], c.tts, .95, { id: 'voice_sophia_02', emotion: 'sarcastic' }); await Voice.speakThen(l[2], c.tts, .9, { id: 'voice_hiro_01', emotion: 'warm' }); });
   $('#script-mode') && ($('#script-mode').onchange = e => { p.scriptMode = e.target.value; Store.save(); applyScriptMode(); toast(e.target.value === 'script' ? 'Script first' : e.target.value === 'sound' ? 'Sounds first' : 'Automatic'); });
   $('#ai-key').onchange = e => { ai.geminiKey = e.target.value.trim(); saveAI(); };
   $('#ai-model').onchange = e => { ai.geminiModel = e.target.value.trim() || 'gemini-2.5-flash'; Store.save(); };
@@ -8175,9 +7909,7 @@ Object.assign(BUDDY_LINES, {
   streak: ['{n} in a row!', '{n} correct in a row!'],
   reveal: ['Say it after me:', 'Repeat after me:']
 });
-Object.values(MASCOTS).forEach(m => Object.assign(m, {
-  praise: ['Perfect!', 'Great!', 'Nice one!', 'Well said!'],
-  oops: ['Not quite. Try “{right}”.', 'Close. It’s “{right}”.'],
+Object.values(MASCOTS).forEach(m => Object.assign(m, {   // each friend keeps their own short praise
   roman: ['Right! In the script: “{right}”.'],
   mishear: ['I heard “{heard}”. Try “{right}” ({rom}).'],
   help: ['Try: “{right}” ({rom}).']
@@ -8495,34 +8227,34 @@ function markNav(t) { $$('#bnav .bn').forEach(b => { if (b.dataset.tab === t || 
   const _st2 = showTab; showTab = function (t, ...r) { const out = _st2.call(this, t, ...r); markNav(t); return out; };
 }
 /* =====================================================================
-   THE BOO CREW: friends along the journey. Each has a name, a personality and a job,
+   BOO'S FRIENDS along the journey. Each has a name, a personality and a job,
    talks to the learner, cheers streaks and droops when you slip.
    ===================================================================== */
 const CREW = {
-  nabi: { name: 'Mimi', role: 'Word Whisperer', does: 'I teach you new words, gently.', hi: 'Let’s meet a new word, gently.',
-    good: ['Lovely! You remembered.', 'Yes! You’ve got it.', 'So good, I’m glowing.'], streak: ['{n} in a row! I’m so proud.', '{n} straight. You’re glowing!'],
-    sad: ['Oh… that’s okay. Try again soon.', 'Aww, it was “{right}”.', 'No worries, words take time.'], down: ['I believe in you. Deep breath.', 'We’ll learn it together.'],
-    chat: ['I collect words like flowers.', 'Say each word out loud. It helps.', 'Tiny steps still count.'] },
-  horangi: { name: 'Zap', role: 'Speaking Coach', does: 'I make you speak out loud!', hi: 'Time to SPEAK! Loud and proud!',
-    good: ['BOOM! Perfect!', 'YES! That was electric!', 'Spook-tacular!'], streak: ['{n} STRAIGHT! Unstoppable!', '{n} in a row! I can’t stop cheering!'],
-    sad: ['Ouch! Shake it off!', 'Not yet! Louder next time.', 'Argh! It was “{right}”.'], down: ['My sparks are fading…', 'Don’t give up, I’m here!'],
-    chat: ['Speaking is a superpower!', 'Open your mouth wide. Be brave!', 'Practice makes thunder.'] },
-  byte: { name: 'Blip', role: 'Sentence Builder', does: 'I help you build sentences.', hi: 'Let’s build it, piece by piece.',
-    good: ['Correct. Sentence complete.', 'Logic confirmed. Nice.', 'Processing… perfect.'], streak: ['{n} correct in sequence. Impressive.', 'Streak: {n}. Calculating joy.'],
-    sad: ['Error. Check the word order.', 'Hmm. The answer is “{right}”.', 'Recalculating… try again.'], down: ['My circuits feel heavy…', 'Let’s fix it, step by step.'],
-    chat: ['Every sentence is a puzzle.', 'Order matters. Always.', 'Beep. You are doing well.'] },
-  tokki: { name: 'Peeka', role: 'Quiz Master', does: 'I quiz you. No pressure. Maybe.', hi: 'Quick quiz. No pressure. Maybe.',
-    good: ['Fine. That was good.', 'Correct. I’m only slightly impressed.', 'Not bad at all.'], streak: ['{n} in a row? Suspicious.', '{n} straight. Show-off.'],
-    sad: ['Oof. Bold guess.', 'Wrong. But brave. It’s “{right}”.', 'Almost. Not really.'], down: ['My ears just drooped.', 'Ugh… we’ll get the next one.'],
-    chat: ['I only pretend not to care.', 'Quizzes are secretly fun.', 'Try not to overthink it.'] },
-  gom: { name: 'Snooze', role: 'Story Listener', does: 'We read and listen together.', hi: 'Shhh… listen and read with me.',
-    good: ['Mmm… nice work.', 'Yes… so peaceful.', 'Well done… yawn.'], streak: ['{n} in a row… I’m awake!', 'Wow… {n}. I can’t sleep!'],
-    sad: ['Oh… that’s alright.', 'Mmm… it was “{right}”.', 'Sleepy sigh… try again.'], down: ['I feel a bit sad too…', 'Let’s rest and try again.'],
-    chat: ['Stories help words stick.', 'I read until I fall asleep.', 'Listen closely. Slowly.'] },
-  ori: { name: 'Pop', role: 'Pop Quiz Pal', does: 'I make it fun and bouncy!', hi: 'Hooray, let’s play!',
-    good: ['POP! Correct!', 'Yay! Bounce time!', 'So good!'], streak: ['{n} in a row! POP POP!', '{n} straight! Yay!'],
-    sad: ['Aw, pop! It’s “{right}”.', 'Oopsie! Try again!', 'Bounce back!'], down: ['Aww… my bubble deflated.', 'Next one will pop, promise!'],
-    chat: ['I bounce when you win!', 'Games make memory stronger.', 'Pop pop pop!'] },
+  nabi: { name: 'Ellie', role: 'Word Keeper', does: 'I help you remember words.', hi: 'Come, dear. A new word.',
+    good: ['Lovely! You remembered.', 'Yes! You’ve got it.', 'Well done, dear.'], streak: ['{n} in a row! I’m so proud.'],
+    sad: ['Oh… that’s okay. Try again soon.', 'Never mind, dear. It’s “{right}”.'], down: ['I believe in you. Deep breath.', 'We’ll learn it together.'],
+    chat: ['I never forget a word.', 'Have you eaten today?', 'Say each word out loud. It helps.'] },
+  horangi: { name: 'Snappy', role: 'Speaking Partner', does: 'We practise speaking together.', hi: 'O-okay. Let’s say it together.',
+    good: ['You said it! So brave.', 'Yes! That was clear.', 'That was perfect.'], streak: ['{n} in a row! So brave!'],
+    sad: ['It’s okay. I get nervous too.', 'Not yet. It’s “{right}”.'], down: ['I’m still here with you.', 'Slowly. We can do it.'],
+    chat: ['I say every line three times.', 'Being nervous is okay.', 'Open your mouth wide.'] },
+  byte: { name: 'Chirpy', role: 'Sentence Stitcher', does: 'I stitch words into sentences.', hi: 'Let’s stitch a sentence!',
+    good: ['All stitched up!', 'Yes! Every word fits.', 'Neat work!'], streak: ['{n} in a row! I’ll tell everyone!'],
+    sad: ['Check the word order.', 'Nearly! It’s “{right}”.'], down: ['One stitch at a time.', 'Let’s fix it, step by step.'],
+    chat: ['Guess what I just heard!', 'Every sentence is a puzzle.', 'Order matters. Always.'] },
+  tokki: { name: 'Tabby', role: 'Quiz Master', does: 'I test what you know.', hi: 'Show me what you know.',
+    good: ['Hm. Not bad.', 'Correct.', 'Fine. That was good.'], streak: ['{n} in a row! Hm. Impressive.'],
+    sad: ['No. It’s “{right}”.', 'Try again. I’ll wait.'], down: ['Everyone slips. Even me.', 'Take your time.'],
+    chat: ['I’m not smiling. You are.', 'I only pretend not to care.', 'Try not to overthink it.'] },
+  gom: { name: 'Shelly', role: 'Listening Friend', does: 'We listen and read slowly.', hi: 'No rush… listen with me.',
+    good: ['Nice and calm.', 'Yes… well heard.', 'Well done!'], streak: ['{n} in a row! Nice and steady.'],
+    sad: ['That’s alright. Listen again.', 'Slowly… it’s “{right}”.'], down: ['Breathe. Then try again.', 'No rush at all.'],
+    chat: ['Slow is fine.', 'Stories help words stick.', 'Listen closely. Slowly.'] },
+  ori: { name: 'Otto', role: 'Games Champion', does: 'I run the games and races.', hi: 'Ready? Let’s play!',
+    good: ['Yes! Great point!', 'You win this one!', 'So good!'], streak: ['{n} in a row! Keep going!'],
+    sad: ['So close! It’s “{right}”.', 'Again! You nearly had it!'], down: ['I lose a lot too. Come on!', 'The next one is yours!'],
+    chat: ['I made this medal myself.', 'Games make memory stronger.', 'Race you to the next one!'] },
   mandu: { name: 'Boo', role: 'Your Guide', does: 'I haunt you until you can speak.', hi: 'I’ll haunt you until you can speak.',
     good: ['Spook-tacular!', 'Boo-tiful!', 'Well said!'], streak: ['{n} in a row! Eek, impressive!', '{n} straight! You’re haunting this!'],
     sad: ['Eek! Not quite. It’s “{right}”.', 'Oh no… try again.', 'Don’t be scared, try again.'], down: ['Oh no… don’t worry.', 'Even ghosts mess up.'],
@@ -8583,14 +8315,15 @@ Object.assign(Sfx, {
 
 /* ---- costumes: unlock with level ---- */
 const COSTUME_LEVEL = { partyhat: 1, shades: 2, flowercrown: 3, witch: 4, headphones: 5, beanie: 7, pumpkin: 9, crown: 11, grad: 14, halo: 18 };
-WARDROBE.push({ id: 'witch', name: 'Witch hat', at: 99 }, { id: 'pumpkin', name: 'Pumpkin hat', at: 99 });
+WARDROBE.push({ id: 'witch', name: 'Straw hat', at: 99 }, { id: 'pumpkin', name: 'Chef hat', at: 99 });
 {
   const _ws = wearSVG;
   wearSVG = function (id, a) {
-    if (id === 'witch') return `<path d="M20 36Q60 46 100 36 94 28 80 26 76 4 62 -12 56 10 44 26 28 28z" fill="#6B3FA0" stroke="#3E1E66" stroke-width="2.5" stroke-linejoin="round"/><path d="M42 26Q60 32 80 26" stroke="#FFC23D" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="56" y="22" width="9" height="9" rx="2" fill="#FFC23D" stroke="#B8860B" stroke-width="1.5"/>`;
-    if (id === 'pumpkin') return `<path d="M60 30c-22 0-32 10-32 22 0 4 10 6 32 6s32-2 32-6C92 40 82 30 60 30z" fill="#FF8A1F" stroke="#B3500A" stroke-width="2.5"/><path d="M60 30c-6 4-6 26 0 28M60 30c6 4 6 26 0 28" fill="none" stroke="#B3500A" stroke-width="2"/><path d="M60 30q0-8 8-10" stroke="#3E8E3E" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    if (id === 'witch') return `<ellipse cx="60" cy="30" rx="47" ry="9" fill="#F3CE7C" stroke="#A9762A" stroke-width="2.5"/><path d="M35 28Q36 4 60 4t25 24q-25 8-50 0z" fill="#F8DC97" stroke="#A9762A" stroke-width="2.5" stroke-linejoin="round"/><path d="M34.500 22q25.500 8 51 0l.5 6.500q-26 8-52 0z" fill="#8C6BC4" stroke="#5B3F86" stroke-width="2"/>`;
+    if (id === 'pumpkin') return `<path d="M38 30V20C24 20 22 4 36 2 40-8 54-10 60-4c6-6 20-4 24 6 14 2 12 18-2 18v10z" fill="#fff" stroke="#A79C90" stroke-width="2.5" stroke-linejoin="round"/><path d="M38 23q22 6 44 0v8q-22 6-44 0z" fill="#F58A2C" stroke="#C0560F" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 17v-8M60 18V7M70 17v-8" stroke="#D8CFC4" stroke-width="2.5" stroke-linecap="round"/>`;
     return _ws(id, a);
   };
+  const _w2 = wearSVG; wearSVG = (id, a) => a && a.wear ? a.wear(id, _w2(id, { ey: 56, sp: 16 })) : _w2(id, a);   // each friend's head has its own hat spot
 }
 const costumeUnlocked = (p, id) => levelFor(p.xp) >= (COSTUME_LEVEL[id] || 1);
 function syncCostumes(p) { p.wardrobe = WARDROBE.filter(w => costumeUnlocked(p, w.id)).map(w => w.id); if (p.wear && !costumeUnlocked(p, p.wear)) p.wear = null; }
@@ -8625,7 +8358,7 @@ renderProfile = function () {
   const sm = p.scriptMode || 'auto';
   $('#tab-profile').innerHTML = `<div class="pad me2">
     <section class="me-hero"><div class="me-ghost" data-mascot-live></div><div class="me-who"><h1>${esc(p.name)}</h1><p>Level ${lvl} · ${p.xp} XP</p><p>${learnedWords(p, c.code).length} words · ${(p.stats && p.stats.spoken) || 0} said out loud</p><button class="btn primary sm" data-share>Share my progress</button></div></section>
-    <section class="me-sec"><h2>Your Boo</h2><div class="pick-row">${MASCOT_ORDER.map(k => `<button class="pk ${k === p.mascot ? 'on' : ''}" data-me-m="${k}" aria-label="${esc(MASCOTS[k].name)}"><span>${ghostAvatar(k, k === p.mascot ? p.wear : '')}</span><small>${esc(MASCOTS[k].name)}</small></button>`).join('')}</div>
+    <section class="me-sec"><h2>Your buddy</h2><div class="pick-row">${MASCOT_ORDER.map(k => `<button class="pk ${k === p.mascot ? 'on' : ''}" data-me-m="${k}" aria-label="${esc(MASCOTS[k].name)}"><span>${ghostAvatar(k, k === p.mascot ? p.wear : '')}</span><small>${esc(MASCOTS[k].name)}</small></button>`).join('')}</div>
       <h3 class="me-sub">Costumes</h3><p class="hint">${nextC ? `Next: ${esc(nextC.name)} at level ${COSTUME_LEVEL[nextC.id]}` : 'You unlocked them all!'}</p>
       <div class="costumes"><button class="cos ${!p.wear ? 'on' : ''}" data-wear=""><span>${ghostAvatar(p.mascot, '')}</span><small>None</small></button>
       ${WARDROBE.slice().sort((a, b) => COSTUME_LEVEL[a.id] - COSTUME_LEVEL[b.id]).map(w => { const ok = costumeUnlocked(p, w.id); return `<button class="cos ${p.wear === w.id ? 'on' : ''} ${ok ? '' : 'locked'}" ${ok ? `data-wear="${w.id}"` : 'disabled'}><span>${ghostAvatar(p.mascot, ok ? w.id : '')}</span><small>${ok ? esc(w.name) : 'Level ' + COSTUME_LEVEL[w.id]}</small></button>`; }).join('')}</div></section>
@@ -8997,19 +8730,19 @@ function bootApp() {
    native speaker picks (감사합니다 to a clerk, 고마워요 to a friend…).
    word → [place, role, caption, who speaks ('you' default | 'them')]
    Places: street · shop · cafe · home · school
-   Roles:  friend (Leo) · clerk (Sophia) · elder (Grandpa Hiro) · teacher (Grandpa Hiro) · local (a local Boo)
+   Roles:  friend (Otto) · clerk (Tabby) · elder (Grandpa Sheldon) · teacher (Grandpa Sheldon) · local (Ellie)
    ===================================================================== */
 const SCENE_CTX = {
   ko: {
-    '안녕하세요': ['street', 'elder', 'You run into Grandpa Hiro on the street.'],
+    '안녕하세요': ['street', 'elder', 'You run into Grandpa Sheldon on the street.'],
     '감사합니다': ['shop', 'clerk', 'The clerk hands you your change.'],
-    '고마워요': ['cafe', 'friend', 'Leo saved you a seat.'],
-    '죄송합니다': ['street', 'elder', 'Oops! You bumped into Grandpa Hiro.'],
-    '미안해요': ['cafe', 'friend', 'You’re 10 minutes late to meet Leo.'],
+    '고마워요': ['cafe', 'friend', 'Otto saved you a seat.'],
+    '죄송합니다': ['street', 'elder', 'Oops! You bumped into Grandpa Sheldon.'],
+    '미안해요': ['cafe', 'friend', 'You’re 10 minutes late to meet Otto.'],
     '아니요': ['shop', 'clerk', '“Do you need a bag?” You don’t.'],
-    '괜찮아요': ['cafe', 'friend', 'Leo spilled a little water. No big deal.'],
+    '괜찮아요': ['cafe', 'friend', 'Otto spilled a little water. No big deal.'],
     '만나서 반가워요': ['school', 'local', 'First day. You meet a new classmate.'],
-    '안녕히 가세요': ['home', 'elder', 'Grandpa Hiro is leaving your home.'],
+    '안녕히 가세요': ['home', 'elder', 'Grandpa Sheldon is leaving your home.'],
     '안녕히 계세요': ['shop', 'clerk', 'You’re leaving the shop. The clerk stays.'],
     '저': ['school', 'teacher', 'Introducing yourself to the teacher.'],
     '제': ['school', 'teacher', 'Telling the teacher your name.'],
@@ -9017,7 +8750,7 @@ const SCENE_CTX = {
     '이거': ['shop', 'clerk', 'You point at the bag right in front of you.'],
     '그거': ['shop', 'clerk', 'You point at the thing the clerk is holding.'],
     '저거': ['shop', 'clerk', 'You point at a hat way across the shop.'],
-    '뭐': ['street', 'friend', 'Leo shows you something very strange.'],
+    '뭐': ['street', 'friend', 'Otto shows you something very strange.'],
     '주세요': ['cafe', 'clerk', 'Ordering at the counter.'],
     '아니에요': ['shop', 'clerk', '“Is this your umbrella?” It isn’t.'],
     '얼마': ['shop', 'clerk', 'You hold up a T-shirt. No price tag.'],
@@ -9027,195 +8760,195 @@ const SCENE_CTX = {
     '맛있어요': ['cafe', 'friend', 'First sip of the latte.'],
     '포장': ['cafe', 'clerk', '“For here or to go?” To go!'],
     '여기서': ['cafe', 'clerk', '“For here or to go?” For here.'],
-    '좋아해요': ['home', 'friend', 'Leo asks about your favourite food.'],
-    '정말': ['street', 'friend', 'Leo says he met a celebrity.']
+    '좋아해요': ['home', 'friend', 'Otto asks about your favourite food.'],
+    '정말': ['street', 'friend', 'Otto says he met a celebrity.']
   },
   ar: {
-    'مرحبا': ['street', 'friend', 'You run into Jamal on the street.'],
-    'السلام عليكم': ['shop', 'elder', 'You walk into Grandpa Yusuf’s shop.'],
+    'مرحبا': ['street', 'friend', 'You run into Otto on the street.'],
+    'السلام عليكم': ['shop', 'elder', 'You walk into Grandpa Sheldon’s shop.'],
     'شكرا': ['cafe', 'clerk', 'Sara hands you your tea.'],
     'نعم': ['cafe', 'clerk', '“Sugar?” Yes, please.'],
     'لا': ['shop', 'clerk', '“Do you need a bag?” You don’t.'],
-    'بخير': ['street', 'friend', '“How are you?” asks Jamal.'],
+    'بخير': ['street', 'friend', '“How are you?” asks Otto.'],
     'اسمي': ['school', 'teacher', 'First day of class. Introduce yourself.'],
     'مع السلامة': ['shop', 'clerk', 'You’re leaving the shop.'],
     'أنا': ['school', 'teacher', 'The teacher asks who’s new.'],
     'تشرفنا': ['street', 'elder', 'You meet your friend’s grandpa.'],
     'هذا': ['shop', 'clerk', 'You point at the book in front of you.'],
-    'ما': ['street', 'friend', 'Jamal shows you something very strange.'],
+    'ما': ['street', 'friend', 'Otto shows you something very strange.'],
     'أريد': ['cafe', 'clerk', 'Ordering at the counter.'],
     'بكم': ['shop', 'clerk', 'You hold up a lantern. No price tag.'],
     'غالي': ['shop', 'clerk', '“500 pounds!” Way too much.'],
     'رخيص': ['shop', 'clerk', '“Only 10 pounds!” What a deal.'],
-    'عفوا': ['cafe', 'friend', 'Jamal thanks you for the coffee.'],
+    'عفوا': ['cafe', 'friend', 'Otto thanks you for the coffee.'],
     'الحساب': ['cafe', 'clerk', 'You’ve finished eating.'],
-    'لذيذ': ['home', 'elder', 'You taste Grandpa Yusuf’s cooking.'],
+    'لذيذ': ['home', 'elder', 'You taste Grandpa Sheldon’s cooking.'],
     'عندي': ['home', 'friend', '“Do you have a brother?”']
   },
   es: {
-    'hola': ['street', 'friend', 'You run into Leo on the street.'],
+    'hola': ['street', 'friend', 'You run into Otto on the street.'],
     'buenos días': ['cafe', 'clerk', 'You walk into the café at 9 am.'],
     'buenas tardes': ['shop', 'clerk', 'You walk into a shop at 4 pm.'],
-    'buenas noches': ['home', 'elder', 'Grandpa Hiro heads off to bed.'],
-    'gracias': ['cafe', 'clerk', 'Sophia hands you your coffee.'],
+    'buenas noches': ['home', 'elder', 'Grandpa Sheldon heads off to bed.'],
+    'gracias': ['cafe', 'clerk', 'Tabby hands you your coffee.'],
     'por favor': ['cafe', 'clerk', 'You’d like some water.'],
     'sí': ['cafe', 'clerk', '“With milk?” Yes!'],
     'no': ['shop', 'clerk', '“Do you need a bag?” You don’t.'],
     'adiós': ['shop', 'clerk', 'You’re leaving the shop.'],
-    'de nada': ['cafe', 'friend', 'Leo thanks you for the coffee.'],
+    'de nada': ['cafe', 'friend', 'Otto thanks you for the coffee.'],
     'me llamo': ['school', 'teacher', 'First day of class. Introduce yourself.'],
     'soy': ['school', 'teacher', 'The teacher asks who’s new.'],
     'eres': ['school', 'local', 'You ask a classmate if they’re new too.'],
     'esto': ['shop', 'clerk', 'You point at the bread in front of you.'],
     'eso': ['shop', 'clerk', 'You point at what the clerk is holding.'],
-    'qué': ['street', 'friend', 'Leo shows you something very strange.'],
+    'qué': ['street', 'friend', 'Otto shows you something very strange.'],
     'quiero': ['cafe', 'clerk', 'Ordering at the counter.'],
     'la cuenta': ['cafe', 'clerk', 'You’ve finished eating.'],
     'para mí': ['cafe', 'clerk', 'Ordering for yourself.'],
-    'algo más': ['cafe', 'clerk', 'Sophia waits with her pen.', 'them'],
-    'rico': ['home', 'elder', 'You taste Grandpa Hiro’s cooking.'],
-    'tengo': ['street', 'friend', '“Got a pen?” Leo asks.'],
-    'tienes': ['street', 'friend', 'You need a pen. Ask Leo.']
+    'algo más': ['cafe', 'clerk', 'Tabby waits with her pen.', 'them'],
+    'rico': ['home', 'elder', 'You taste Grandpa Sheldon’s cooking.'],
+    'tengo': ['street', 'friend', '“Got a pen?” Otto asks.'],
+    'tienes': ['street', 'friend', 'You need a pen. Ask Otto.']
   }
 };
 
 /* ---------- Moments for every episode, beginner → advanced ---------- */
 Object.assign(SCENE_CTX.ko, {
   // Introducing yourself
-  '학생': ['school', 'teacher', '“What do you do?” You’re in class every day.'], '선생님': ['school', 'local', 'A classmate points at Grandpa Hiro at the board.'],
-  '회사원': ['office', 'coworker', 'A new coworker asks what your job is.'], '친구': ['street', 'elder', 'You introduce Leo to Grandpa Hiro.'],
-  '한국 사람': ['street', 'local', 'A tourist asks where Grandpa Hiro is from.'], '방글라데시 사람': ['school', 'teacher', '“Where are you from?”'], '미국 사람': ['cafe', 'friend', 'Leo asks about the tourist at the next table.'],
+  '학생': ['school', 'teacher', '“What do you do?” You’re in class every day.'], '선생님': ['school', 'local', 'A classmate points at Grandpa Sheldon at the board.'],
+  '회사원': ['office', 'coworker', 'A new coworker asks what your job is.'], '친구': ['street', 'elder', 'You introduce Otto to Grandpa Sheldon.'],
+  '한국 사람': ['street', 'local', 'A tourist asks where Grandpa Sheldon is from.'], '방글라데시 사람': ['school', 'teacher', '“Where are you from?”'], '미국 사람': ['cafe', 'friend', 'Otto asks about the tourist at the next table.'],
   // This, that & please
-  '가방': ['shop', 'clerk', 'You love the leather one on the shelf.'], '핸드폰': ['cafe', 'friend', 'Leo can’t find his… you spot it under a napkin.'], '우산': ['shop', 'clerk', 'It just started pouring outside.'],
+  '가방': ['shop', 'clerk', 'You love the leather one on the shelf.'], '핸드폰': ['cafe', 'friend', 'Otto can’t find his… you spot it under a napkin.'], '우산': ['shop', 'clerk', 'It just started pouring outside.'],
   // Numbers & prices
   '원': ['shop', 'clerk', 'The price tag says 5,000 (Korean money).', 'them'], '천': ['shop', 'clerk', '“That’s 1,000.” A very small number of won.', 'them'], '만': ['shop', 'clerk', 'A big 10,000 note in your wallet.'],
   '백': ['shop', 'clerk', 'The gum costs just 100.', 'them'],
   // Have & don't have
-  '시간': ['street', 'friend', '“Got a minute?” Leo looks rushed.'], '돈': ['shop', 'clerk', 'You open your wallet… it’s empty.'], '동생': ['home', 'friend', 'Leo sees a kid in your family photo.'],
+  '시간': ['street', 'friend', '“Got a minute?” Otto looks rushed.'], '돈': ['shop', 'clerk', 'You open your wallet… it’s empty.'], '동생': ['home', 'friend', 'Otto sees a kid in your family photo.'],
   '고양이': ['home', 'friend', 'Something fluffy jumps onto the sofa.'], '화장실': ['cafe', 'clerk', 'You really need to go.'],
   // Everyday verbs
-  '가요': ['street', 'friend', 'Leo asks where you’re heading.'], '와요': ['home', 'elder', 'Grandpa Hiro is coming over for dinner.'], '먹어요': ['home', 'friend', 'You’re having bibimbap.'],
-  '마셔요': ['cafe', 'friend', 'You sip your iced tea.'], '봐요': ['home', 'friend', 'A drama is on TV.'], '공부해요': ['school', 'friend', 'Leo asks what you’re doing at the library.'],
-  '영화': ['street', 'friend', 'Leo has two cinema tickets.'], '학교': ['street', 'elder', 'Grandpa Hiro asks where you’re off to with your backpack.'], '김치': ['home', 'elder', 'Grandpa Hiro serves a spicy red side dish.'],
+  '가요': ['street', 'friend', 'Otto asks where you’re heading.'], '와요': ['home', 'elder', 'Grandpa Sheldon is coming over for dinner.'], '먹어요': ['home', 'friend', 'You’re having bibimbap.'],
+  '마셔요': ['cafe', 'friend', 'You sip your iced tea.'], '봐요': ['home', 'friend', 'A drama is on TV.'], '공부해요': ['school', 'friend', 'Otto asks what you’re doing at the library.'],
+  '영화': ['street', 'friend', 'Otto has two cinema tickets.'], '학교': ['street', 'elder', 'Grandpa Sheldon asks where you’re off to with your backpack.'], '김치': ['home', 'elder', 'Grandpa Sheldon serves a spicy red side dish.'],
   // Café
   '아메리카노': ['cafe', 'clerk', 'The most ordered drink in Korea.'], '라떼': ['cafe', 'clerk', 'You want coffee with milk.'], '아이스': ['cafe', 'clerk', 'It’s 35°C outside.'],
-  '한 잔': ['cafe', 'clerk', 'Just one drink for you.'], '두 잔': ['cafe', 'clerk', 'Leo wants the same.'], '카드': ['cafe', 'clerk', 'Paying without cash.'],
+  '한 잔': ['cafe', 'clerk', 'Just one drink for you.'], '두 잔': ['cafe', 'clerk', 'Otto wants the same.'], '카드': ['cafe', 'clerk', 'Paying without cash.'],
   // Time & plans
-  '지금': ['street', 'friend', '“When are you free?” Right this second.'], '몇 시': ['street', 'local', 'You forgot your watch.'], '오늘': ['cafe', 'friend', 'Leo asks when the party is. It’s tonight!'],
-  '내일': ['school', 'friend', 'The test is the day after today.'], '어제': ['cafe', 'friend', 'Leo asks when you watched the movie.'], '주말': ['office', 'coworker', 'It’s Friday at 5 pm.'],
-  '월요일': ['office', 'coworker', 'The worst day of the week, everyone agrees.'], '금요일': ['office', 'coworker', 'Everyone’s favourite workday.'], '아침': ['home', 'elder', 'Grandpa Hiro made breakfast.'], '저녁': ['home', 'elder', 'Grandpa Hiro asks about dinner.'],
+  '지금': ['street', 'friend', '“When are you free?” Right this second.'], '몇 시': ['street', 'local', 'You forgot your watch.'], '오늘': ['cafe', 'friend', 'Otto asks when the party is. It’s tonight!'],
+  '내일': ['school', 'friend', 'The test is the day after today.'], '어제': ['cafe', 'friend', 'Otto asks when you watched the movie.'], '주말': ['office', 'coworker', 'It’s Friday at 5 pm.'],
+  '월요일': ['office', 'coworker', 'The worst day of the week, everyone agrees.'], '금요일': ['office', 'coworker', 'Everyone’s favourite workday.'], '아침': ['home', 'elder', 'Grandpa Sheldon made breakfast.'], '저녁': ['home', 'elder', 'Grandpa Sheldon asks about dinner.'],
   // Getting around
   '지하철': ['station', 'local', 'Underground, fast and cheap.'], '택시': ['street', 'driver', 'You’re late. You wave at a car with a light on top.'], '역': ['street', 'local', 'You’re looking for the train.'],
   '오른쪽': ['street', 'local', 'A local points the way.', 'them'], '왼쪽': ['street', 'local', 'The local points the other way.', 'them'], '쭉': ['street', 'local', '“Keep going, don’t turn.”', 'them'],
-  '멀어요': ['street', 'local', '“The palace? That’s 2 hours on foot.”', 'them'], '가까워요': ['street', 'local', '“The station? Just around the corner.”', 'them'], '걸어서': ['street', 'friend', 'Leo asks how you got here. No bus.'], '길': ['street', 'local', 'You’re totally lost.'],
+  '멀어요': ['street', 'local', '“The palace? That’s 2 hours on foot.”', 'them'], '가까워요': ['street', 'local', '“The station? Just around the corner.”', 'them'], '걸어서': ['street', 'friend', 'Otto asks how you got here. No bus.'], '길': ['street', 'local', 'You’re totally lost.'],
   // Weather & feelings
-  '날씨': ['street', 'elder', 'Grandpa Hiro looks up at the sky.'], '더워요': ['street', 'friend', 'It’s 35°C. Leo’s ice cream is melting.'], '추워요': ['street', 'friend', 'Snow. Leo is shivering.'],
+  '날씨': ['street', 'elder', 'Grandpa Sheldon looks up at the sky.'], '더워요': ['street', 'friend', 'It’s 35°C. Otto’s ice cream is melting.'], '추워요': ['street', 'friend', 'Snow. Otto is shivering.'],
   '비': ['street', 'friend', 'Drops start falling from the sky.'], '맑아요': ['park', 'friend', 'Blue sky, not one cloud.'], '행복해요': ['park', 'friend', 'Perfect picnic. You’re smiling.'],
-  '피곤해요': ['office', 'coworker', 'It’s 11 pm and you’re still at work.'], '슬퍼요': ['home', 'friend', 'The drama ended badly.'], '기분': ['home', 'friend', 'Leo asks how you feel today.'], '너무': ['cafe', 'friend', 'The coffee is extremely hot.'],
+  '피곤해요': ['office', 'coworker', 'It’s 11 pm and you’re still at work.'], '슬퍼요': ['home', 'friend', 'The drama ended badly.'], '기분': ['home', 'friend', 'Otto asks how you feel today.'], '너무': ['cafe', 'friend', 'The coffee is extremely hot.'],
   // Hobbies
-  '취미': ['cafe', 'friend', 'Leo asks what you do for fun.'], '운동': ['park', 'friend', 'You’re jogging in the park.'], '노래': ['home', 'friend', 'Leo can’t stop humming.'], '춤': ['school', 'friend', 'K-pop practice after class.'],
-  '요리': ['home', 'elder', 'Grandpa Hiro is chopping vegetables.'], '여행': ['station', 'friend', 'Suitcases and train tickets.'], '음악': ['cafe', 'friend', 'Leo has his headphones on.'],
+  '취미': ['cafe', 'friend', 'Otto asks what you do for fun.'], '운동': ['park', 'friend', 'You’re jogging in the park.'], '노래': ['home', 'friend', 'Otto can’t stop humming.'], '춤': ['school', 'friend', 'K-pop practice after class.'],
+  '요리': ['home', 'elder', 'Grandpa Sheldon is chopping vegetables.'], '여행': ['station', 'friend', 'Suitcases and train tickets.'], '음악': ['cafe', 'friend', 'Otto has his headphones on.'],
   '자주': ['cafe', 'friend', '“How often do you come here?” Almost daily.'], '가끔': ['cafe', 'friend', '“Do you cook?” Once in a while.'], '노래방': ['street', 'friend', 'A neon sign with a microphone on it.'],
   // Daily routine
   '일어나요': ['home', 'elder', 'The alarm rings at 7.'], '씻어요': ['home', 'elder', 'Bathroom time.'], '출근해요': ['station', 'coworker', '8 am, the train is packed.'], '퇴근해요': ['office', 'coworker', '6 pm, you grab your bag.'],
-  '자요': ['home', 'elder', 'Grandpa Hiro whispers: it’s late.'], '매일': ['park', 'friend', 'You jog here every single morning.'], '보통': ['cafe', 'friend', 'Leo asks what time you normally get up.'], '먼저': ['home', 'elder', 'Grandpa Hiro holds the door: after you.'], '후에': ['office', 'coworker', 'Plans once work is over.'],
+  '자요': ['home', 'elder', 'Grandpa Sheldon whispers: it’s late.'], '매일': ['park', 'friend', 'You jog here every single morning.'], '보통': ['cafe', 'friend', 'Otto asks what time you normally get up.'], '먼저': ['home', 'elder', 'Grandpa Sheldon holds the door: after you.'], '후에': ['office', 'coworker', 'Plans once work is over.'],
   // Health
   '머리': ['hospital', 'doctor', 'You point at your head.'], '배': ['hospital', 'doctor', 'Too much spicy food last night.'], '목': ['hospital', 'doctor', 'It hurts to swallow.'],
-  '아파요': ['hospital', 'doctor', 'Dr. Hiro asks what’s wrong.'], '감기': ['hospital', 'doctor', 'Sneezing and a runny nose.'], '열': ['hospital', 'doctor', 'The thermometer says 38.5°C.', 'them'],
-  '약': ['hospital', 'doctor', 'Dr. Hiro hands you a small paper bag.', 'them'], '병원': ['street', 'friend', 'You look pale. Leo is worried.'], '의사': ['hospital', 'local', 'Someone in a white coat walks in.'], '푹 쉬세요': ['hospital', 'doctor', 'Dr. Hiro says goodbye.', 'them'],
+  '아파요': ['hospital', 'doctor', 'Dr. Sheldon asks what’s wrong.'], '감기': ['hospital', 'doctor', 'Sneezing and a runny nose.'], '열': ['hospital', 'doctor', 'The thermometer says 38.5°C.', 'them'],
+  '약': ['hospital', 'doctor', 'Dr. Sheldon hands you a small paper bag.', 'them'], '병원': ['street', 'friend', 'You look pale. Otto is worried.'], '의사': ['hospital', 'local', 'Someone in a white coat walks in.'], '푹 쉬세요': ['hospital', 'doctor', 'Dr. Sheldon says goodbye.', 'them'],
   // Part 5: shopping & phone
   '입어 봐도 돼요?': ['shop', 'clerk', 'You found a jacket you love.'], '커요': ['shop', 'clerk', 'You try it on. You could fit two of you inside.'], '작아요': ['shop', 'clerk', 'The zip won’t close.'],
   '사이즈': ['shop', 'clerk', 'The clerk asks which one you wear.', 'them'], '다른 색': ['shop', 'clerk', 'You like it, but not in orange.'], '비싸요': ['shop', 'clerk', 'The tag says 300,000 won.'],
   '깎아 주세요': ['shop', 'clerk', 'A street market stall. You smile sweetly.'], '할인': ['shop', 'clerk', 'Big red “50%” signs everywhere.'], '교환': ['shop', 'clerk', 'Wrong size. You’re back with the bag.'], '영수증': ['shop', 'clerk', 'The clerk asks for proof you bought it.', 'them'],
-  '여보세요': ['phone', 'friend', 'Your phone rings. Leo’s name on the screen.'], '누구세요?': ['phone', 'local', 'An unknown number calls you.'], '잠깐만요': ['phone', 'clerk', 'Sophia needs a second to check.', 'them'],
-  '바빠요': ['office', 'coworker', 'You’re drowning in work when the phone rings.'], '나중에': ['phone', 'friend', 'You can’t talk right now.'], '전화할게요': ['phone', 'friend', 'You promise to ring Leo back.'],
-  '문자': ['phone', 'friend', 'Leo’s phone buzzes with your words.'], '늦어요': ['station', 'friend', 'Your train is stuck.'], '배터리': ['phone', 'friend', 'Your screen shows 1%.'], '도착했어요': ['cafe', 'friend', 'You walk in and wave at Leo.'],
+  '여보세요': ['phone', 'friend', 'Your phone rings. Otto’s name on the screen.'], '누구세요?': ['phone', 'local', 'An unknown number calls you.'], '잠깐만요': ['phone', 'clerk', 'Tabby needs a second to check.', 'them'],
+  '바빠요': ['office', 'coworker', 'You’re drowning in work when the phone rings.'], '나중에': ['phone', 'friend', 'You can’t talk right now.'], '전화할게요': ['phone', 'friend', 'You promise to ring Otto back.'],
+  '문자': ['phone', 'friend', 'Otto’s phone buzzes with your words.'], '늦어요': ['station', 'friend', 'Your train is stuck.'], '배터리': ['phone', 'friend', 'Your screen shows 1%.'], '도착했어요': ['cafe', 'friend', 'You walk in and wave at Otto.'],
   // Part 6: opinions & stories
-  '생각해요': ['cafe', 'friend', 'Leo asks your opinion about his plan.'], '맞아요': ['cafe', 'friend', 'Leo says kimchi makes everything better.'], '저도요': ['cafe', 'friend', 'Leo says he’s hungry. Same here!'],
-  '글쎄요': ['office', 'coworker', 'A tricky question. You need a second.'], '솔직히': ['cafe', 'friend', 'Leo asks if you liked his cooking.'], '아마': ['street', 'friend', 'Grey clouds are rolling in.'],
-  '별로예요': ['cafe', 'friend', 'Leo asks how the movie was. Meh.'], '최고예요': ['cafe', 'friend', 'The best fried chicken of your life.'], '잘 모르겠어요': ['street', 'local', 'A stranger asks you for directions.'], '왜냐하면': ['cafe', 'friend', 'Leo asks why you’re learning Korean.'],
-  '갔어요': ['cafe', 'friend', 'Leo asks about your trip to Busan.'], '먹었어요': ['cafe', 'friend', 'Leo asks if you’ve had lunch.'], '봤어요': ['cafe', 'friend', 'Leo asks if you saw the new movie.'],
-  '재미있었어요': ['cafe', 'friend', 'Leo asks how the concert was.'], '지난주': ['cafe', 'friend', 'Leo asks when you went.'], '갑자기': ['street', 'friend', 'Out of nowhere, a cat jumps out!'],
-  '그래서': ['cafe', 'friend', 'It rained, so…'], '그런데': ['cafe', 'friend', 'Fun trip… but you lost your wallet.'], '결국': ['cafe', 'friend', 'After 3 hours of waiting, finally…'], '깜짝 놀랐어요': ['street', 'friend', 'Leo jumps out from behind a tree.']
+  '생각해요': ['cafe', 'friend', 'Otto asks your opinion about his plan.'], '맞아요': ['cafe', 'friend', 'Otto says kimchi makes everything better.'], '저도요': ['cafe', 'friend', 'Otto says he’s hungry. Same here!'],
+  '글쎄요': ['office', 'coworker', 'A tricky question. You need a second.'], '솔직히': ['cafe', 'friend', 'Otto asks if you liked his cooking.'], '아마': ['street', 'friend', 'Grey clouds are rolling in.'],
+  '별로예요': ['cafe', 'friend', 'Otto asks how the movie was. Meh.'], '최고예요': ['cafe', 'friend', 'The best fried chicken of your life.'], '잘 모르겠어요': ['street', 'local', 'A stranger asks you for directions.'], '왜냐하면': ['cafe', 'friend', 'Otto asks why you’re learning Korean.'],
+  '갔어요': ['cafe', 'friend', 'Otto asks about your trip to Busan.'], '먹었어요': ['cafe', 'friend', 'Otto asks if you’ve had lunch.'], '봤어요': ['cafe', 'friend', 'Otto asks if you saw the new movie.'],
+  '재미있었어요': ['cafe', 'friend', 'Otto asks how the concert was.'], '지난주': ['cafe', 'friend', 'Otto asks when you went.'], '갑자기': ['street', 'friend', 'Out of nowhere, a cat jumps out!'],
+  '그래서': ['cafe', 'friend', 'It rained, so…'], '그런데': ['cafe', 'friend', 'Fun trip… but you lost your wallet.'], '결국': ['cafe', 'friend', 'After 3 hours of waiting, finally…'], '깜짝 놀랐어요': ['street', 'friend', 'Otto jumps out from behind a tree.']
 });
 Object.assign(SCENE_CTX.ar, {
-  'هو': ['school', 'teacher', 'The teacher points at Leo.'], 'هي': ['school', 'teacher', 'The teacher points at Sophia.'], 'طالب': ['school', 'teacher', '“What do you do?” You’re in class every day.'],
-  'مهندس': ['office', 'coworker', 'A new coworker asks what your job is.'], 'من': ['street', 'local', '“Where are you from?”'], 'مصر': ['street', 'local', 'A tourist asks where Grandpa Hiro is from.'],
-  'هذه': ['shop', 'clerk', 'You point at the car keys… a feminine word.'], 'كتاب': ['shop', 'clerk', 'A bookshop. You want that one.'], 'سيارة': ['street', 'friend', 'Leo’s new ride is parked outside.'],
+  'هو': ['school', 'teacher', 'The teacher points at Otto.'], 'هي': ['school', 'teacher', 'The teacher points at Tabby.'], 'طالب': ['school', 'teacher', '“What do you do?” You’re in class every day.'],
+  'مهندس': ['office', 'coworker', 'A new coworker asks what your job is.'], 'من': ['street', 'local', '“Where are you from?”'], 'مصر': ['street', 'local', 'A tourist asks where Grandpa Sheldon is from.'],
+  'هذه': ['shop', 'clerk', 'You point at the car keys… a feminine word.'], 'كتاب': ['shop', 'clerk', 'A bookshop. You want that one.'], 'سيارة': ['street', 'friend', 'Otto’s new ride is parked outside.'],
   'قلم': ['school', 'friend', 'You need to write something down.'], 'ماء': ['cafe', 'clerk', 'You’re very thirsty.'], 'قهوة': ['cafe', 'clerk', 'Morning. You need caffeine.'],
-  'أب': ['home', 'friend', 'Leo looks at your family photo. Who’s the man?'], 'أم': ['home', 'friend', 'Leo looks at your family photo. Who’s the woman?'], 'أخ': ['home', 'friend', 'A boy in your family photo.'],
-  'أخت': ['home', 'friend', 'A girl in your family photo.'], 'عائلة': ['home', 'elder', 'Everyone together for Friday lunch.'], 'ابن': ['home', 'elder', 'Grandpa Hiro introduces his boy.', 'them'], 'بنت': ['home', 'elder', 'Grandpa Hiro introduces his girl.', 'them'],
-  'شاي': ['cafe', 'clerk', 'The most loved drink in Egypt.'], 'خبز': ['shop', 'clerk', 'A fresh, round loaf.'], 'طعام': ['home', 'elder', 'Grandpa Hiro sets the table.'], 'تمر': ['home', 'elder', 'Grandpa Hiro offers sweet brown fruit.'], 'مطعم': ['street', 'friend', 'You’re hungry. Leo knows a place.'],
+  'أب': ['home', 'friend', 'Otto looks at your family photo. Who’s the man?'], 'أم': ['home', 'friend', 'Otto looks at your family photo. Who’s the woman?'], 'أخ': ['home', 'friend', 'A boy in your family photo.'],
+  'أخت': ['home', 'friend', 'A girl in your family photo.'], 'عائلة': ['home', 'elder', 'Everyone together for Friday lunch.'], 'ابن': ['home', 'elder', 'Grandpa Sheldon introduces his boy.', 'them'], 'بنت': ['home', 'elder', 'Grandpa Sheldon introduces his girl.', 'them'],
+  'شاي': ['cafe', 'clerk', 'The most loved drink in Egypt.'], 'خبز': ['shop', 'clerk', 'A fresh, round loaf.'], 'طعام': ['home', 'elder', 'Grandpa Sheldon sets the table.'], 'تمر': ['home', 'elder', 'Grandpa Sheldon offers sweet brown fruit.'], 'مطعم': ['street', 'friend', 'You’re hungry. Otto knows a place.'],
   'الساعة': ['street', 'local', 'You forgot your phone. What time is it?'], 'الآن': ['street', 'friend', '“When?” Right this second.'], 'اليوم': ['cafe', 'friend', 'The party is tonight!'], 'غدا': ['school', 'friend', 'The test is the day after today.'],
-  'أمس': ['cafe', 'friend', 'Leo asks when you saw the film.'], 'يوم الجمعة': ['home', 'elder', 'The weekend day for family lunch.'], 'العطلة': ['office', 'coworker', 'No work today!'], 'درس': ['school', 'teacher', 'Class is starting.'],
+  'أمس': ['cafe', 'friend', 'Otto asks when you saw the film.'], 'يوم الجمعة': ['home', 'elder', 'The weekend day for family lunch.'], 'العطلة': ['office', 'coworker', 'No work today!'], 'درس': ['school', 'teacher', 'Class is starting.'],
   'المحطة': ['street', 'local', 'You’re looking for the train.'], 'الحافلة': ['street', 'local', 'A big vehicle full of people pulls up.'], 'تاكسي': ['street', 'driver', 'You wave at a car with a sign on top.'],
   'اليمين': ['street', 'local', 'A local points the way.', 'them'], 'اليسار': ['street', 'local', 'The local points the other way.', 'them'], 'قريب': ['street', 'local', '“Just around the corner.”', 'them'],
-  'بعيد': ['street', 'local', '“That’s two hours on foot!”', 'them'], 'شارع': ['street', 'friend', 'Leo asks where the shop is.'], 'الخريطة': ['street', 'friend', 'You’re lost. Leo opens his phone.'], 'مشيا': ['street', 'friend', 'Leo asks how you got here. No bus.'],
-  'الطقس': ['street', 'elder', 'Grandpa Hiro looks up at the sky.'], 'حار': ['street', 'friend', 'It’s 40°C in Cairo.'], 'بارد': ['street', 'friend', 'A chilly winter night.'], 'مطر': ['street', 'friend', 'Drops start falling. Rare in Cairo!'],
+  'بعيد': ['street', 'local', '“That’s two hours on foot!”', 'them'], 'شارع': ['street', 'friend', 'Otto asks where the shop is.'], 'الخريطة': ['street', 'friend', 'You’re lost. Otto opens his phone.'], 'مشيا': ['street', 'friend', 'Otto asks how you got here. No bus.'],
+  'الطقس': ['street', 'elder', 'Grandpa Sheldon looks up at the sky.'], 'حار': ['street', 'friend', 'It’s 40°C in Cairo.'], 'بارد': ['street', 'friend', 'A chilly winter night.'], 'مطر': ['street', 'friend', 'Drops start falling. Rare in Cairo!'],
   'مظلة': ['shop', 'clerk', 'It’s pouring outside.'], 'سعيد': ['park', 'friend', 'Perfect picnic. You’re smiling.'], 'حزين': ['home', 'friend', 'The film ended badly.'], 'متعب': ['office', 'coworker', '11 pm and you’re still at work.'],
-  'لأن': ['cafe', 'friend', 'Leo asks why you’re learning Arabic.'], 'لماذا': ['cafe', 'friend', 'Leo ordered four coffees. You need to know…'],
-  'هواية': ['cafe', 'friend', 'Leo asks what you do for fun.'], 'الرياضة': ['park', 'friend', 'Jogging along the Nile.'], 'القراءة': ['cafe', 'friend', 'You’re lost in a good book.'], 'الطبخ': ['home', 'elder', 'Grandpa Hiro is stirring a big pot.'],
-  'السفر': ['station', 'friend', 'Suitcases and train tickets.'], 'الموسيقى': ['cafe', 'friend', 'Leo has his headphones on.'], 'كرة القدم': ['park', 'friend', 'A match on the street. Goal!'], 'أحب': ['cafe', 'friend', 'Leo asks about your favourite food.'],
+  'لأن': ['cafe', 'friend', 'Otto asks why you’re learning Arabic.'], 'لماذا': ['cafe', 'friend', 'Otto ordered four coffees. You need to know…'],
+  'هواية': ['cafe', 'friend', 'Otto asks what you do for fun.'], 'الرياضة': ['park', 'friend', 'Jogging along the Nile.'], 'القراءة': ['cafe', 'friend', 'You’re lost in a good book.'], 'الطبخ': ['home', 'elder', 'Grandpa Sheldon is stirring a big pot.'],
+  'السفر': ['station', 'friend', 'Suitcases and train tickets.'], 'الموسيقى': ['cafe', 'friend', 'Otto has his headphones on.'], 'كرة القدم': ['park', 'friend', 'A match on the street. Goal!'], 'أحب': ['cafe', 'friend', 'Otto asks about your favourite food.'],
   'كثيرا': ['cafe', 'friend', '“Do you like koshari?” SO much.'], 'أحيانا': ['cafe', 'friend', '“Do you cook?” Once in a while.'],
   'أستيقظ': ['home', 'elder', 'The alarm rings at 7.'], 'أشرب': ['cafe', 'friend', 'Your morning tea.'], 'أعمل': ['office', 'coworker', 'A coworker asks what you do all day.'], 'أرجع': ['station', 'coworker', 'Heading home after work.'],
-  'أنام': ['home', 'elder', 'It’s late. Grandpa Hiro yawns.'], 'الفطور': ['home', 'elder', 'Foul and bread at 8 am.'], 'العشاء': ['home', 'elder', 'Evening meal time.'], 'عادة': ['cafe', 'friend', 'Leo asks what time you normally wake up.'], 'كل يوم': ['park', 'friend', 'You jog here daily.'], 'ثم': ['home', 'elder', 'First tea, and after that…'],
-  'رأسي': ['hospital', 'doctor', 'You point at your head.'], 'بطني': ['hospital', 'doctor', 'Too much koshari last night.'], 'يؤلمني': ['hospital', 'doctor', 'Dr. Hiro asks what’s wrong.'], 'زكام': ['hospital', 'doctor', 'Sneezing and a runny nose.'],
-  'حمى': ['hospital', 'doctor', 'The thermometer says 38.5°C.', 'them'], 'دواء': ['hospital', 'doctor', 'Dr. Hiro hands you a small box.', 'them'], 'الطبيب': ['hospital', 'local', 'Someone in a white coat walks in.'],
-  'مستشفى': ['street', 'friend', 'You look pale. Leo is worried.'], 'مريض': ['home', 'friend', 'You can’t come to the party.'], 'سلامتك': ['home', 'friend', 'Leo visits you in bed.', 'them'],
+  'أنام': ['home', 'elder', 'It’s late. Grandpa Sheldon yawns.'], 'الفطور': ['home', 'elder', 'Foul and bread at 8 am.'], 'العشاء': ['home', 'elder', 'Evening meal time.'], 'عادة': ['cafe', 'friend', 'Otto asks what time you normally wake up.'], 'كل يوم': ['park', 'friend', 'You jog here daily.'], 'ثم': ['home', 'elder', 'First tea, and after that…'],
+  'رأسي': ['hospital', 'doctor', 'You point at your head.'], 'بطني': ['hospital', 'doctor', 'Too much koshari last night.'], 'يؤلمني': ['hospital', 'doctor', 'Dr. Sheldon asks what’s wrong.'], 'زكام': ['hospital', 'doctor', 'Sneezing and a runny nose.'],
+  'حمى': ['hospital', 'doctor', 'The thermometer says 38.5°C.', 'them'], 'دواء': ['hospital', 'doctor', 'Dr. Sheldon hands you a small box.', 'them'], 'الطبيب': ['hospital', 'local', 'Someone in a white coat walks in.'],
+  'مستشفى': ['street', 'friend', 'You look pale. Otto is worried.'], 'مريض': ['home', 'friend', 'You can’t come to the party.'], 'سلامتك': ['home', 'friend', 'Otto visits you in bed.', 'them'],
   // Part 5–6
   'أجرّب': ['shop', 'clerk', 'You found a jacket you love.'], 'مقاس': ['shop', 'clerk', 'The clerk asks which one you wear.', 'them'], 'كبير': ['shop', 'clerk', 'You could fit two of you inside.'],
   'صغير': ['shop', 'clerk', 'The zip won’t close.'], 'أصغر': ['shop', 'clerk', 'This one is too big. You need…'], 'لون آخر': ['shop', 'clerk', 'You like it, but not in orange.'], 'خصم': ['shop', 'clerk', 'Big red “50%” signs everywhere.'],
   'أرخص': ['shop', 'clerk', 'Too pricey. You ask for something…'], 'أستبدل': ['shop', 'clerk', 'Wrong size. You’re back with the bag.'], 'إيصال': ['shop', 'clerk', 'The clerk asks for proof you bought it.', 'them'],
-  'ألو': ['phone', 'friend', 'Your phone rings. Leo’s name on the screen.'], 'من معي؟': ['phone', 'local', 'An unknown number calls you.'], 'لحظة': ['phone', 'clerk', 'Sophia needs a second to check.', 'them'],
-  'مشغول': ['office', 'coworker', 'You’re drowning in work when the phone rings.'], 'لاحقا': ['phone', 'friend', 'You can’t talk right now.'], 'سأتصل بك': ['phone', 'friend', 'You promise to ring Leo back.'],
-  'رسالة': ['phone', 'friend', 'Leo’s phone buzzes with your words.'], 'متأخر': ['station', 'friend', 'Your train is stuck.'], 'البطارية': ['phone', 'friend', 'Your screen shows 1%.'], 'وصلت': ['cafe', 'friend', 'You walk in and wave at Leo.'],
-  'أعتقد': ['cafe', 'friend', 'Leo asks your opinion about his plan.'], 'صحيح': ['cafe', 'friend', 'Leo says tea tastes better with mint.'], 'أوافق': ['office', 'coworker', 'Sophia suggests a long lunch break.'],
-  'ربما': ['street', 'friend', 'Grey clouds are rolling in.'], 'بصراحة': ['cafe', 'friend', 'Leo asks if you liked his cooking.'], 'لا أعرف': ['street', 'local', 'A stranger asks you for directions.'],
-  'رائع': ['cafe', 'friend', 'Leo asks how the concert was. WOW.'], 'ممل': ['school', 'friend', 'A two-hour lecture about paperclips.'], 'في رأيي': ['cafe', 'friend', 'A big debate: tea or coffee?'], 'طبعا': ['cafe', 'friend', '“Want dessert?” Obviously!'],
-  'ذهبت': ['cafe', 'friend', 'Leo asks about your trip.'], 'أكلت': ['cafe', 'friend', 'Leo asks if you’ve had lunch.'], 'رأيت': ['cafe', 'friend', 'Leo asks if you saw the new film.'], 'كان ممتعا': ['cafe', 'friend', 'Leo asks how the trip was.'],
-  'الأسبوع الماضي': ['cafe', 'friend', 'Leo asks when you went.'], 'فجأة': ['street', 'friend', 'Out of nowhere, a cat jumps out!'], 'لذلك': ['cafe', 'friend', 'It rained, so…'], 'لكن': ['cafe', 'friend', 'Fun trip… but you lost your wallet.'],
-  'في النهاية': ['cafe', 'friend', 'After 3 hours of waiting, finally…'], 'تفاجأت': ['street', 'friend', 'Leo jumps out from behind a tree.']
+  'ألو': ['phone', 'friend', 'Your phone rings. Otto’s name on the screen.'], 'من معي؟': ['phone', 'local', 'An unknown number calls you.'], 'لحظة': ['phone', 'clerk', 'Tabby needs a second to check.', 'them'],
+  'مشغول': ['office', 'coworker', 'You’re drowning in work when the phone rings.'], 'لاحقا': ['phone', 'friend', 'You can’t talk right now.'], 'سأتصل بك': ['phone', 'friend', 'You promise to ring Otto back.'],
+  'رسالة': ['phone', 'friend', 'Otto’s phone buzzes with your words.'], 'متأخر': ['station', 'friend', 'Your train is stuck.'], 'البطارية': ['phone', 'friend', 'Your screen shows 1%.'], 'وصلت': ['cafe', 'friend', 'You walk in and wave at Otto.'],
+  'أعتقد': ['cafe', 'friend', 'Otto asks your opinion about his plan.'], 'صحيح': ['cafe', 'friend', 'Otto says tea tastes better with mint.'], 'أوافق': ['office', 'coworker', 'Tabby suggests a long lunch break.'],
+  'ربما': ['street', 'friend', 'Grey clouds are rolling in.'], 'بصراحة': ['cafe', 'friend', 'Otto asks if you liked his cooking.'], 'لا أعرف': ['street', 'local', 'A stranger asks you for directions.'],
+  'رائع': ['cafe', 'friend', 'Otto asks how the concert was. WOW.'], 'ممل': ['school', 'friend', 'A two-hour lecture about paperclips.'], 'في رأيي': ['cafe', 'friend', 'A big debate: tea or coffee?'], 'طبعا': ['cafe', 'friend', '“Want dessert?” Obviously!'],
+  'ذهبت': ['cafe', 'friend', 'Otto asks about your trip.'], 'أكلت': ['cafe', 'friend', 'Otto asks if you’ve had lunch.'], 'رأيت': ['cafe', 'friend', 'Otto asks if you saw the new film.'], 'كان ممتعا': ['cafe', 'friend', 'Otto asks how the trip was.'],
+  'الأسبوع الماضي': ['cafe', 'friend', 'Otto asks when you went.'], 'فجأة': ['street', 'friend', 'Out of nowhere, a cat jumps out!'], 'لذلك': ['cafe', 'friend', 'It rained, so…'], 'لكن': ['cafe', 'friend', 'Fun trip… but you lost your wallet.'],
+  'في النهاية': ['cafe', 'friend', 'After 3 hours of waiting, finally…'], 'تفاجأت': ['street', 'friend', 'Otto jumps out from behind a tree.']
 });
 Object.assign(SCENE_CTX.es, {
-  'es': ['school', 'teacher', 'The teacher points at Leo: “He ___ new.”', 'them'], 'estudiante': ['school', 'teacher', '“What do you do?” You’re in class every day.'], 'profesora': ['school', 'local', 'A classmate points at the woman at the board.'],
-  'médico': ['hospital', 'local', 'Someone in a white coat walks in.'], 'amigo': ['street', 'elder', 'You introduce Leo to Grandpa Hiro.'], 'España': ['street', 'local', 'A tourist asks where you’re from. Madrid!'], 'México': ['street', 'local', 'Leo says where he grew up.'],
+  'es': ['school', 'teacher', 'The teacher points at Otto: “He ___ new.”', 'them'], 'estudiante': ['school', 'teacher', '“What do you do?” You’re in class every day.'], 'profesora': ['school', 'local', 'A classmate points at the woman at the board.'],
+  'médico': ['hospital', 'local', 'Someone in a white coat walks in.'], 'amigo': ['street', 'elder', 'You introduce Otto to Grandpa Sheldon.'], 'España': ['street', 'local', 'A tourist asks where you’re from. Madrid!'], 'México': ['street', 'local', 'Otto says where he grew up.'],
   'café': ['cafe', 'clerk', 'Morning. You need caffeine.'], 'agua': ['cafe', 'clerk', 'You’re very thirsty.'], 'té': ['cafe', 'clerk', 'Not coffee… the other hot drink.'], 'pan': ['shop', 'clerk', 'A fresh, crusty loaf.'],
   'veinte': ['shop', 'clerk', 'The price tag says 20.', 'them'], 'euro': ['shop', 'clerk', 'The money they use in Spain.'],
-  'tiene': ['school', 'friend', 'Leo points at Sophia’s cat photo.'], 'hambre': ['home', 'friend', 'Your stomach growls loudly.'], 'sed': ['street', 'friend', 'It’s 38°C and you’ve been walking for hours.'],
-  'tiempo': ['street', 'friend', '“Got a minute?” Leo looks rushed.'], 'hermano': ['home', 'friend', 'A boy in your family photo.'], 'hermana': ['home', 'friend', 'A girl in your family photo.'], 'perro': ['park', 'friend', 'Something fluffy runs up wagging its tail.'], 'gato': ['home', 'friend', 'Something fluffy jumps onto the sofa.'],
-  'hablo': ['school', 'teacher', 'The teacher asks which languages you know.'], 'trabajo': ['office', 'coworker', 'A coworker asks what you do all day.'], 'estudio': ['school', 'friend', 'Leo asks what you do at the library.'], 'como': ['home', 'friend', 'Leo asks what’s for lunch.'],
-  'vivo': ['street', 'local', 'A neighbour asks about your address.'], 'español': ['school', 'teacher', 'The class you’re taking right now.'], 'inglés': ['school', 'teacher', 'Your other language.'], 'casa': ['street', 'friend', 'Leo asks where you’re heading after school.'], 'ciudad': ['station', 'friend', 'Leo asks where you live: a big place or a village?'],
-  'una mesa': ['cafe', 'clerk', 'You walk in with Leo. You need somewhere to sit.'], 'la carta': ['cafe', 'clerk', 'You want to see what they serve.'], 'la tortilla': ['cafe', 'clerk', 'The famous Spanish potato omelette.'],
-  'la tarjeta': ['cafe', 'clerk', 'Paying without cash.'], 'el vaso': ['cafe', 'clerk', 'Sophia brings water… but no glass.'], 'el queso': ['cafe', 'clerk', 'Manchego on the tapas plate.'],
+  'tiene': ['school', 'friend', 'Otto points at Tabby’s cat photo.'], 'hambre': ['home', 'friend', 'Your stomach growls loudly.'], 'sed': ['street', 'friend', 'It’s 38°C and you’ve been walking for hours.'],
+  'tiempo': ['street', 'friend', '“Got a minute?” Otto looks rushed.'], 'hermano': ['home', 'friend', 'A boy in your family photo.'], 'hermana': ['home', 'friend', 'A girl in your family photo.'], 'perro': ['park', 'friend', 'Something fluffy runs up wagging its tail.'], 'gato': ['home', 'friend', 'Something fluffy jumps onto the sofa.'],
+  'hablo': ['school', 'teacher', 'The teacher asks which languages you know.'], 'trabajo': ['office', 'coworker', 'A coworker asks what you do all day.'], 'estudio': ['school', 'friend', 'Otto asks what you do at the library.'], 'como': ['home', 'friend', 'Otto asks what’s for lunch.'],
+  'vivo': ['street', 'local', 'A neighbour asks about your address.'], 'español': ['school', 'teacher', 'The class you’re taking right now.'], 'inglés': ['school', 'teacher', 'Your other language.'], 'casa': ['street', 'friend', 'Otto asks where you’re heading after school.'], 'ciudad': ['station', 'friend', 'Otto asks where you live: a big place or a village?'],
+  'una mesa': ['cafe', 'clerk', 'You walk in with Otto. You need somewhere to sit.'], 'la carta': ['cafe', 'clerk', 'You want to see what they serve.'], 'la tortilla': ['cafe', 'clerk', 'The famous Spanish potato omelette.'],
+  'la tarjeta': ['cafe', 'clerk', 'Paying without cash.'], 'el vaso': ['cafe', 'clerk', 'Tabby brings water… but no glass.'], 'el queso': ['cafe', 'clerk', 'Manchego on the tapas plate.'],
   'la hora': ['street', 'local', 'You forgot your phone. What time is it?'], 'ahora': ['street', 'friend', '“When?” Right this second.'], 'hoy': ['cafe', 'friend', 'The party is tonight!'], 'mañana': ['school', 'friend', 'The test is the day after today.'],
-  'ayer': ['cafe', 'friend', 'Leo asks when you saw the film.'], 'el lunes': ['office', 'coworker', 'The worst day of the week, everyone agrees.'], 'el viernes': ['office', 'coworker', 'Everyone’s favourite workday.'],
-  'el fin de semana': ['office', 'coworker', 'It’s Friday at 5 pm.'], 'por la mañana': ['home', 'elder', 'Grandpa Hiro asks when you jog.'], 'por la noche': ['home', 'elder', 'Grandpa Hiro asks when you study.'],
+  'ayer': ['cafe', 'friend', 'Otto asks when you saw the film.'], 'el lunes': ['office', 'coworker', 'The worst day of the week, everyone agrees.'], 'el viernes': ['office', 'coworker', 'Everyone’s favourite workday.'],
+  'el fin de semana': ['office', 'coworker', 'It’s Friday at 5 pm.'], 'por la mañana': ['home', 'elder', 'Grandpa Sheldon asks when you jog.'], 'por la noche': ['home', 'elder', 'Grandpa Sheldon asks when you study.'],
   'la estación': ['street', 'local', 'You’re looking for the train.'], 'el metro': ['station', 'local', 'Underground, fast and cheap.'], 'el autobús': ['street', 'local', 'A big vehicle full of people pulls up.'],
   'a la derecha': ['street', 'local', 'A local points the way.', 'them'], 'a la izquierda': ['street', 'local', 'The local points the other way.', 'them'], 'todo recto': ['street', 'local', '“Keep going, don’t turn.”', 'them'],
-  'cerca': ['street', 'local', '“Just around the corner.”', 'them'], 'lejos': ['street', 'local', '“That’s two hours on foot!”', 'them'], 'la calle': ['street', 'friend', 'Leo asks where the shop is.'], 'a pie': ['street', 'friend', 'Leo asks how you got here. No bus.'],
-  'el tiempo': ['street', 'elder', 'Grandpa Hiro looks up at the sky.'], 'hace calor': ['street', 'friend', 'It’s 38°C. Leo’s ice cream is melting.'], 'hace frío': ['street', 'friend', 'Snow. Leo is shivering.'],
+  'cerca': ['street', 'local', '“Just around the corner.”', 'them'], 'lejos': ['street', 'local', '“That’s two hours on foot!”', 'them'], 'la calle': ['street', 'friend', 'Otto asks where the shop is.'], 'a pie': ['street', 'friend', 'Otto asks how you got here. No bus.'],
+  'el tiempo': ['street', 'elder', 'Grandpa Sheldon looks up at the sky.'], 'hace calor': ['street', 'friend', 'It’s 38°C. Otto’s ice cream is melting.'], 'hace frío': ['street', 'friend', 'Snow. Otto is shivering.'],
   'llueve': ['street', 'friend', 'Drops start falling from the sky.'], 'el paraguas': ['shop', 'clerk', 'It’s pouring outside.'], 'feliz': ['park', 'friend', 'Perfect picnic. You’re smiling.'],
-  'triste': ['home', 'friend', 'The film ended badly.'], 'cansado': ['office', 'coworker', '11 pm and you’re still at work.'], 'porque': ['cafe', 'friend', 'Leo asks why you’re learning Spanish.'], 'tengo hambre': ['home', 'friend', 'Your stomach growls loudly.'],
-  'el deporte': ['park', 'friend', 'Leo asks what you do to keep fit.'], 'leer': ['cafe', 'friend', 'You’re lost in a good book.'], 'cocinar': ['home', 'elder', 'Grandpa Hiro is stirring a big pot.'], 'viajar': ['station', 'friend', 'Suitcases and train tickets.'],
-  'la música': ['cafe', 'friend', 'Leo has his headphones on.'], 'el fútbol': ['park', 'friend', 'A match in the park. Goal!'], 'bailar': ['school', 'friend', 'Salsa night after class.'], 'me gusta': ['cafe', 'friend', 'Leo asks if you like the café.'],
-  'me encanta': ['cafe', 'friend', 'Leo asks about the churros. You ADORE them.'], 'a veces': ['cafe', 'friend', '“Do you cook?” Once in a while.'],
+  'triste': ['home', 'friend', 'The film ended badly.'], 'cansado': ['office', 'coworker', '11 pm and you’re still at work.'], 'porque': ['cafe', 'friend', 'Otto asks why you’re learning Spanish.'], 'tengo hambre': ['home', 'friend', 'Your stomach growls loudly.'],
+  'el deporte': ['park', 'friend', 'Otto asks what you do to keep fit.'], 'leer': ['cafe', 'friend', 'You’re lost in a good book.'], 'cocinar': ['home', 'elder', 'Grandpa Sheldon is stirring a big pot.'], 'viajar': ['station', 'friend', 'Suitcases and train tickets.'],
+  'la música': ['cafe', 'friend', 'Otto has his headphones on.'], 'el fútbol': ['park', 'friend', 'A match in the park. Goal!'], 'bailar': ['school', 'friend', 'Salsa night after class.'], 'me gusta': ['cafe', 'friend', 'Otto asks if you like the café.'],
+  'me encanta': ['cafe', 'friend', 'Otto asks about the churros. You ADORE them.'], 'a veces': ['cafe', 'friend', '“Do you cook?” Once in a while.'],
   'me levanto': ['home', 'elder', 'The alarm rings at 7.'], 'me ducho': ['home', 'elder', 'Bathroom time.'], 'desayuno': ['home', 'elder', 'Coffee and toast at 8.'], 'salgo de casa': ['home', 'elder', 'Keys, bag, out the door.'],
-  'vuelvo': ['station', 'coworker', 'Heading home after work.'], 'ceno': ['home', 'elder', 'Evening meal time (late, in Spain!).'], 'me acuesto': ['home', 'elder', 'It’s midnight. Bedtime.'], 'normalmente': ['cafe', 'friend', 'Leo asks what time you usually wake up.'], 'primero': ['home', 'elder', 'Grandpa Hiro asks about your morning.'], 'después': ['home', 'elder', 'Coffee, and after that…'],
-  'la cabeza': ['hospital', 'doctor', 'You point at your head.'], 'el estómago': ['hospital', 'doctor', 'Too many tacos last night.'], 'me duele': ['hospital', 'doctor', 'Dr. Hiro asks what’s wrong.'], 'la fiebre': ['hospital', 'doctor', 'The thermometer says 38.5°C.', 'them'],
-  'resfriado': ['hospital', 'doctor', 'Sneezing and a runny nose.'], 'la medicina': ['hospital', 'doctor', 'Dr. Hiro hands you a small box.', 'them'], 'el médico': ['street', 'friend', 'You look pale. Who should you see?'], 'el hospital': ['street', 'friend', 'You look very pale. Leo is worried.'], 'enfermo': ['home', 'friend', 'You can’t come to the party.'], 'necesito': ['shop', 'clerk', 'You must have water. Now.'],
+  'vuelvo': ['station', 'coworker', 'Heading home after work.'], 'ceno': ['home', 'elder', 'Evening meal time (late, in Spain!).'], 'me acuesto': ['home', 'elder', 'It’s midnight. Bedtime.'], 'normalmente': ['cafe', 'friend', 'Otto asks what time you usually wake up.'], 'primero': ['home', 'elder', 'Grandpa Sheldon asks about your morning.'], 'después': ['home', 'elder', 'Coffee, and after that…'],
+  'la cabeza': ['hospital', 'doctor', 'You point at your head.'], 'el estómago': ['hospital', 'doctor', 'Too many tacos last night.'], 'me duele': ['hospital', 'doctor', 'Dr. Sheldon asks what’s wrong.'], 'la fiebre': ['hospital', 'doctor', 'The thermometer says 38.5°C.', 'them'],
+  'resfriado': ['hospital', 'doctor', 'Sneezing and a runny nose.'], 'la medicina': ['hospital', 'doctor', 'Dr. Sheldon hands you a small box.', 'them'], 'el médico': ['street', 'friend', 'You look pale. Who should you see?'], 'el hospital': ['street', 'friend', 'You look very pale. Otto is worried.'], 'enfermo': ['home', 'friend', 'You can’t come to the party.'], 'necesito': ['shop', 'clerk', 'You must have water. Now.'],
   // Part 5–6
   '¿me lo puedo probar?': ['shop', 'clerk', 'You found a jacket you love.'], 'la talla': ['shop', 'clerk', 'The clerk asks which one you wear.', 'them'], 'me queda grande': ['shop', 'clerk', 'You could fit two of you inside.'],
   'pequeño': ['shop', 'clerk', 'The zip won’t close.'], 'otro color': ['shop', 'clerk', 'You like it, but not in orange.'], 'caro': ['shop', 'clerk', 'The tag says 300 euros.'], 'barato': ['shop', 'clerk', 'Only 5 euros! What a deal.'],
   'el descuento': ['shop', 'clerk', 'Big red “50%” signs everywhere.'], 'cambiar': ['shop', 'clerk', 'Wrong size. You’re back with the bag.'], 'el recibo': ['shop', 'clerk', 'The clerk asks for proof you bought it.', 'them'],
-  '¿diga?': ['phone', 'local', 'Your phone rings in Madrid.'], '¿bueno?': ['phone', 'friend', 'Your phone rings in Mexico City. It’s Leo.'], 'un momento': ['phone', 'clerk', 'Sophia needs a second to check.', 'them'],
-  'ocupado': ['office', 'coworker', 'You’re drowning in work when the phone rings.'], 'luego': ['phone', 'friend', 'You can’t talk right now.'], 'te llamo': ['phone', 'friend', 'You promise to ring Leo back.'],
-  'el mensaje': ['phone', 'friend', 'Leo’s phone buzzes with your words.'], 'llego tarde': ['station', 'friend', 'Your train is stuck.'], 'la batería': ['phone', 'friend', 'Your screen shows 1%.'], 'ya llegué': ['cafe', 'friend', 'You walk in and wave at Leo.'],
-  'creo que': ['cafe', 'friend', 'Leo asks your opinion about his plan.'], 'tienes razón': ['cafe', 'friend', 'Leo says churros taste better with chocolate.'], 'estoy de acuerdo': ['office', 'coworker', 'Sophia suggests a long lunch break.'],
-  'no sé': ['street', 'local', 'A stranger asks you for directions.'], 'la verdad': ['cafe', 'friend', 'Leo asks if you liked his cooking.'], 'quizás': ['street', 'friend', 'Grey clouds are rolling in.'],
-  '¡qué guay!': ['street', 'friend', 'Leo shows you his new skateboard.'], 'aburrido': ['school', 'friend', 'A two-hour lecture about paperclips.'], 'en mi opinión': ['cafe', 'friend', 'A big debate: tea or coffee?'], '¡claro!': ['cafe', 'friend', '“Want dessert?” Obviously!'],
-  'fui': ['cafe', 'friend', 'Leo asks about your trip.'], 'comí': ['cafe', 'friend', 'Leo asks if you’ve had lunch.'], 'vi': ['cafe', 'friend', 'Leo asks if you saw the new film.'], 'fue divertido': ['cafe', 'friend', 'Leo asks how the trip was.'],
-  'la semana pasada': ['cafe', 'friend', 'Leo asks when you went.'], 'de repente': ['street', 'friend', 'Out of nowhere, a cat jumps out!'], 'así que': ['cafe', 'friend', 'It rained, so…'], 'pero': ['cafe', 'friend', 'Fun trip… but you lost your wallet.'],
-  'al final': ['cafe', 'friend', 'After 3 hours of waiting, finally…'], '¡qué sorpresa!': ['street', 'friend', 'Leo jumps out from behind a tree.']
+  '¿diga?': ['phone', 'local', 'Your phone rings in Madrid.'], '¿bueno?': ['phone', 'friend', 'Your phone rings in Mexico City. It’s Otto.'], 'un momento': ['phone', 'clerk', 'Tabby needs a second to check.', 'them'],
+  'ocupado': ['office', 'coworker', 'You’re drowning in work when the phone rings.'], 'luego': ['phone', 'friend', 'You can’t talk right now.'], 'te llamo': ['phone', 'friend', 'You promise to ring Otto back.'],
+  'el mensaje': ['phone', 'friend', 'Otto’s phone buzzes with your words.'], 'llego tarde': ['station', 'friend', 'Your train is stuck.'], 'la batería': ['phone', 'friend', 'Your screen shows 1%.'], 'ya llegué': ['cafe', 'friend', 'You walk in and wave at Otto.'],
+  'creo que': ['cafe', 'friend', 'Otto asks your opinion about his plan.'], 'tienes razón': ['cafe', 'friend', 'Otto says churros taste better with chocolate.'], 'estoy de acuerdo': ['office', 'coworker', 'Tabby suggests a long lunch break.'],
+  'no sé': ['street', 'local', 'A stranger asks you for directions.'], 'la verdad': ['cafe', 'friend', 'Otto asks if you liked his cooking.'], 'quizás': ['street', 'friend', 'Grey clouds are rolling in.'],
+  '¡qué guay!': ['street', 'friend', 'Otto shows you his new skateboard.'], 'aburrido': ['school', 'friend', 'A two-hour lecture about paperclips.'], 'en mi opinión': ['cafe', 'friend', 'A big debate: tea or coffee?'], '¡claro!': ['cafe', 'friend', '“Want dessert?” Obviously!'],
+  'fui': ['cafe', 'friend', 'Otto asks about your trip.'], 'comí': ['cafe', 'friend', 'Otto asks if you’ve had lunch.'], 'vi': ['cafe', 'friend', 'Otto asks if you saw the new film.'], 'fue divertido': ['cafe', 'friend', 'Otto asks how the trip was.'],
+  'la semana pasada': ['cafe', 'friend', 'Otto asks when you went.'], 'de repente': ['street', 'friend', 'Out of nowhere, a cat jumps out!'], 'así que': ['cafe', 'friend', 'It rained, so…'], 'pero': ['cafe', 'friend', 'Fun trip… but you lost your wallet.'],
+  'al final': ['cafe', 'friend', 'After 3 hours of waiting, finally…'], '¡qué sorpresa!': ['street', 'friend', 'Otto jumps out from behind a tree.']
 });
 /* =====================================================================
    SPEAKABOO — SCENE-FIRST LESSONS
@@ -9232,10 +8965,8 @@ Object.assign(SCENE_CTX.es, {
   for (const c of Object.values(COURSES)) for (const u of c.units) for (const w of (u.words || [])) if (/^two \(2\)/i.test(w.en) && ART.n2) { w.pic = 'n2'; if (VOCAB_INDEX[w.id] && VOCAB_INDEX[w.id].lang === c.code && /^two/i.test(VOCAB_INDEX[w.id].en)) VOCAB_INDEX[w.id].pic = 'n2'; }
 })();
 const ROLE_VOICE = { friend: 'voice_leo_04', clerk: 'voice_sophia_02', coworker: 'voice_sophia_02', elder: 'voice_hiro_01', teacher: 'voice_hiro_01', doctor: 'voice_hiro_01', driver: 'voice_hiro_01' };
-const ROLE_NAME = { friend: 'Leo', clerk: 'Sophia', coworker: 'Sophia', elder: 'Grandpa Hiro', teacher: 'Grandpa Hiro', doctor: 'Dr. Hiro', driver: 'The driver', local: '' };
-/* The Arabic course has its own cast, so the caption matches the scene. */
-const ROLE_NAME_AR = { friend: 'Jamal', clerk: 'Sara', coworker: 'Sara', elder: 'Grandpa Yusuf', teacher: 'Grandpa Yusuf', doctor: 'Dr. Yusuf', driver: 'The driver', local: '' };
-const roleName = r => ((course() || {}).code === 'ar' ? ROLE_NAME_AR : ROLE_NAME)[r];
+const ROLE_NAME = { friend: 'Otto', clerk: 'Tabby', coworker: 'Tabby', elder: 'Grandpa Sheldon', teacher: 'Grandpa Sheldon', doctor: 'Dr. Sheldon', driver: 'The driver', local: '' };
+const roleName = r => ROLE_NAME[r];
 function ctxOf(w) {
   const m = SCENE_CTX[course().code] || {}, k = w && (m[w.t] || m[String(w.t).toLowerCase()]);
   return k ? { place: k[0], role: k[1], cap: k[2], who: k[3] || 'you' } : null;
@@ -9271,10 +9002,10 @@ function placeSVG(place) {
   return `<rect width="320" height="170" fill="#EEF0FF"/><rect x="96" y="14" width="128" height="70" rx="6" fill="#2F6B4F" stroke="#C9A27E" stroke-width="5"/>
     <text x="160" y="58" text-anchor="middle" font-size="22" font-weight="700" fill="#F4F1EA" font-family="system-ui, sans-serif">A 가 ع</text>${floor}`;
 }
-function charInSVG(kind, x, y, size, mood) {
+function charInSVG(kind, x, y, size, mood, twin) {
   let inner;
-  if (kind === 'you') { const a = MASCOT_ART[P().mascot] || MASCOT_ART.mandu; inner = a.body + mascotFace(mood, a); }
-  else if (ROLE_VOICE[kind]) { const a = charArt(ROLE_VOICE[kind]); inner = a.body + mascotFace(mood, a) + a.extra; }
+  if (kind === 'you') { const a = MASCOT_ART[twin ? 'mandu' : P().mascot] || MASCOT_ART.mandu; inner = a.body + mascotFace(mood, a); }
+  else if (ROLE_VOICE[kind]) { const a = charArt(ROLE_VOICE[kind]); inner = a.body + mascotFace(mood, a); }
   else { const id = (courseCast()[0]) || 'mandu', a = MASCOT_ART[id] || MASCOT_ART.mandu; inner = a.body + mascotFace(mood, a); }
   return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="-4 -6 128 126">${inner}</svg>`;
 }
@@ -9285,7 +9016,7 @@ function panelHTML(w, bubble = 'word', opts = {}) {
   const them = x.role;
   const speakerYou = x.who !== 'them';
   const svg = `<svg class="pn-art" viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${placeSVG(x.place)}
-    ${charInSVG('you', 22, 58, 100, speakerYou && bubble !== 'blank' ? 'cheer' : opts.youMood || 'happy')}
+    ${charInSVG('you', 22, 58, 100, speakerYou && bubble !== 'blank' ? 'cheer' : opts.youMood || 'happy', ROLE_VOICE[them] && STORY_CAST[ROLE_VOICE[them]].who === P().mascot)}
     ${charInSVG(them, 196, 52, 106, opts.themMood || (speakerYou ? 'happy' : 'cheer'))}
     ${counter ? '<rect x="184" y="128" width="136" height="42" fill="#C98B5E"/><rect x="184" y="124" width="136" height="8" rx="3" fill="#E0A877"/>' : ''}</svg>`;
   const bub = bubble === 'none' ? '' : `<div class="pn-bub ${speakerYou ? 'you' : 'them'} ${bubble === 'blank' ? 'blank' : ''}">${bubble === 'blank' ? '<b>?</b>' : `<span class="script" ${attrs(c)}>${esc(w.t)}</span>${w.r && !isLatinLang(course().code) || opts.rom ? `<small>${esc(w.r)}</small>` : ''}`}</div>`;

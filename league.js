@@ -7,12 +7,12 @@
      Cup     three knockout races a week (race.js) and a trophy.
    Who you race: with cloud accounts on, and only after you tap Join, real
    learners share a group through Firestore. Empty places are taken by Boo's
-   friends, always labelled "Boo crew", so nobody is ever a fake person.
+   friends, always labelled "Boo’s friend", so nobody is ever a fake person.
    Everything is kept in P().league and travels with the account.
    ===================================================================== */
 const League = (() => {
   const BN = () => !!(window.I18N && I18N.BN), T = (en, bn) => (BN() ? bn : en), N = x => (BN() ? I18N.num(x) : String(x)), nameOf = k => { const n = (MASCOTS[k] || {}).name || k; return BN() ? I18N.t(n) : n; };
-  const WEEK = 7 * DAY, W0 = 4 * DAY, SIZE = 12, UP = 4, DOWN = 3;
+  const WEEK = 7 * DAY, W0 = 4 * DAY, SIZE = 12, FULL = 8, UP = 3, DOWN = 2;   // up to 12 learners share a group; friends fill a quiet one up to 8
   const weekOf = (t = Date.now()) => Math.floor((t - W0) / WEEK), endOf = w => W0 + (w + 1) * WEEK;
   const ord = n => BN() ? N(n) + ({ 1: 'ম', 2: 'য়', 3: 'য়', 4: 'র্থ', 5: 'ম', 6: 'ষ্ঠ', 7: 'ম', 8: 'ম', 9: 'ম', 10: 'ম' }[n] || 'তম') : n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
   const left = ms => { const h = Math.max(0, Math.floor(ms / 36e5)), d = Math.floor(h / 24); return d > 7 ? T(`${d} days`, `${N(d)} দিন`) : d ? T(`${d} day${d > 1 ? 's' : ''} ${h % 24} h`, `${N(d)} দিন ${N(h % 24)} ঘণ্টা`) : h ? T(`${h} hour${h > 1 ? 's' : ''}`, `${N(h)} ঘণ্টা`) : T(`${Math.max(1, Math.ceil(ms / 6e4))} min`, `${N(Math.max(1, Math.ceil(ms / 6e4)))} মিনিট`); };
@@ -59,7 +59,7 @@ const League = (() => {
       for (let i = 0; i < lv; i++) if (!old.got.includes(i)) give(RW[i]);
       L.season = { key: sn.key, xp: 0, got: [] }; Store.save();
     }
-    if (!L.cup || L.cup.week !== w) L.cup = { week: w, round: 0, rivals: cupRivals(w) };
+    if (!L.cup || L.cup.week !== w || L.cup.rivals.some(k => !CREW_IDS.includes(k) || k === p.mascot)) L.cup = { week: w, round: 0, rivals: cupRivals(w) };
     return L;
   }
   function give([kind, n]) { const p = P(); if (kind === 'gems') p.gems += n; else if (kind === 'freeze') { if (p.freezes < 2) p.freezes++; else p.gems += 50; } else if (kind === 'hearts') Hearts.gain(MAX_HEARTS); }
@@ -68,14 +68,15 @@ const League = (() => {
   const rng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const mix = (r, a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   /** Boo's friends for a week. Their points follow a fixed plan for that week, so they never react to what you do. */
+  const CREW_IDS = [...MASCOT_ORDER, 'sheldon'];
   function crew(week, tier, group, at) {
-    const r = rng(week * 131 + tier * 17 + (group || 0) * 7919 + 5), ids = mix(r, Object.keys(BOO_LOOK).filter(k => k !== 'mandu' && MASCOTS[k])).slice(0, SIZE - 1), f = Math.max(0, Math.min(1, (at - (W0 + week * WEEK)) / WEEK));
+    const r = rng(week * 131 + tier * 17 + (group || 0) * 7919 + 5), ids = mix(r, CREW_IDS.filter(k => k !== P().mascot)), f = Math.max(0, Math.min(1, (at - (W0 + week * WEEK)) / WEEK));
     const spots = mix(r, ids.map((_, i) => i));
     return ids.map((k, i) => { const goal = TIERS[tier].top * (1 - spots[i] / ids.length * .94) * (.88 + r() * .2), n = 6 + Math.floor(r() * 9); let done = 0, all = 0; for (let j = 0; j < n; j++) { const when = r(), size = .5 + r(); all += size; if (when <= f) done += size; } return { k, n: nameOf(k), m: k, w: '', x: Math.round(goal * done / all / 5) * 5, crew: 1 }; });
   }
   function board(L, members, at = Date.now()) {
     const p = P(), others = (members || []).filter(m => !m.me).slice(0, SIZE - 1), me = { n: p.name, m: p.mascot, w: p.wear || '', x: L.xp, me: 1 };
-    return [me, ...others, ...crew(L.week, L.tier, L.group, Math.min(at, endOf(L.week) - 1)).slice(0, SIZE - 1 - others.length)].sort((a, b) => b.x - a.x || (b.me || 0) - (a.me || 0) || String(a.n).localeCompare(b.n));
+    return [me, ...others, ...crew(L.week, L.tier, L.group, Math.min(at, endOf(L.week) - 1)).slice(0, Math.max(0, FULL - 1 - others.length))].sort((a, b) => b.x - a.x || (b.me || 0) - (a.me || 0) || String(a.n).localeCompare(b.n));
   }
   const rankOf = b => b.findIndex(x => x.me) + 1;
 
@@ -112,7 +113,7 @@ const League = (() => {
     const L = st(), o = L && L.pending; if (!o || settle.on) return; settle.on = true;
     let members = [];
     if (o.group != null && L.on) { if (online()) { try { members = read(await groupRef(o).get()); } catch (e) { if (Date.now() - o.at < 2 * DAY) { settle.on = false; return; } } } else if (Date.now() - o.at < 2 * DAY) { settle.on = false; return; } }
-    const b = board(o, members, endOf(o.week) - 1), rank = rankOf(b), to = rank <= UP ? Math.min(TIERS.length - 1, o.tier + 1) : rank > SIZE - DOWN ? Math.max(0, o.tier - 1) : o.tier, gems = [50, 30, 20][rank - 1] || (rank <= UP ? 10 : 0);
+    const b = board(o, members, endOf(o.week) - 1), rank = rankOf(b), to = rank <= UP ? Math.min(TIERS.length - 1, o.tier + 1) : rank > b.length - DOWN ? Math.max(0, o.tier - 1) : o.tier, gems = [50, 30, 20][rank - 1] || (rank <= UP ? 10 : 0);
     delete L.pending; L.tier = to; L.best = Math.max(L.best || 0, to); if (rank === 1) L.wins++; P().gems += gems; L.result = { rank, from: o.tier, to, xp: o.xp, gems }; Store.save(); settle.on = false; push(500); renderChrome();
     if (UI.tab === 'league') { draw(); showResult(); } else setTimeout(showResult, 1500);
   }
@@ -139,8 +140,7 @@ const League = (() => {
 
   /* ---------- the cup ---------- */
   function cupRivals(w) {
-    const rgb = k => (MASCOT_ART[k]?.d || '#000000').match(/\w\w/g).map(h => parseInt(h, 16)), own = rgb(P().mascot), ok = k => k !== P().mascot && k !== 'mandu' && MASCOTS[k] && rgb(k).reduce((n, v, i) => n + Math.abs(v - own[i]), 0) > 150;
-    return mix(rng(w * 977 + 3), Object.keys(BOO_LOOK).filter(ok)).slice(0, 3);
+    return mix(rng(w * 977 + 3), CREW_IDS.filter(k => k !== P().mascot && k !== 'mandu' && k !== 'sheldon')).slice(0, 3);
   }
   const ROUND = () => [T('Quarter-final', 'কোয়ার্টার ফাইনাল'), T('Semi-final', 'সেমিফাইনাল'), T('Final', 'ফাইনাল')];
   function playCup() {
@@ -157,9 +157,9 @@ const League = (() => {
   const V = {
     league(L) {
       const t = TIERS[L.tier], b = board(L, live), real = !!(live && live.length > 1), canJoin = Acct.cloud() && !L.on;
-      const row = (x, i) => { const r = i + 1; return `${r === UP + 1 && L.tier < TIERS.length - 1 ? `<div class="lg-zone up">${T('Above this line you move up', 'এই রেখার উপরে থাকলে উপরের লিগে যাবেন')}</div>` : ''}${r === SIZE - DOWN + 1 && L.tier > 0 ? `<div class="lg-zone dn">${T('Below this line you move down', 'এই রেখার নিচে থাকলে নিচের লিগে যাবেন')}</div>` : ''}<div class="lg-row ${x.me ? 'me' : ''}" ${x.me ? 'aria-current="true"' : ''}><b class="lg-rk r${r}">${N(r)}</b><span class="lg-av">${ghostAvatar(x.m, WARDROBE.some(w => w.id === x.w) ? x.w : '')}</span><span class="lg-nm"><b ${x.crew ? '' : 'translate="no"'}>${esc(x.n)}</b>${x.me ? `<small>${T('You', 'আপনি')}</small>` : x.crew ? `<small>${T('Boo crew', 'বু-এর বন্ধু')}</small>` : ''}</span><span class="lg-xp">${N(x.x)} <small>${T('pts', 'পয়েন্ট')}</small></span></div>`; };
+      const row = (x, i) => { const r = i + 1; return `${r === UP + 1 && L.tier < TIERS.length - 1 ? `<div class="lg-zone up">${T('Above this line you move up', 'এই রেখার উপরে থাকলে উপরের লিগে যাবেন')}</div>` : ''}${r === b.length - DOWN + 1 && L.tier > 0 ? `<div class="lg-zone dn">${T('Below this line you move down', 'এই রেখার নিচে থাকলে নিচের লিগে যাবেন')}</div>` : ''}<div class="lg-row ${x.me ? 'me' : ''}" ${x.me ? 'aria-current="true"' : ''}><b class="lg-rk r${r}">${N(r)}</b><span class="lg-av">${ghostAvatar(x.m, WARDROBE.some(w => w.id === x.w) ? x.w : '')}</span><span class="lg-nm"><b ${x.crew ? '' : 'translate="no"'}>${esc(x.n)}</b>${x.me ? `<small>${T('You', 'আপনি')}</small>` : x.crew ? `<small>${T('Boo’s friend', 'বু-এর বন্ধু')}</small>` : ''}</span><span class="lg-xp">${N(x.x)} <small>${T('pts', 'পয়েন্ট')}</small></span></div>`; };
       return `<div class="lg-head" style="--a:${t.a};--b:${t.b}"><div class="lg-tiers">${TIERS.map((x, i) => `<span class="${i === L.tier ? 'on' : i > L.tier ? 'off' : ''}" title="${esc(T(x.en, x.bn))}">${badge(i, i > L.tier)}</span>`).join('')}</div><h1>${T(t.en + ' league', t.bn + ' লিগ')}</h1><p>${L.tier < TIERS.length - 1 ? T(`Top ${UP} move up`, `সেরা ${N(UP)} জন উপরে যাবেন`) : T('The highest league', 'সবচেয়ে উঁচু লিগ')} · <b>${left(endOf(L.week) - Date.now())}</b> ${T('left', 'বাকি')}</p></div>
-        ${canJoin ? `<div class="card lg-join"><div><b>${T('Race real learners', 'সত্যিকারের শিক্ষার্থীদের সাথে লড়ুন')}</b><p>${T('Others see your name, your Boo and your points. Never your email.', 'অন্যরা শুধু আপনার নাম, বু আর পয়েন্ট দেখবেন। ইমেইল কখনো নয়।')}</p></div><button class="btn primary sm" data-lg="join">${T('Join', 'যোগ দিন')}</button></div>` : ''}
+        ${canJoin ? `<div class="card lg-join"><div><b>${T('Race real learners', 'সত্যিকারের শিক্ষার্থীদের সাথে লড়ুন')}</b><p>${T('Others see your name, your character and your points. Never your email.', 'অন্যরা শুধু আপনার নাম, চরিত্র আর পয়েন্ট দেখবেন। ইমেইল কখনো নয়।')}</p></div><button class="btn primary sm" data-lg="join">${T('Join', 'যোগ দিন')}</button></div>` : ''}
         ${L.xp ? '' : `<p class="lg-tip">${T('Finish any lesson or game to earn your first points this week.', 'এ সপ্তাহের প্রথম পয়েন্ট পেতে যেকোনো পাঠ বা খেলা শেষ করুন।')}</p>`}
         <div class="card lg-board">${b.map(row).join('')}</div>
         <p class="lg-note">${real ? T('Learners from around the world, with Boo’s friends in the empty places.', 'সারা বিশ্বের শিক্ষার্থী, আর খালি জায়গায় বু-এর বন্ধুরা।') : L.on ? T('You’re in. Learners join your group as the week goes on.', 'আপনি আছেন। সপ্তাহ জুড়ে আরও শিক্ষার্থী যোগ দেবেন।') : T('This week you’re racing Boo’s friends.', 'এ সপ্তাহে আপনি বু-এর বন্ধুদের সাথে লড়ছেন।')}${L.on ? ` <button class="link" data-lg="leave">${T('Leave', 'বেরিয়ে যান')}</button>` : ''}</p>`;

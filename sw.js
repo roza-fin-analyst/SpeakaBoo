@@ -1,7 +1,7 @@
 /* GabBoo service worker: works offline after the first visit. Bump VERSION to ship an update. */
-const VERSION = 'gabboo-v164';
+const VERSION = 'gabboo-v165';
 const VOICES = 'gabboo-voices-1';   // recorded lines stay on the phone when the app updates
-const SHELL = ['./', './index.html', './config.js', './bn.js', './i18n.js', './quran.js', './en_bn.js', './more_lessons.js', './skylines.js', './games.js', './race.js', './league.js', './alive.js', './ready.js', './manor.js', './app.js', './pictures.js', './voice/index.js', './recorded.js', './styles.css', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const SHELL = ['./', './index.html', './config.js', './bn.js', './i18n.js', './quran.js', './en_bn.js', './more_lessons.js', './skylines.js', './games.js', './race.js', './league.js', './alive.js', './ready.js', './manor.js', './app.js', './pictures.js', './friends.js', './voice/index.js', './recorded.js', './styles.css', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== VOICES).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
