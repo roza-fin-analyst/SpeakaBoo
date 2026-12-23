@@ -90,11 +90,14 @@ const Ready = (() => {
     let sel = cur; $$('[data-pick]').forEach(b => b.onclick = () => { sel = b.dataset.pick; Sfx.tap(); $$('[data-pick]').forEach(x => x.setAttribute('aria-checked', x === b)); });
     $('#rd-save').onclick = () => { const d = $('#rd-date').value; LS().goal = { id: sel, date: d && d > iso(now) ? d : '', at: g.id === sel ? g.at : now }; Store.save(); closeSheet(); Sfx.complete(); Haptic.go(Haptic.P.streak); showTab('now'); };
   }
-  function openMoment(slot) {
-    const u = unitOf(slot); if (!u) return; const s = state(u), c = course(), S = (u.sentences || []).slice(0, 6);
-    openSheet(`<div class="sheet-head"><div><small class="rd-k">${esc(u.title)}</small><h2>${can(slot)}</h2></div><button class="icon-btn" data-close aria-label="${T('Close', 'বন্ধ')}">${ICON.x}</button></div>
+  const slotFor = u => Object.keys(CAN).find(s => unitOf(s) === u);
+  const openMoment = slot => { const u = unitOf(slot); if (u) openUnit(u, can(slot)); };
+  /** One chapter as a room: learn it, prove it in the dark, or show a line to someone. shut = its door is still locked. */
+  function openUnit(u, title, shut) {
+    const s = state(u), c = course(), S = (u.sentences || []).slice(0, 6), slot = slotFor(u); title = title || (slot ? can(slot) : esc(u.title));
+    openSheet(`<div class="sheet-head"><div><small class="rd-k">${shut ? T('Still locked', 'এখনো বন্ধ') : esc(u.title)}</small><h2>${title}</h2></div><button class="icon-btn" data-close aria-label="${T('Close', 'বন্ধ')}">${ICON.x}</button></div>
       <div class="rd-steps"><div class="${s.scenes >= UNIT_LESSONS || s.pass ? 'ok' : ''}"><i>${s.scenes >= UNIT_LESSONS || s.pass ? ICON.check : N(1)}</i><b>${T('Learn it', 'শিখুন')}</b><small>${T(`${s.scenes} of ${UNIT_LESSONS} scenes`, `${N(s.scenes)}/${N(UNIT_LESSONS)} দৃশ্য`)}</small></div><div class="${s.pass ? 'ok' : ''}"><i>${s.pass ? ICON.check : N(2)}</i><b>${T('Lights Out', 'বাতি নেভানো')}</b><small>${s.pass ? (s.faded ? T('Worth a refresh', 'আবার ঝালিয়ে নিন') : T('You can do this', 'আপনি পারেন')) : T('No words to lean on', 'লেখা ছাড়াই')}</small></div></div>
-      <div class="rd-btns">${s.scenes < UNIT_LESSONS ? `<button class="btn primary" data-go="${u.id}:${s.scenes}:lesson">${T('Learn', 'শিখুন')}</button>` : ''}<button class="btn ${s.scenes < UNIT_LESSONS ? 'ghost' : 'primary'}" data-rd-dark="${u.id}">${T('Lights Out', 'বাতি নেভান')}</button></div>
+      ${shut ? `<p class="note">${T('Finish the room before it, or pass Lights Out to open this one now.', 'আগের ঘরটি শেষ করুন, অথবা বাতি নেভানো পাশ করে এটি এখনই খুলুন।')}</p>` : ''}<div class="rd-btns">${shut ? '' : s.scenes < UNIT_LESSONS ? `<button class="btn primary" data-go="${u.id}:${s.scenes}:lesson">${T('Learn', 'শিখুন')}</button>` : `<button class="btn ghost" data-go="${u.id}:${UNIT_LESSONS - 1}:lesson">${T('Learn again', 'আবার শিখুন')}</button>`}<button class="btn ${!shut && s.scenes < UNIT_LESSONS ? 'ghost' : 'primary'}" data-rd-dark="${u.id}">${T('Lights Out', 'বাতি নেভান')}</button></div>
       <h3 class="rd-h3">${T('Show it to someone', 'কাউকে দেখান')}</h3><p class="note">${T('In a real moment, tap a line to fill the screen and play it loud. Works offline.', 'দরকারের সময় একটি লাইনে চাপ দিন: বড় করে দেখাবে ও জোরে বলবে। ইন্টারনেট ছাড়াও চলে।')}</p>
       <div class="rd-lines">${S.map((x, i) => `<button data-rd-show="${u.id}:${i}"><span class="script" ${attrs(c)}>${esc(x.t)}</span><small>${esc(cleanEn(x.en))}</small></button>`).join('')}</div>`);
   }
@@ -139,7 +142,7 @@ const Ready = (() => {
       const at = o.i; $('#dr-next').onclick = () => { if (this.on === o && o.i === at) { Voice.stop(); o.i++; this.ask(); } };
     },
     end() {
-      const o = this.on, ok = o.good >= 5, R_ = (LS().ready ||= {}), r = (R_[o.u.id] ||= {}), first = ok && !r.ok, slot = Object.keys(CAN).find(s => unitOf(s) === o.u); r.best = Math.max(r.best || 0, o.good); r.at = Date.now(); if (ok) r.ok = Date.now(); award(4 + o.good * 2 + (ok ? 6 : 0)); if (first) P().gems += 10; Store.save(); o.done = true;
+      const o = this.on, ok = o.good >= 5, R_ = (LS().ready ||= {}), r = (R_[o.u.id] ||= {}), first = ok && !r.ok, slot = Object.keys(CAN).find(s => unitOf(s) === o.u); r.best = Math.max(r.best || 0, o.good); r.at = Date.now(); if (ok) { r.ok = Date.now(); const path = LS().path; if ((path[o.u.id] || 0) < UNIT_LESSONS) path[o.u.id] = UNIT_LESSONS; }   // proved it: the room is yours award(4 + o.good * 2 + (ok ? 6 : 0)); if (first) P().gems += 10; Store.save(); o.done = true;
       $('#dr-n').textContent = ''; if (ok) { o.el.classList.remove('night'); o.el.style.setProperty('--day', 1); $$('.dw', o.el).forEach((w, i) => setTimeout(() => w.classList.add('on'), i * 90)); }
       $('#dr-body').innerHTML = `<div class="dr-card"><small>${T(`${o.good} of 6 windows`, `৬টির মধ্যে ${N(o.good)}টি জানালা`)}</small><h2>${ok ? (slot ? can(slot) : esc(o.u.title)) : T('Nearly there', 'প্রায় হয়ে গেছে')}</h2><p>${ok ? (first ? T('You did it with no help. +10 gems', 'কোনো সাহায্য ছাড়াই পেরেছেন। +১০ রত্ন') : T('Still sharp. Well done.', 'এখনো মনে আছে। দারুণ।')) : T('Light five windows to pass. Try again whenever you like.', 'পাঁচটি জানালা জ্বললেই হবে। যখন খুশি আবার চেষ্টা করুন।')}</p></div><div class="dr-end"><button class="btn primary big" id="dr-ok">${ok ? T('Continue', 'এগিয়ে যান') : T('Try again', 'আবার চেষ্টা')}</button>${ok ? '' : `<button class="btn ghost big" id="dr-later">${T('Later', 'পরে')}</button>`}</div>`;
       React.play($('#dr-boo'), o.who, ok ? 'love' : 'proud'); if (ok) { Sfx.level(); Haptic.go(Haptic.P.win); confetti(); } else Sfx.pop();
@@ -153,14 +156,14 @@ const Ready = (() => {
     if (g) { Sfx.tap(); edit(g.dataset.rdGoal); } else if (q('[data-rd="edit"]')) edit(); else if (m) { Sfx.tap(); openMoment(m.dataset.rdM); } else if (d) Dark.open(d.dataset.rdDark); else if (s) show(s.dataset.rdShow);
   });
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const s = $('.rd-show'); if (s) { Voice.stop(); s.remove(); } else if (Dark.on) Dark.close(); });
-  return { T, N, card, edit, openMoment, moments, pct, next, state, can, unitOf, dusk, head, sky, Dark, GOALS, CAN, MAP };
+  return { T, N, card, edit, openMoment, openUnit, moments, pct, next, state, can, unitOf, dusk, head, sky, Dark, GOALS, CAN, MAP };
 })();
 
 /* ---------- where it shows ---------- */
 {
   const { T, N } = Ready;
   const _now = renderNow; renderNow = function () { const out = _now.apply(this, arguments), t = $('#tab-now'), s = t && $('.sky', t); if (!s || !P()) return out; $$('.journey-card:not(.quran-card)', t).forEach(x => x.remove()); s.insertAdjacentHTML('afterend', Ready.card()); return out; };
-  const _learn = renderLearn; renderLearn = function () { const out = _learn.apply(this, arguments), h = $('#tab-learn .journey-head'); if (!h || !P()) return out; const c = course(), us = unitList(c, 'main'), done = us.filter(u => unitProgress(P(), c.code, u.id) >= UNIT_LESSONS).length; h.outerHTML = Ready.head('', T('The Manor', 'বু-এর বাড়ি'), T(`${done} of ${us.length} windows lit. Finish a chapter to light the next.`, `${N(us.length)}টির মধ্যে ${N(done)}টি জানালা জ্বলছে। অধ্যায় শেষ করলেই পরেরটি জ্বলবে।`), done, us.length); return out; };
+  const _learn = renderLearn; renderLearn = function () { const out = _learn.apply(this, arguments), h = $('#tab-learn .journey-head'); if (!h || !P()) return out; const c = course(), us = unitList(c, 'main'), done = us.filter(u => unitProgress(P(), c.code, u.id) >= UNIT_LESSONS).length; h.outerHTML = Ready.head('', T('The Manor', 'বু-এর বাড়ি'), T(`${done} of ${us.length} rooms lit. Finish one to light the next.`, `${N(us.length)}টির মধ্যে ${N(done)}টি ঘরে আলো জ্বলছে। একটি শেষ করলেই পরেরটি জ্বলবে।`), done, us.length); return out; };
   /* Haunts: a street where every scene you finish keeps its light on. */
   { const _nx = Talk.next; Talk.next = function () { const t = this.cur && this.cur.t, out = _nx.apply(this, arguments); if (t && this.cur && this.cur.done) { (LS().scenes ||= {})[t.id] = Date.now(); Store.save(); } return out; }; }
   const LAMP = on => `<svg class="tk-lamp" viewBox="0 0 34 38" aria-hidden="true"><path d="M3 17L17 4l14 13v18H3z" fill="${on ? '#5A4A9C' : '#D9D1E6'}"/><path d="M1 18L17 3l16 15" fill="none" stroke="${on ? '#3B2F6B' : '#B9AFCB'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="11.500" y="18" width="11" height="12" rx="2.500" fill="${on ? '#FFD66B' : '#F4F0FA'}"/></svg>`;

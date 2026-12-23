@@ -4304,8 +4304,7 @@ function paintMascot(el, kind, mood = 'happy', animate = true) {
   if (!el) return;
   [...el.classList].filter(c => c.startsWith('m-')).forEach(c => el.classList.remove(c));
   el.classList.add('mascot'); if (animate) el.classList.add('m-' + mood);
-  const w = el.clientWidth || el.getBoundingClientRect().width || 0;
-  el.innerHTML = mascotSVG(kind, mood, !!w && w < 90);
+  el.innerHTML = mascotSVG(kind, mood);
 }
 
 /* ---------- 4. Storage & profiles (localStorage, try/catch everywhere) ---------- */
@@ -7469,9 +7468,10 @@ let renderLeague = () => {};   // league.js
 function showTab(tab) {
   UI.tab = tab;
   TABS.forEach(([id]) => { $('#tab-' + id).hidden = id !== tab; });
-  const sec = $('#tab-' + tab); if (sec) { sec.classList.remove('tab-in'); void sec.offsetWidth; sec.classList.add('tab-in'); }
+  const sec = $('#tab-' + tab); if (sec) sec.classList.remove('tab-in');
   $$('[data-tab]').forEach(b => { if (b.dataset.tab === (tab === 'letters' || tab === 'quran' ? 'learn' : tab === 'quests' ? 'profile' : tab)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   ({ now: renderNow, learn: renderLearn, letters: renderLetters, quran: () => renderPath('quran'), practice: renderPractice, chat: renderChat, quests: renderQuests, league: () => renderLeague(), profile: renderProfile })[tab]();
+  if (sec) { void sec.offsetWidth; sec.classList.add('tab-in'); }   // slide only once the page is built: one layout, no stutter
 }
 function questHTML(q) {
   return `<div class="quest ${q.done ? 'done' : ''}"><div class="qi">${q.done ? ICON.check : ICON.target}</div>
