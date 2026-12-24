@@ -3813,10 +3813,10 @@ const Mic = {
     return new Promise((resolve, reject) => {
       if (!this.SR) return reject('unsupported');
       let done = false, last = '', alts = [], quietT = null;
-      const r = new this.SR();
+      const r = new this.SR(), giveUp = setTimeout(() => { if (done) return; done = true; clearTimeout(maxT); clearTimeout(quietT); this.active = null; try { r.abort(); } catch (e) { /* ignore */ } last ? resolve([last, ...alts]) : reject('no-speech'); }, (opts.max || 8000) + 1500);   // some phones never answer
       r.lang = lang; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
       const tnorm = opts.target ? norm(opts.target) : '';
-      const finish = list => { if (done) return; done = true; clearTimeout(quietT); clearTimeout(maxT); try { r.abort(); } catch (e) { /* ignore */ } this.active = null; resolve(list.filter(Boolean)); };
+      const finish = list => { if (done) return; done = true; this.misses = 0; clearTimeout(giveUp); clearTimeout(quietT); clearTimeout(maxT); try { r.abort(); } catch (e) { /* ignore */ } this.active = null; resolve(list.filter(Boolean)); };
       const maxT = setTimeout(() => { if (last) finish([last, ...alts]); else { try { r.stop(); } catch (e) { /* ignore */ } } }, opts.max || 8000);
       r.onresult = e => {
         let text = '', final = false, list = [];
@@ -3828,9 +3828,9 @@ const Mic = {
         clearTimeout(quietT); quietT = setTimeout(() => last && finish([last]), 850);
       };
       r.onerror = e => { if (done) return; if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') this.blocked = true;
-        if (last && e.error !== 'not-allowed') return finish([last]); done = true; clearTimeout(maxT); clearTimeout(quietT); this.active = null; reject(e.error || 'error'); };
-      r.onend = () => { if (!done) { if (last) finish([last]); else { done = true; clearTimeout(maxT); this.active = null; reject('no-speech'); } } this.active = null; };
-      try { r.start(); this.active = r; if (typeof Sfx !== 'undefined' && Sfx.tap) Sfx.tap(); } catch (err) { reject('start-failed'); }
+        if (last && e.error !== 'not-allowed') return finish([last]); done = true; clearTimeout(giveUp); clearTimeout(maxT); clearTimeout(quietT); this.active = null; reject(e.error || 'error'); };
+      r.onend = () => { if (!done) { if (last) finish([last]); else { done = true; clearTimeout(giveUp); clearTimeout(maxT); this.active = null; reject('no-speech'); } } this.active = null; };
+      try { r.start(); this.active = r; if (typeof Sfx !== 'undefined' && Sfx.tap) Sfx.tap(); } catch (err) { done = true; clearTimeout(giveUp); clearTimeout(maxT); this.active = null; reject('start-failed'); }
     });
   },
   stop() { try { this.active && this.active.stop(); } catch (e) { /* ignore */ } },
@@ -3840,15 +3840,19 @@ const Mic = {
     try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach(t => t.stop()); P().micReady = true; Store.save(); return true; }
     catch (e) { this.blocked = true; return false; }
   },
+  misses: 0,
   explain(code) {
+    this.misses++; const skip = $('#l-skip'), out = this.misses >= 2 && skip && !skip.hidden && !$('#lesson').hidden;
+    if (out) { skip.classList.remove('nudge'); void skip.offsetWidth; skip.classList.add('nudge'); }   // point at the way out instead of asking for ever
+    if (out && !this.blocked) return code === 'network' ? 'No internet, so I can’t hear you. Tap the button below to carry on.' : 'I still can’t hear you. Try once more, or tap the button below to carry on.';
     return ({
-      'not-allowed': 'Microphone access is blocked here. Use the standalone app file for voice, or type instead.',
-      'service-not-allowed': 'Voice input is blocked in this view. Use the standalone app file for voice, or type instead.',
+      'not-allowed': 'The microphone is off. Allow it in your browser settings.',
+      'service-not-allowed': 'The microphone is off. Allow it in your browser settings.',
       'audio-capture': 'No microphone found.',
-      'no-speech': 'I didn’t hear anything. Tap the mic and speak right away.',
-      'network': 'Speech recognition needs an internet connection.',
-      'unsupported': 'This browser has no speech recognition. Try Chrome or Edge, or type instead.'
-    })[code] || 'Voice input didn’t work. Try again or type instead.';
+      'no-speech': 'I didn’t hear you. Tap the mic and try again.',
+      'network': 'Speaking needs the internet.',
+      'unsupported': 'This browser can’t listen. Try Chrome.'
+    })[code] || 'That didn’t work. Tap the mic and try again.';
   }
 };
 
@@ -5910,7 +5914,7 @@ const Adventure = {
       <p class="adv-narr">${esc(j.story_state.scene_description)}</p>
       ${L ? `<button class="adv-letter" data-say="${esc(L.say || L.g)}"><span class="script" ${attrs(c)}>${esc(L.g)}</span><small>[${esc(L.r)}]${L.hint ? ' - ' + esc(L.hint.split('.')[0]) : ''}</small></button>` : ''}
       <div class="adv-stage"><div class="adv-char" id="adv-char"></div>
-        <button class="adv-bubble" id="adv-line"><span class="adv-who">${esc(cast.short)}<em class="emo ${e}">${esc(e)} · ${ce.tts_modifiers.speed}×</em></span>
+        <button class="adv-bubble" id="adv-line"><span class="adv-who">${esc(cast.short)}<em class="emo ${e}">${esc(EMO_LABEL[e] || e)}</em></span>
           <span class="adv-prim script" ${attrs(c)}>${primHTML}</span><span class="adv-sub">${esc(j.display_text.secondary_english_subtext)}</span>${ICON.speaker}</button></div>
       <div class="adv-choices">${j.story_state.user_choices.map((x, n) => `<button class="adv-ch" data-id="${x.choice_id}" style="animation-delay:${n * 70 + 150}ms"><span class="script" ${attrs(c)}>${esc(x.ui_button_text)}</span><small>${esc(x.english_translation)}</small></button>`).join('')}</div>
       <div class="adv-fb" id="adv-fb" hidden></div></div>`;
@@ -6393,7 +6397,7 @@ function translateHelp() {
 function toast(msg, g) {
   const el = document.createElement('div'); el.className = 'toast';
   el.innerHTML = (g ? `<span class="g">${esc(g)}</span>` : '') + `<span>${esc(msg)}</span>`;
-  const box = $('#toasts'); box.append(el); while (box.children.length > 2) box.firstElementChild.remove(); setTimeout(() => el.remove(), 3200);
+  const box = $('#toasts'); box.append(el); while (box.children.length > ($('#lesson').hidden ? 2 : 1)) box.firstElementChild.remove(); setTimeout(() => el.remove(), 3200);
 }
 function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -7027,6 +7031,12 @@ const Runner = {
     const step = this.queue[this.i], p = P(), mc = MASCOTS[p.mascot];
     const n = info.weight || 1, good = info.correctCount ?? (ok ? n : 0);
     this.graded += n; this.correct += good;
+    if (info.soft) {   // three honest tries at saying it: no cheer, no telling off, no score
+      this.graded -= n; this.correct -= good;
+      const foot = $('#l-foot'); foot.hidden = false; foot.className = 'l-foot bad free';
+      $('#l-fb').hidden = false; $('#l-fb-title').textContent = 'Keep practising'; $('#l-fb-msg').textContent = ''; $('#l-fb-detail').innerHTML = `<small>${esc(info.teach || '')}</small>`;
+      $('#l-skip').hidden = true; Sfx.pop(); React.play($('#l-fb-m'), p.mascot, 'happy'); this.nextOnly('Continue'); return;
+    }
     if (info.free && !ok) {   // "guess first" steps: a miss costs nothing
       this.graded -= n;
       const foot = $('#l-foot'); foot.hidden = false; foot.className = 'l-foot bad free';
@@ -7413,6 +7423,7 @@ const RENDER = {
     el.addEventListener('click', e => {
       if (R.locked) return;
       const b = e.target.closest('[data-b]'), a = e.target.closest('[data-a]');
+      if (b && (chosen.length >= answer.length || chosen.includes(+b.dataset.b))) return;   // full: it is about to be checked, so quick extra taps cannot strand you
       if (b) { chosen.push(+b.dataset.b); Sfx.tap(); if (!toEn) Voice.speak(bank.find(x => x.i === +b.dataset.b).w); redraw(); }
       else if (a) { chosen.splice(chosen.indexOf(+a.dataset.a), 1); redraw(); }
       const hw = e.target.closest('.hw'); if (hw) toast(hw.title);
@@ -7454,7 +7465,7 @@ const RENDER = {
           <div class="row"><button class="btn good sm" id="sp-self-ok">I said it well</button><button class="btn ghost sm" id="sp-self-no">Needs practice</button></div></div>`}
         ${echoHTML()}
       </div>`;
-    paintMascot($('#sp-boo', el), who, 'think', true);
+    paintMascot($('#sp-boo', el), who, 'happy', true);
     R.skipAllowed('Can’t speak now'); wireEcho(el, it.t, who);
     if (!canMic) { setTimeout(() => Voice.speak(it.t, c.tts, .9, who), 250); $('#sp-self-ok', el).onclick = () => R.grade(true, {}); $('#sp-self-no', el).onclick = () => R.grade(true, { teach: 'Listen to the slow version again.' }); return; }
     let tries = 0, alive = true;
@@ -7465,10 +7476,10 @@ const RENDER = {
       try {
         const alts = await listenOnce(c.stt, { target: it.t, onInterim: t => { st.textContent = `Hearing: ${t}…`; } }); btn.classList.remove('on'); tries++;
         const r = pronScore(it.t, alts); Journal.log(it, r.pct);
-        $('#sp-t', el).innerHTML = r.html; paintMascot($('#sp-boo', el), who, r.ok ? 'cheer' : 'pout', true);
+        $('#sp-t', el).innerHTML = r.html; paintMascot($('#sp-boo', el), who, r.ok ? 'cheer' : tries >= 3 ? 'love' : 'oops', true);
         const meter = $('#sp-meter', el); meter.parentElement.classList.add('on'); meter.style.width = r.pct + '%'; meter.style.background = r.ok ? 'var(--jade)' : 'var(--coral)';
         if (r.ok) { P().stats.spoken++; Quests.bump('speak'); R.grade(true, { teach: `${r.pct}% match` }); }
-        else if (tries >= 3) R.grade(true, { teach: `${r.pct}%. Practise the red parts.`, noAuto: true });
+        else if (tries >= 3) R.grade(true, { teach: `${r.pct}%. Practise the red parts.`, noAuto: true, soft: true });
         else { st.textContent = `${fill(pick(mc.mishear), { heard: r.best, right: it.t, rom: it.r })} ${r.pct}%. Tap the mic to try again.`; Sfx.wrong(); }
       } catch (code) { btn.classList.remove('on'); st.textContent = Mic.explain(code); if (Mic.blocked) { alive = false; RENDER.speak(step, el, R); } }
     };
@@ -8145,7 +8156,7 @@ function jungleSVG(sky) {
 function fallingLeaves() {   // spooky: glowing wisps rise, bats cross the sky
   if (document.getElementById('leaf-fall')) return;
   const el = document.createElement('div'); el.id = 'leaf-fall'; el.setAttribute('aria-hidden', 'true');
-  const bat = `<svg viewBox="0 0 40 20"><path d="M20 6C16 0 8 0 0 4 4 6 5 9 6 14 9 10 12 10 14 13 16 10 18 9 20 11 22 9 24 10 26 13 28 10 31 10 34 14 35 9 36 6 40 4 32 0 24 0 20 6z" fill="#0A0612"/></svg>`;
+  const bat = `<svg viewBox="0 0 40 20"><path d="M3 13Q11 2 20 12Q29 2 37 13" fill="none" stroke="#0A0612" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;   // a little bird, far away
   for (let i = 0; i < 10; i++) { const w = document.createElement('i'); w.className = 'wisp'; w.style.cssText = `left:${(i * 10 + (i % 3) * 4) % 96}%;--s:${6 + (i * 5) % 9}px;animation-duration:${14 + (i * 7) % 12}s;animation-delay:${-(i * 4.3) % 16}s`; el.append(w); }
   for (let i = 0; i < 3; i++) { const b = document.createElement('b'); b.className = 'bat'; b.innerHTML = bat; b.style.cssText = `top:${8 + i * 9}%;animation-duration:${17 + i * 6}s;animation-delay:${-i * 7}s;--sc:${.8 + i * .25}`; el.append(b); }
   document.body.append(el);
@@ -8277,7 +8288,8 @@ const Coach = {
   react(ok, info) {
     const id = this.owner || 'mandu', C = CREW[id], right = typeof info.show === 'string' ? info.show : (info.show && info.show.t) || '';
     let pool, mood;
-    if (ok) { const n = Runner.combo; if (n >= 3 && (n === 3 || n % 5 === 0)) { pool = C.streak; mood = n >= 8 ? 'love' : 'star'; } else { pool = C.good; mood = 'cheer'; } }
+    if (info.soft) { pool = C.down; mood = 'happy'; }
+    else if (ok) { const n = Runner.combo; if (n >= 3 && (n === 3 || n % 5 === 0)) { pool = C.streak; mood = n >= 8 ? 'love' : 'star'; } else { pool = C.good; mood = 'cheer'; } }
     else if (Runner.wrongRun >= 2) { pool = C.down; mood = 'cry'; } else { pool = C.sad; mood = 'oops'; }
     this.say(this.fill(pick(pool), right), mood);
   },
@@ -8420,8 +8432,9 @@ function leave(el) {
   fly.onfinish = end; setTimeout(() => { if (el.isConnected) end(); }, 900);
 }
 function splash() {
+  let quick = false; try { quick = !!localStorage.getItem('gabboo.film'); localStorage.setItem('gabboo.film', '1'); } catch (e) { /* private window */ }   // the whole film once, then a short hello
   const el = document.createElement('div'); el.id = 'splash'; el.setAttribute('aria-hidden', 'false');
-  const bat = `<svg viewBox="0 0 40 20"><path d="M20 6C16 0 8 0 0 4 4 6 5 9 6 14 9 10 12 10 14 13 16 10 18 9 20 11 22 9 24 10 26 13 28 10 31 10 34 14 35 9 36 6 40 4 32 0 24 0 20 6z" fill="#4B3A7A"/></svg>`;
+  const bat = `<svg viewBox="0 0 40 20"><path d="M3 13Q11 2 20 12Q29 2 37 13" fill="none" stroke="#4B3A7A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;   // a little bird, far away
   const sp = Sound.on() ? 'on' : 'off';
   el.innerHTML = `<div class="sp-moon"></div><div class="sp-stars"></div>
     <svg class="sp-house" viewBox="0 0 200 120" preserveAspectRatio="xMidYMax meet"><path d="M20 120V70l20-24 20 24v50zM64 120V52l30-34 30 34v68zM126 120V64l22-22 22 22v56z" fill="#5B4B9A"/><path d="M0 120h200" stroke="#5B4B9A" stroke-width="6"/><rect x="88" y="62" width="12" height="16" rx="3" fill="#FFE29A"/><rect x="72" y="86" width="10" height="14" rx="3" fill="#FFE29A"/><rect x="138" y="76" width="10" height="14" rx="3" fill="#FFE29A"/></svg>
@@ -8431,15 +8444,16 @@ function splash() {
     <button class="sp-sound" aria-label="Sound" data-state="${sp}">${sp === 'on' ? '♪ Sound on' : 'Sound off'}</button><button class="sp-skip">Skip</button>`;
   document.body.append(el); document.documentElement.classList.remove('boot');
   const ghost = $('.sp-ghost', el), face = m => { if (ghost.isConnected) ghost.innerHTML = booBookSVG(m); };
-  const T = [[350, () => Sfx.whoosh()], [1250, () => { Sfx.boo(); el.classList.add('sp-flash'); }], [1750, () => el.classList.remove('sp-flash')], [2100, () => { face('giggle'); Sfx.giggle(); }], [2800, () => { face('happy'); Sfx.chime(); }]];
+  if (quick) { el.classList.add('quick'); face('happy'); el.getAnimations({ subtree: true }).forEach(a => { try { a.currentTime = 2350; } catch (e) { /* not seekable */ } }); }
+  const T = quick ? [[450, () => Sfx.chime()]] : [[350, () => Sfx.whoosh()], [1250, () => { Sfx.boo(); el.classList.add('sp-flash'); }], [1750, () => el.classList.remove('sp-flash')], [2100, () => { face('giggle'); Sfx.giggle(); }], [2800, () => { face('happy'); Sfx.chime(); }]];
   const timers = T.map(([ms, fn]) => setTimeout(fn, ms));
   const btn = $('.sp-sound', el);
   btn.onclick = () => { const v = !Sound.on(); Sound.set(v); btn.dataset.state = v ? 'on' : 'off'; btn.textContent = v ? '♪ Sound on' : 'Sound off'; if (v) { Sound.ready(); Sfx.chime(); } };
   document.addEventListener('pointerdown', () => Sound.ready(), { once: true });
   const t0 = Date.now(); let gone = false;
-  const hide = (now) => { if (gone) return; gone = true; timers.forEach(clearTimeout); setTimeout(() => leave(el), now ? 0 : Math.max(0, 4600 - (Date.now() - t0))); };
+  const hide = (now) => { if (gone) return; gone = true; timers.forEach(clearTimeout); setTimeout(() => leave(el), now ? 0 : Math.max(0, (quick ? 1500 : 4600) - (Date.now() - t0))); };
   $('.sp-skip', el).onclick = () => hide(true);
-  setTimeout(hide, 5600);
+  setTimeout(hide, quick ? 2400 : 5600);
   return hide;
 }
 /* ---- More speaking while learning: every scene ends with out-loud practice ---- */
@@ -9020,7 +9034,7 @@ function panelHTML(w, bubble = 'word', opts = {}) {
     ${charInSVG(them, 196, 52, 106, opts.themMood || (speakerYou ? 'happy' : 'cheer'))}
     ${counter ? '<rect x="184" y="128" width="136" height="42" fill="#C98B5E"/><rect x="184" y="124" width="136" height="8" rx="3" fill="#E0A877"/>' : ''}</svg>`;
   const bub = bubble === 'none' ? '' : `<div class="pn-bub ${speakerYou ? 'you' : 'them'} ${bubble === 'blank' ? 'blank' : ''}">${bubble === 'blank' ? '<b>?</b>' : `<span class="script" ${attrs(c)}>${esc(w.t)}</span>${w.r && !isLatinLang(course().code) || opts.rom ? `<small>${esc(w.r)}</small>` : ''}`}</div>`;
-  return `<figure class="panel ${opts.small ? 'small' : ''}">${svg}${bub}<figcaption>${roleName(x.role) ? `<b>${esc(roleName(x.role))}</b> · ` : ''}${esc(x.cap)}</figcaption></figure>${bubble !== 'blank' && bubble !== 'none' && opts.tools !== false ? listenTools(w.t, w.r, cleanEn(w.en || '')) : ''}`;
+  return `<figure class="panel ${opts.small ? 'small' : ''}">${svg}${bub}<figcaption>${roleName(x.role) ? `<b>${esc(roleName(x.role))}</b> · ` : ''}<span>${esc(x.cap)}</span></figcaption></figure>${bubble !== 'blank' && bubble !== 'none' && opts.tools !== false ? listenTools(w.t, w.r, cleanEn(w.en || '')) : ''}`;
 }
 function sayCtx(w) { const x = ctxOf(w); if (x && x.who === 'them' && ROLE_VOICE[x.role]) charSpeak(w.t, { tts_voice_id: ROLE_VOICE[x.role], tts_modifiers: { emotion: 'warm', speed: 1 } }); else Voice.speak(w.t); }
 
@@ -9119,7 +9133,7 @@ Object.assign(RENDER, {
       <div class="pop-arena" id="pop-arena"></div>`;
     const arena = $('#pop-arena', el);
     const lay = () => {
-      arena.innerHTML = shuffle(ws.slice()).map((w, k) => `<button class="pop-b c${k % 4}" data-t="${esc(w.t)}" style="left:${6 + (k * 19) % 74}%;animation-duration:${5.2 + (k % 3) * .9}s;animation-delay:-${(k * 1.3) % 4}s"><span class="script" ${attrs(c)}>${esc(w.t)}</span><small>${esc(w.r)}</small></button>`).join('');
+      arena.innerHTML = shuffle(ws.slice()).map((w, k) => `<button class="pop-b c${k % 4}" data-t="${esc(w.t)}" style="left:${1.5 + (k % 3) * 33.5}%;animation-duration:8s;animation-delay:-${(8 * ((k / 3 | 0) / Math.ceil(ws.length / 3) + [.12, .3, .2][k % 3])).toFixed(2)}s"><span class="script" ${attrs(c)}>${esc(w.t)}</span><small>${esc(w.r)}</small></button>`).join('');
       $$('.pop-b', arena).forEach(b => b.onclick = () => tap(b));
     };
     const say = () => { const t = targets[round]; if (!t || !arena.isConnected) return; arena.dataset.t = t.t; Voice.speak(t.t); };
@@ -9960,7 +9974,7 @@ RENDER.shadow = function (step, el, R) {
       const alts = await listenOnce(c.stt, { target: s.t, onInterim: t => { st.textContent = `Hearing: ${t}…`; } }); btn.classList.remove('on'); tries++;
       const r = pronScore(s.t, alts || []); $('.kara', el).innerHTML = r.html;
       if (r.ok) { P().stats.spoken++; Quests.bump('speak'); R.grade(true, { teach: `${r.pct}% match. Smooth rhythm!` }); }
-      else if (tries >= 3) R.grade(true, { teach: `${r.pct}% after 3 tries. Play it slow and shadow it again tomorrow.`, noAuto: true });
+      else if (tries >= 3) R.grade(true, { teach: `${r.pct}% after 3 tries. Play it slow and shadow it again tomorrow.`, noAuto: true, soft: true });
       else { Sfx.wrong(); st.textContent = `${r.pct}%. Red parts need love. Try ${tries + 1}/3`; setTimeout(() => { if (!R.locked) { $('.kara', el).outerHTML = karaokeHTML(s, c); } }, 1800); }
     } catch (code) { btn.classList.remove('on'); st.textContent = Mic.explain(code); }
   });
@@ -10662,7 +10676,7 @@ RENDER.saypic = function (step, el, R) {
     ${canMic ? `<div class="mic-row"><button class="mic-big" id="sy-mic" aria-label="Tap to speak">${ICON.mic}</button><div class="mic-status"><span id="sy-st">Tap the mic and say it</span></div></div><button class="link-btn" id="sy-help">Show me the word</button>`
       : `<div class="fallback">Say it out loud first, then check.<div class="row"><button class="btn ghost sm" id="sy-show">Show the answer</button></div></div>`}`;
   const reveal = () => { if (revealed) return; revealed = true; const a = $('#sy-ans', el); if (a) { a.classList.add('open'); a.innerHTML = `<span class="script" ${attrs(c)}>${esc(w.t)}</span>${w.r && w.r !== w.t && !isLatinLang(c.code) ? `<small>${esc(w.r)}</small>` : ''}`; } Voice.speak(w.t); };
-  const soft = msg => { R.grade(true, { teach: msg, noAuto: true }); const t = $('#l-fb-title'); if (t) t.textContent = 'Keep practising'; };
+  const soft = msg => { R.grade(true, { teach: msg, noAuto: true, soft: true }); };
   R.skipAllowed('Can’t speak now');
   if (!canMic) {
     $('#sy-show', el).onclick = () => {
@@ -10921,6 +10935,7 @@ const FX = {
   },
   /** Everything that happens right after an answer is checked. */
   after(R, ok, info, prev) {
+    if (info.soft) { const h = $('#l-fb-title'); if (h) h.innerHTML = this.icon(false) + `<span>${esc(h.textContent)}</span>`; Haptic.go(Haptic.P.soft); return; }   // calm: no tick, no cheer
     const free = !!info.free && !ok, n = R.combo || 0, speed = !!(R.meta && R.meta.speed);
     const t = $('#l-fb-title'), m = $('#l-fb-msg');
     if (t && !free) {

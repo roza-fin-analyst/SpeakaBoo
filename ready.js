@@ -59,7 +59,7 @@ const Ready = (() => {
   const HOUSES = [[8, 62, 58, 32, 3], [78, 92, 40, 6, 5], [178, 58, 62, 38, 3], [244, 108, 48, 16, 6]];
   const SLOTS = HOUSES.flatMap(([x, w, top, , cols]) => { const o = [], gap = w / cols; for (let y = top + 6; y < 106; y += 17) for (let k = 0; k < cols; k++) o.push([x + gap * k + gap / 2 - 4, y]); return o; });
   const PICKS = n => { const out = [], step = SLOTS.length / n; for (let i = 0; i < n; i++) out.push(SLOTS[Math.floor(i * step)]); return out; };
-  const BAT = '<path d="M20 6C16 0 8 0 0 4 4 6 5 9 6 14 9 10 12 10 14 13 16 10 18 9 20 11 22 9 24 10 26 13 28 10 31 10 34 14 35 9 36 6 40 4 32 0 24 0 20 6z" fill="#3B2F6B"/>';
+  const BAT = '<path d="M4 12Q12 3 20 11Q28 3 36 12" fill="none" stroke="#3B2F6B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';   // a little bird, far away
   /** The street from the opening: moon, bats, and one window for each thing you have (or have not yet) done. */
   function dusk(lit, total) { const side = () => house(0, 0, 'side'); return `<div class="street" aria-hidden="true">${side()}${side()}${house(lit, total)}${side()}${side()}</div>`; }   // the side streets only show on wide screens
   function house(lit, total, cls = '') {
@@ -71,9 +71,15 @@ const Ready = (() => {
 
   /* ---------- Today: the goal card ---------- */
   const lantern = m => { const g = 'ln' + (++uid), f = Math.round(m.val * 100); return `<svg viewBox="0 0 40 54" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="1" x2="0" y2="0"><stop offset="${f}%" stop-color="${m.pass ? '#FFB52E' : '#F6A35C'}"/><stop offset="${f}%" stop-color="#EFE7DA"/></linearGradient></defs>${m.pass && !m.faded ? '<ellipse cx="20" cy="29" rx="19" ry="21" fill="#FFD36B" opacity=".35"/>' : ''}<path d="M20 2v8" stroke="#A08E78" stroke-width="2" stroke-linecap="round"/><path d="M14 10h12v4H14zM14 44h12v4H14z" fill="#8E4A1C"/><path d="M12 14h16q7 7 7 15t-7 15H12q-7-7-7-15t7-15z" fill="url(#${g})" stroke="#A4561F" stroke-width="2"/>${m.pass ? '<path d="M13 29l5 5 9-10" fill="none" stroke="#5E2E00" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/>' : '<path d="M20 14v30M13 15q-4 14 0 28M27 15q4 14 0 28" stroke="#A4561F" stroke-width="1.200" fill="none" opacity=".5"/>'}</svg>`; };
+  /** No goal yet: one clear way straight into the next lesson. */
+  function startNow() {
+    const u = unitList(course(), 'main').find(x => (LS().path[x.id] || 0) < UNIT_LESSONS); if (!u) return '';
+    const n = LS().path[u.id] || 0, fresh = !Object.values(LS().path).some(Boolean);
+    return `<div class="rd-or"><span>${T('or', 'অথবা')}</span></div><button class="btn primary big" data-go="${u.id}:${n}:lesson">${fresh ? T('Start my first lesson', 'প্রথম পাঠ শুরু করুন') : T('Continue learning', 'শেখা চালিয়ে যান')}</button>`;
+  }
   function card() {
     const g = LS().goal, c = course();
-    if (!g || !GOALS[g.id]) return `<section class="card rd rd-ask"><h2>${T('What are you getting ready for?', 'আপনি কীসের জন্য তৈরি হচ্ছেন?')}</h2><p>${T('Pick one. Boo will plan the way there.', 'একটি বেছে নিন। বু পথটা সাজিয়ে দেবে।')}</p><div class="rd-goals">${goalsFor().map(k => `<button data-rd-goal="${k}"><svg viewBox="0 0 48 48" aria-hidden="true">${I[k]}</svg><b>${T(GOALS[k].en, GOALS[k].bn)}</b></button>`).join('')}</div></section>`;
+    if (!g || !GOALS[g.id]) return `<section class="card rd rd-ask"><h2>${T('What are you getting ready for?', 'আপনি কীসের জন্য তৈরি হচ্ছেন?')}</h2><p>${T('Pick one. Boo will plan the way there.', 'একটি বেছে নিন। বু পথটা সাজিয়ে দেবে।')}</p><div class="rd-goals">${goalsFor().map(k => `<button data-rd-goal="${k}"><svg viewBox="0 0 48 48" aria-hidden="true">${I[k]}</svg><b>${T(GOALS[k].en, GOALS[k].bn)}</b></button>`).join('')}</div>${startNow()}</section>`;
     const G = GOALS[g.id], ms = moments(), p = pct(ms), nx = next(ms), left = ms.reduce((n, m) => n + (m.pass ? (m.faded ? 1 : 0) : UNIT_LESSONS - m.scenes + 1), 0), days = g.date ? Math.ceil((new Date(g.date + 'T00:00').getTime() - Date.now()) / DAY) : null;
     const pace = days == null ? '' : days > 0 ? T(`${days} day${days > 1 ? 's' : ''} to go`, `আর ${N(days)} দিন`) + (left ? T(` · about ${Math.max(1, Math.ceil(left / days))} step${Math.ceil(left / days) > 1 ? 's' : ''} a day`, ` · দিনে প্রায় ${N(Math.max(1, Math.ceil(left / days)))}টি ধাপ`) : '') : T('The day is here. You’ve got this!', 'দিনটি এসে গেছে। আপনি পারবেন!');
     return `<section class="card rd"><div class="rd-top"><svg class="rd-ic" viewBox="0 0 48 48" aria-hidden="true">${I[g.id]}</svg><div><small>${T('Getting ready for', 'যার জন্য তৈরি হচ্ছেন')}</small><h2>${T(G.en, G.bn)}</h2></div><button class="rd-pct" data-rd="edit" aria-label="${T(`${p}% ready. Change goal`, `${N(p)}% তৈরি। লক্ষ্য বদলান`)}"><b>${N(p)}%</b><small>${T('ready', 'তৈরি')}</small></button></div>

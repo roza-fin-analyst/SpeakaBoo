@@ -145,3 +145,36 @@ const Voicebox = (() => {
   ['sad', 'whisper', 'calm'].forEach(k => { if (EMO_TTS[k]) EMO_TTS[k].v = Math.max(EMO_TTS[k].v, k === 'whisper' ? .8 : 1); });   // a sad line must still be heard
   return { emote, room, SAY, LOUD, LEVEL };
 })();
+
+/* =====================================================================
+   The phone's back button. It closes whatever is on top, asks before
+   leaving a lesson, goes back to Today, and only then leaves the app.
+   ===================================================================== */
+(() => {
+  let armed = !!(history.state && history.state.gb);
+  const arm = () => { if (armed) return; try { history.pushState({ gb: 1 }, ''); armed = true; } catch (e) { /* no history here */ } };
+  const shown = s => [...document.querySelectorAll(s)].filter(e => !e.hidden && e.getClientRects().length).pop();
+  const press = e => { if (e) e.click(); return true; };
+  /** Close the top window. False when there is nothing left to close. */
+  function back() {
+    if (shown('#splash')) return true;
+    let w;
+    if (shown('.rd-show, .dark')) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return true; }
+    if ((w = shown('.lg-fx, #cele'))) return press(w.querySelector('button'));
+    if (shown('#sheet')) { closeSheet(); return true; }
+    if ((w = shown('#modal'))) return press(w.querySelector('#q-stay'));   // "out of hearts" waits for a choice
+    if ((w = shown('.pw-x'))) return press(w);
+    if (shown('#paywall, #auth, #ob')) return false;
+    if ((w = shown('.rt'))) return press(w.querySelector('.rt-top button'));
+    if ((w = shown('#call-end'))) return press(w);
+    if (shown('#lesson')) { Runner.askQuit(); return true; }
+    if ((w = shown('#tk-back'))) return press(w);
+    if (P() && UI.tab !== 'now' && shown('#app')) { showTab('now'); return true; }
+    return false;
+  }
+  window.addEventListener('popstate', () => {
+    armed = !!(history.state && history.state.gb); if (armed) return;
+    if (back()) arm(); else toast('Press back again to leave');
+  });
+  document.addEventListener('click', arm, true);
+})();

@@ -2996,3 +2996,29 @@ body:has(#game) #toasts { bottom: auto; top: calc(66px + env(safe-area-inset-top
 .fl.off { content-visibility: auto; contain-intrinsic-size: auto 235px; }
 #tab-learn { --roof: min(158px, (100vw - 32px) / 4 - 1px); }
 .rm.r-now .rm-leaf b, .rm.r-locked .rm-leaf b:not(:has(svg)), .rm.r-open .rm-leaf b { padding: 2px 9px; border-radius: 9px; background: rgba(58, 22, 6, .62); }
+/* First visit: the way forward is always on screen, however long the list is */
+.ob .ob-s > .btn.primary.big[data-ob-next] { position: sticky; bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 5; flex: none; }
+.ob .ob-cities ~ .btn.primary.big[data-ob-next] { box-shadow: 0 3px 0 var(--berry-deep), 0 0 0 10px var(--bg), 0 26px 0 10px var(--bg), 0 -14px 14px 4px var(--bg) !important; }
+.ob .ob-story h1 { font-weight: 600; }
+/* The mic missed you twice: the skip button waves */
+#l-skip.nudge { animation: skipNudge .5s ease-in-out 3; border-color: var(--berry) !important; color: var(--berry-text) !important; }
+@keyframes skipNudge { 50% { transform: translateY(-5px) scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { #l-skip.nudge { animation: none; } }
+/* A word you have used leaves an empty place in the bank */
+.lesson .bank .wt.ghost, .lesson .bank .wt.ghost * { background: var(--surface-2) !important; border-color: var(--surface-2) !important; box-shadow: none !important; color: transparent !important; }
+/* Listening bubbles rise in three lanes at one speed, so no word hides another */
+.pop-arena { --rise: 420px; } .pop-arena .pop-b { width: 31%; max-width: 124px; min-height: 66px; padding: 6px 5px; border-radius: 28px; animation-name: riseLane; } .pop-arena .pop-b .script { overflow-wrap: anywhere; text-align: center; }
+@keyframes riseLane { from { transform: translate(0, 0); } 50% { transform: translate(4px, calc(var(--rise) / -2)); } to { transform: translate(0, calc(var(--rise) * -1)); } }
+@media (max-height: 700px) { .pop-arena { --rise: 360px; } }
+/* Messages: a light card, never on top of the answers */
+.toast { background: var(--surface); color: var(--ink); border: 2px solid var(--line); box-shadow: 0 8px 22px rgb(72 48 110 / .16); text-align: center; }
+body:has(#lesson:not([hidden])) #toasts { bottom: auto; top: calc(60px + env(safe-area-inset-top, 0px)); }
+/* The name in the opening film stays once it has popped in */
+@keyframes letterPop { from { opacity: 0; transform: translateY(24px) scale(.5); } to { opacity: 1; transform: none; } }
+@keyframes spFadeIn { from { opacity: 0; } to { opacity: 1; } }
+.sky .sky-boo { right: 22px !important; }
+.rd-or { display: flex; align-items: center; gap: 12px; margin: 14px 0 10px; color: var(--ink-2); font-weight: 700; font-size: 14px; } .rd-or::before, .rd-or::after { content: ""; flex: 1; height: 2px; border-radius: 2px; background: var(--line); }
+.rd-ask .btn.primary.big { width: 100%; }
+/* A guess or a misheard word is not a mistake: warm orange, never red */
+.l-foot.bad.free { background: var(--berry-soft) !important; border-color: var(--berry) !important; } .l-foot.bad.free #l-fb-title { color: var(--berry-text) !important; } .l-foot.bad.free #l-fb-msg { color: var(--ink); }
+.l-foot.bad.free #l-main { background: var(--berry) !important; box-shadow: 0 3px 0 var(--berry-deep, #8A3407) !important; } .l-foot.bad.free .fb-ic.bad circle { fill: var(--berry); }
