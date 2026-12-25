@@ -3246,7 +3246,14 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const pick = a => a[Math.floor(Math.random() * a.length)];
+const _lastPick = new Map();
+/** A random item, never the same one twice running from the same list. */
+const pick = a => {
+  let i = Math.floor(Math.random() * a.length); if (a.length < 2) return a[i];
+  const key = typeof a[0] === 'string' && a.length <= 12 ? a.join('|') : a;
+  if (_lastPick.get(key) === i) i = (i + 1 + Math.floor(Math.random() * (a.length - 1))) % a.length;
+  if (_lastPick.size > 300) _lastPick.clear(); _lastPick.set(key, i); return a[i];
+};
 const DAY = 864e5;
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const yesterdayKey = () => dayKey(new Date(Date.now() - DAY));
@@ -6911,25 +6918,25 @@ function buildPractice(kind) {
   const started = c.units.filter(u => unitProgress(p, c.code, u.id) > 0), units = started.length ? started : [c.units[0]];
   const lettersStarted = c.letterUnits.filter(u => unitProgress(p, c.code, u.id) > 0);
   const learned = SRS.weak(p).map(id => VOCAB_INDEX[id]).filter(w => w && w.lang === c.code);
-  const words = learned.length ? learned.slice(0, 12) : units.flatMap(u => u.words || []).slice(0, 8);
+  const words = learned.length ? Recent.order(learned.slice(0, 40)).slice(0, 12) : units.flatMap(u => u.words || []).slice(0, 8);
   const sents = units.flatMap(u => u.sentences || []);
   const out = [];
   if (kind === 'letters') { const L = (lettersStarted.length ? lettersStarted : [c.letterUnits[0]]).flatMap(u => u.letters); shuffle(L).slice(0, 10).forEach((l, i) => out.push(i % 2 ? EX.soundToGlyph(l, L) : EX.glyphToSound(l, L))); if (c.code === 'ko') shuffle((lettersStarted.length ? lettersStarted : [c.letterUnits[0]]).flatMap(buildTargets)).slice(0, 3).forEach(t => out.push(EX.build(t))); }
-  else if (kind === 'listen') { shuffle(words).slice(0, 6).forEach(w => out.push(EX.listenWord(w, wp))); shuffle(sents).slice(0, 4).forEach(s => out.push(EX.listenTiles(s))); }
-  else if (kind === 'speak') { shuffle([...sents, ...words]).slice(0, 8).forEach(x => out.push(EX.speak(x))); }
-  else if (kind === 'sleepy') { const ws = shuffle(words.length ? words : units.flatMap(u => u.words || [])); ws.slice(0, 6).forEach(w => out.push(EX.listenWord(w, wp))); shuffle(sents).slice(0, 2).forEach(s => out.push(EX.listenTiles(s))); }
+  else if (kind === 'listen') { Recent.shuffle(words).slice(0, 6).forEach(w => out.push(EX.listenWord(w, wp))); Recent.shuffle(sents).slice(0, 4).forEach(s => out.push(EX.listenTiles(s))); }
+  else if (kind === 'speak') { Recent.shuffle([...sents, ...words]).slice(0, 8).forEach(x => out.push(EX.speak(x))); }
+  else if (kind === 'sleepy') { const ws = Recent.shuffle(words.length ? words : units.flatMap(u => u.words || [])); ws.slice(0, 6).forEach(w => out.push(EX.listenWord(w, wp))); Recent.shuffle(sents).slice(0, 2).forEach(s => out.push(EX.listenTiles(s))); }
   else if (kind === 'chatty') { shuffle([...sents.slice(0, 12), ...words.slice(0, 6)]).slice(0, 6).forEach(x => out.push(EX.speak(x))); }
   else if (kind === 'water') { const now = Date.now(), ws = Object.entries(LS().srs).filter(([, e]) => e.due <= now).map(([id]) => VOCAB_INDEX[id]).filter(w => w && w.lang === c.code); shuffle(ws).slice(0, 10).forEach((w, i) => out.push(i % 3 === 0 ? EX.toTarget(w, wp) : i % 3 === 1 ? EX.listenWord(w, wp) : wordCheck(w, wp, i))); }
   else if (kind === 'pictures') {
-    const pp = shuffle([...new Set([...words, ...units.flatMap(u => u.words || [])])].filter(concretePic));
+    const pp = Recent.shuffle([...new Set([...words, ...units.flatMap(u => u.words || [])])].filter(concretePic));
     pp.slice(0, 10).forEach((w, i) => out.push(i % 2 ? EX.namePic(w, wp) : EX.pickPic(w, picPool())));
   }
   else if (kind === 'matching') {
     const seen = new Set(), ws = shuffle([...words, ...units.flatMap(u => u.words || [])].filter(w => w && !seen.has(w.id) && !seen.has(w.en) && seen.add(w.id) && seen.add(w.en)));
     for (let i = 0; i + 5 <= ws.length && out.length < 4; i += 5) { const st = EX.matchWords(ws.slice(i, i + 5)); if (st.pairs.length >= 3) out.push(st); }
   }
-  else if (kind === 'grammar') { shuffle(units.flatMap(u => u.blanks || [])).slice(0, 10).forEach(b => out.push(EX.blank(b))); }
-  else if (kind === 'catch') { shuffle(sents).map(oopsStep).filter(Boolean).slice(0, 8).forEach(o => out.push(o)); }
+  else if (kind === 'grammar') { Recent.shuffle(units.flatMap(u => u.blanks || [])).slice(0, 10).forEach(b => out.push(EX.blank(b))); }
+  else if (kind === 'catch') { Recent.shuffle(sents).map(oopsStep).filter(Boolean).slice(0, 8).forEach(o => out.push(o)); }
   else if (kind === 'roleplay') { shuffle(units.filter(u => u.dialog)).slice(0, 3).forEach(u => unitDialog(u, 4).filter(x => x.kind === 'dialog').forEach(x => out.push(x))); }
   else if (kind === 'mistakes') {
     const ids = Object.entries(LS().srs).filter(([, e]) => e.wrong > 0).sort((a, b) => (b[1].wrong - b[1].right / 3) - (a[1].wrong - a[1].right / 3)).map(([id]) => VOCAB_INDEX[id]).filter(w => w && w.lang === c.code);
@@ -6940,13 +6947,13 @@ function buildPractice(kind) {
     for (let i = 0; i < 40; i++) { const w = pool[i % pool.length]; if (!w) break; out.push([EX.meaning, EX.toTarget, EX.listenWord][i % 3](w, wp)); if (i % pool.length === pool.length - 1) shuffle(pool); }
   }
   else if (kind === 'soundlab') { Journal.tricky(8).forEach(x => out.push(EX.speak({ t: x.t, r: x.r, en: x.en || `last score ${x.last}%` }))); }
-  else if (kind === 'phrases') { shuffle(Phrases.list()).slice(0, 8).forEach(x => out.push(EX.speak(x))); }
+  else if (kind === 'phrases') { Recent.shuffle(Phrases.list()).slice(0, 8).forEach(x => out.push(EX.speak(x))); }
   else if (kind === 'story') {
     const opened = c.units.filter(u => u.story && (unitProgress(p, c.code, u.id) > 0 || u === c.units.find(x => x.story)));
     const u = pick(opened.length ? opened : c.units.filter(x => x.story)); if (u) out.push(...storySteps(u));
   }
-  else if (kind === 'sentences') { shuffle(sents).slice(0, 8).forEach((s, i) => out.push(i % 2 ? EX.toKo(s) : EX.toEn(s))); }
-  else { shuffle(words).slice(0, 8).forEach((w, i) => out.push(i % 3 === 2 ? EX.speak(w) : wordCheck(w, wp, i))); shuffle(sents).slice(0, 3).forEach(s => out.push(EX.toEn(s))); const o = shuffle(sents).slice(0, 8).map(oopsStep).find(Boolean); if (o) out.push(o); }
+  else if (kind === 'sentences') { Recent.shuffle(sents).slice(0, 8).forEach((s, i) => out.push(i % 2 ? EX.toKo(s) : EX.toEn(s))); }
+  else { Recent.shuffle(words).slice(0, 8).forEach((w, i) => out.push(i % 3 === 2 ? EX.speak(w) : wordCheck(w, wp, i))); Recent.shuffle(sents).slice(0, 3).forEach(s => out.push(EX.toEn(s))); const o = Recent.shuffle(sents).slice(0, 8).map(oopsStep).find(Boolean); if (o) out.push(o); }
   return out.filter(Boolean);
 }
 function optionsFrom(pool, correct, key, n = 4) {
@@ -8278,9 +8285,11 @@ const CREW_ORDER = ['nabi', 'horangi', 'byte', 'tokki', 'gom', 'ori'];
 const Coach = {
   owner: '', pending: '', fill(t, right) { return String(t).replace(/\{n\}/g, Runner.combo || 0).replace(/\{right\}/g, right || ''); },
   idFor(step) { return CREW_KIND[step && step.kind] || 'mandu'; },
+  /** Each friend goes through all their lines before saying one again. */
+  bags: {}, fresh(id) { const C = CREW[id]; let b = this.bags[id]; if (!b) b = this.bags[id] = [C.hi, C.does, ...shuffle(C.chat)]; else if (!b.length) { b = this.bags[id] = shuffle([C.hi, C.does, ...C.chat]); if (b[0] === this.lastLine) b.push(b.shift()); } return (this.lastLine = b.shift()); },
   show(step) {
     const st = $('#l-stage'); if (!st || !step) return; const id = this.idFor(step), C = CREW[id], cur = $('.coach', st); if (cur) cur.remove();
-    const line = this.pending || (this.owner !== id ? C.hi : C.does); this.pending = ''; this.owner = id;
+    const line = this.pending || this.fresh(id); this.pending = ''; this.owner = id;
     st.insertAdjacentHTML('afterbegin', `<div class="coach" data-coach="${id}"><div class="mascot" id="coach-m"></div><div class="coach-bub"><b>${esc(C.name)}</b><small>${esc(C.role)}</small><p id="coach-line">${esc(line)}</p></div></div>`);
     paintMascot($('#coach-m', st), id, 'happy', true); fitStage();
   },
@@ -8656,7 +8665,7 @@ if ('Notification' in window) { setInterval(() => Remind.tick(), 60000); setTime
   buildPractice = function (kind) {
     if (kind === 'speaksent' || kind === 'echo') {
       const c = course(), p = P(), started = c.units.filter(u => u.track !== 'letters' && unitProgress(p, c.code, u.id) > 0), units = started.length ? started : c.units.filter(u => u.track !== 'letters').slice(0, 2);
-      const sents = units.flatMap(u => u.sentences || []), pool = shuffle((sents.length ? sents : units.flatMap(u => u.words || [])).slice()).slice(0, 10);
+      const sents = units.flatMap(u => u.sentences || []), pool = Recent.shuffle(sents.length ? sents : units.flatMap(u => u.words || [])).slice(0, 10);
       return kind === 'speaksent' ? pool.map(x => EX.speak(x)) : pool.slice(0, 6).map(x => EX.shadow(x));
     }
     if (kind === 'saypic') {   // say what you see: words you met that have a picture
@@ -8664,7 +8673,7 @@ if ('Notification' in window) { setInterval(() => Remind.tick(), 60000); setTime
       const weak = SRS.weak(p).map(id => VOCAB_INDEX[id]).filter(w => w && w.lang === c.code);
       const ws = [...weak, ...shuffle((started.length ? started : c.units.filter(u => !(u.letters || []).length).slice(0, 1)).flatMap(u => u.words || []))]
         .filter(w => w && w.pic && ART[w.pic] && !seen.has(w.t) && seen.add(w.t));
-      return ws.slice(0, 8).map(w => EX.saypic(w));
+      return Recent.order(ws).slice(0, 8).map(w => EX.saypic(w));
     }
     return _bp(kind);
   };
@@ -10656,7 +10665,7 @@ RENDER.peek = function (step, el, R) {
     const after = $('#pk-after', el);
     if (after) after.innerHTML = `${cards ? `<p class="pk-means"><b class="script" ${attrs(c)}>${esc(w.t)}</b> means “${esc(en)}”</p>` : ''}${step.ex && step.mode !== 'example' ? peekExampleHTML(step.ex, w, { label: 'Example' }) : ''}`;
     if (!ok && free) {   // a free guess: no heart, the answer is on screen, and the word comes back a few steps later
-      R.queue.splice(Math.min(R.queue.length, R.i + 4), 0, Object.assign({}, step, { retry: true, options: shuffle(step.options.slice()), stage: 'repeat' }));
+      if (!R.queue.slice(R.i + 1).some(x => Variety.key(x) === Variety.norm(w.t))) R.queue.splice(Math.min(R.queue.length, R.i + 4), 0, Object.assign({}, step, { retry: true, options: shuffle(step.options.slice()), stage: 'repeat' }));
       if (!after.innerHTML) after.innerHTML = `<p class="pk-means"><b class="script" ${attrs(c)}>${esc(w.t)}</b> means “${esc(en)}”</p>`;
       setTimeout(() => { if (el.isConnected) Voice.speak(w.t); }, 250);
       R.grade(false, { free: true, teach: 'It comes back in a moment.' });
@@ -10761,28 +10770,30 @@ buildLesson = function (u, level) {
   const W = u.words, set = level === 0 ? W.slice(0, 5) : (W.slice(5, 10).length ? W.slice(5, 10) : W.slice(-5));
   const wp = vocabPool(course()), me = P().mascot, out = [];
   const rep = x => Object.assign(x, { stage: 'repeat' });
-  const check = (w, k) => k % 2 === 0
-    ? rep(concretePic(w) && picPool().length > 3 ? EX.pickPic(w, picPool()) : EX.listenWord(w, wp))   // tap: hear it, find it
-    : rep(ctxOf(w) ? EX.ctxsay(w, set.concat(wp), set) : EX.saypic(w));                                 // out loud: say it from memory
+  const turn = (u.index || 0) + level, n = set.length, say = w => rep(ctxOf(w) ? EX.ctxsay(w, set.concat(wp), set) : EX.saypic(w));   // out loud, from memory
+  const tap = (w, k) => { const pic = concretePic(w) && picPool().length > 3; return rep([() => pic ? EX.pickPic(w, picPool()) : EX.listenWord(w, wp), () => EX.toTarget(w, wp), () => EX.listenWord(w, wp), () => pic ? EX.namePic(w, wp) : EX.meaning(w, wp)][(k + turn) % 4]()); };
+  // Words from earlier chapters come back between the new ones, weakest first.
+  const mine = new Set(set.map(w => w.t)), units = course().units.filter(x => (x.words || []).length && x.index < u.index).slice(-6), before = (level === 1 ? W.slice(0, 5) : []).concat(units.flatMap(x => x.words)).filter(w => !mine.has(w.t));
+  const weak = new Set(SRS.weak().slice(0, 12)), old = Recent.shuffle(before).sort((a, b) => weak.has(b.id) - weak.has(a.id)).slice(0, n < 4 ? 4 : 2);
+  const S = u.sentences || [], clean = x => String(x).replace(/[.,!?¿¡،؟…~“”"«»()]/g, '').trim().toLowerCase();
+  const score = sn => set.reduce((m, w) => { const t = clean(w.t), st = t.length > 2 ? t.slice(0, -1) : t; return m + (t && clean(sn.t).includes(st) ? 1 : 0); }, 0);
+  const own = new Set(set.map(w => Variety.norm(w.t))), SS = S.filter(sn => !own.has(Variety.norm(sn.t)));   // a line that is just the new word is no new exercise
+  const picks = (SS.length ? SS : S).map(sn => [sn, score(sn) + Math.random() * 1.4]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);   // sentences that use the new words, not always the same two
+  // Meet a word, do something else, then use it: tapped, said, matched, heard. Never the same word twice running.
   set.forEach((w, k) => {
     out.push(EX.peek(w, set, wp));
-    out.push(Object.assign(EX.speak(w, me), { stage: 'speak' }));
-    if (k >= 1) out.push(check(set[k - 1], k - 1));
+    if (k === 0) { if (old[0]) out.push(tap(old[0], 1)); return; }
+    out.push(k === 1 ? Object.assign(EX.speak(set[0], me), { stage: 'speak' }) : k % 2 === 0 ? tap(set[k - 1], k) : say(set[k - 1]));
+    if (k === 2) { const m = EX.matchWords(set.slice(0, 3).concat(old[1] || [])); if (m.pairs.length >= 3) out.push(rep(m)); }
+    if (k === 3 && picks[0]) out.push(rep(EX.listenTiles(picks[0])));
   });
-  out.push(check(set[set.length - 1], 1));
-  // A short second scene (chapters with 6-9 words): bring back words from the first scene too.
-  const review = level === 1 && set.length < 4 ? shuffle(W.slice(0, 5).filter(w => !set.includes(w))).slice(0, 5 - set.length) : [];
-  review.forEach((w, k) => out.push(check(w, k)));   // starts with a tap check, so spoken checks never pile up
-  const popSet = set.concat(review);
-  if (popSet.length >= 3) out.push(rep(EX.pop(popSet)));
-  const S = u.sentences || [];
-  if (S.length) {
-    const clean = x => String(x).replace(/[.,!?¿¡،؟…~“”"«»()]/g, '').trim().toLowerCase();
-    const score = sn => set.reduce((n, w) => { const t = clean(w.t), st = t.length > 2 ? t.slice(0, -1) : t; return n + (t && clean(sn.t).includes(st) ? 1 : 0); }, 0);
-    const picks = shuffle(S.slice().sort((a, b) => score(b) - score(a)).slice(0, 4)).slice(0, 2);
-    if (picks[0]) { out.push(rep(EX.listenTiles(picks[0]))); out.push(rep(EX.speak(picks[0]))); }
-    if (picks[1]) out.push(rep(EX.toKo(picks[1])));
-  }
+  if (old[1]) out.push(tap(old[1], 2));
+  out.push(say(set[n - 1]));
+  if (n < 4) { if (picks[0]) out.push(rep(EX.listenTiles(picks[0]))); old.slice(2).forEach((w, k) => out.push(k ? say(w) : tap(w, 3))); }
+  if (picks[1]) out.push(rep(EX.toKo(picks[1])));
+  const all = n < 4 ? set.concat(old).slice(0, 5) : set;
+  if (all.length >= 3) out.push(rep(turn % 2 ? EX.tf(all, wp) : EX.pop(all)));
+  if (picks[0]) out.push(rep(EX.speak(picks[0])));
   return out.filter(Boolean);
 };
 
@@ -10809,6 +10820,117 @@ buildLesson = function (u, level) {
     return res.length === out.length ? res : out;
   } catch (e) { return out; }
 };
+
+/* =====================================================================
+   VARIETY: nothing twice in a row, anywhere
+   Variety.key(step)     the one word or line a step is about
+   Variety.arrange(list) puts a lesson in an order where the same word, the
+                         same line and the same kind of question stay apart
+   Recent                remembers what was practised lately, so practice
+                         rounds and games start with something else
+   ===================================================================== */
+const Recent = {
+  _k() { return 'gabboo.recent.' + (P() ? P().lang : ''); },
+  list() { try { return JSON.parse(localStorage.getItem(this._k())) || []; } catch (e) { return []; } },
+  add(t) { if (!t) return; const k = Variety.norm(t), L = this.list().filter(x => x !== k); L.push(k); try { localStorage.setItem(this._k(), JSON.stringify(L.slice(-60))); } catch (e) { /* private window */ } },
+  /** Same items; what you have not seen lately comes first, the latest one last. */
+  order(a) { const L = this.list(), at = new Map(L.map((k, i) => [k, i])), v = x => { const i = at.get(Variety.norm(x && x.t)); return i === undefined ? -1 : i; }; return a.map((x, i) => [x, v(x), i]).sort((p, q) => p[1] - q[1] || p[2] - q[2]).map(x => x[0]); },
+  shuffle(a) { return this.order(shuffle(a)); }
+};
+const Variety = {
+  norm: x => String(x || '').normalize('NFC').toLowerCase().replace(/[\s.,!?¿¡،؟…~“”"«»()·'’\-。、！？，]/g, ''),
+  FIXED: new Set(['dialog', 'story', 'storyq', 'storyQ', 'storylisten', 'storyListen']),
+  TALK: new Set(['speak', 'shadow', 'saypic', 'ctxsay']),
+  item(s) { return s.w || s.item || s.s || (s.srsId && VOCAB_INDEX[s.srsId]) || s.reply || null; },
+  key(s) { if (!s) return ''; if (s.b) return this.norm(String(s.b.t).replace('__', s.b.answer)); const w = this.item(s); return w && w.t ? this.norm(w.t) : ''; },
+  words(s) { return (s.ws || (s.pairs || []).map(x => ({ t: x.a })).concat((s.items || []).map(x => x.w || x))).filter(x => x && x.t).map(x => this.norm(x.t)); },
+  type(s) { return s.kind === 'tiles' || s.kind === 'mcq' ? s.kind + (s.dir || '') + (s.listen || (s.prompt && s.prompt.audio) ? '*' : '') : s.kind; },
+  /** How dull it feels to do b right after a (d = how many steps apart). */
+  dull(a, b, d) {
+    const x = a._k, y = b._k; let n = 0;
+    if (x && y) { if (x === y) n += [0, 100, 34, 8][d]; else if (d < 3 && x.length > 2 && y.length > 2 && (x.includes(y) || y.includes(x))) n += d === 1 ? 26 : 6; }
+    if (d === 1) { if (a._t === b._t) n += 22; else if (a.kind === b.kind) n += 9; if (this.TALK.has(a.kind) && this.TALK.has(b.kind)) n += 9; }
+    if (d === 2 && a._t === b._t) n += 3;
+    return n;
+  },
+  cost(q) { let n = 0; for (let i = 0; i < q.length; i++) { n += Math.abs(q[i]._o - i) * (q[i].kind === 'tip' ? 3 : .5); for (let d = 1; d < 4 && i - d >= 0; d++) n += this.dull(q[i - d], q[i], d); if (i > 1 && q[i]._t === q[i - 1]._t && q[i]._t === q[i - 2]._t) n += 30; } return n; },
+  /** Conversations and stories keep their order, and a word is always met before it is used. */
+  legal(q) {
+    let f = -1, p = -1, st = 0; const met = new Set(), news = this._news;
+    for (const s of q) {
+      if (this.FIXED.has(s.kind)) { if (s._o < f) return false; f = s._o; if (/^story/i.test(s.kind)) { if (st === 2) return false; st = 1; } else if (st === 1) st = 2; } else if (st === 1) st = 2;
+      if (s.kind === 'peek' && !s.retry) { if (s._o < p) return false; p = s._o; met.add(s._k); continue; }
+      if (news.has(s._k) && !met.has(s._k)) return false;
+      if (s._p > 2 && met.size < s._p - 1 && (s.kind === 'tiles' || s.kind === 'speak') && !news.has(s._k)) return false;   // whole sentences wait for their words
+      if (s._w.some(k => news.has(k) && !met.has(k))) return false;
+    }
+    return true;
+  },
+  arrange(list) {
+    let q = list.filter(Boolean); if (q.length < 3) return q;
+    try {
+      q.forEach((s, i) => { s._o = i; s._k = this.key(s); s._t = this.type(s); s._w = this.words(s); }); this._news = new Set(q.filter(s => s.kind === 'peek' && !s.retry).map(s => s._k)); q.reduce((n, s) => { s._p = n; return n + (s.kind === 'peek' && !s.retry ? 1 : 0); }, 0);
+      let best = this.cost(q); if (!this.legal(q)) return q;
+      for (let round = 0; round < 40; round++) {   // move one step at a time to wherever it helps most
+        let win = null;
+        for (let i = 0; i < q.length; i++) for (let j = 0; j < q.length; j++) { if (i === j) continue; const t = q.slice(); t.splice(j, 0, t.splice(i, 1)[0]); const c = this.cost(t); if (c < best - .01 && this.legal(t)) { best = c; win = t; } }
+        if (!win) break; q = win;
+      }
+    } catch (e) { /* keep the order it came in */ } finally { q.forEach(s => { delete s._o; delete s._k; delete s._t; delete s._w; delete s._p; }); }
+    return q;
+  },
+  /** At most `cap` turns with the same line; what is left out makes room for something else. */
+  limit(list, cap) { const n = {}, seen = {}; return list.filter(s => { const k = this.key(s); if (!k || this.FIXED.has(s.kind)) return true; const t = k + this.type(s); if (seen[t]) return false; if ((n[k] = (n[k] || 0) + 1) > cap) return false; return (seen[t] = true); }); }
+};
+{
+  const _bl = buildLesson;
+  buildLesson = function (u, level) {
+    let out = _bl.call(this, u, level).filter(Boolean);
+    try {
+      if (level >= 2 && u && !(u.letters || []).length && (u.words || []).length && !out.some(s => /^story/i.test(s.kind))) {
+        // A sentence comes up twice at most. The chapter's words fill the gaps, each in a different game.
+        out = Variety.limit(out, 2); const wp = vocabPool(course()), have = new Set(out.map(s => Variety.key(s))), ws = Recent.shuffle(u.words).filter(w => !have.has(Variety.norm(w.t)));
+        const make = [w => ctxOf(w) ? EX.ctxsay(w, u.words.concat(wp), u.words) : EX.saypic(w), w => EX.toTarget(w, wp), w => EX.listenWord(w, wp), w => ctxOf(w) ? EX.ctxpick(w, u.words.concat(wp), u.words) : wordCheck(w, wp, 1)];
+        const m = EX.matchWords(shuffle(u.words).slice(0, 4)); if (m.pairs.length >= 3) out.splice(Math.floor(out.length / 2), 0, m);
+        for (let k = 0; out.length < 14 && ws[k] && k < 5; k++) out.splice(Math.min(out.length, 3 + k * 3), 0, make[(k + level) % 4](ws[k]));
+      }
+    } catch (e) { /* keep the normal lesson */ }
+    return Variety.arrange(out);
+  };
+  const _bt = buildTest; buildTest = function (u) { return Variety.arrange(_bt.call(this, u)); };
+  const _bp = buildPractice; buildPractice = function (kind) { const out = _bp.apply(this, arguments); return kind === 'speed' || kind === 'story' ? out : Variety.arrange(out); };
+}
+/* While a lesson runs: a missed word comes back once, later, and never straight after itself. */
+{
+  const same = (a, b) => { const k = Variety.key(a); return !!k && k === Variety.key(b); };
+  const _g = Runner.grade;
+  Runner.grade = function (ok, info = {}) {
+    const was = this.locked, step = this.queue && this.queue[this.i], len = this.queue ? this.queue.length : 0, out = _g.call(this, ok, info);
+    try {
+      if (!was && step) {
+        Recent.add((Variety.item(step) || {}).t);
+        const last = this.queue[this.queue.length - 1];
+        if (this.queue.length > len && last.retry && this.queue.slice(this.i + 1, -1).some(s => s.retry && same(s, step) && s.kind === step.kind)) this.queue.pop();
+      }
+    } catch (e) { /* never break a lesson */ }
+    return out;
+  };
+  const _n = Runner.next;
+  Runner.next = function () {
+    try {
+      const q = this.queue, i = this.i, now = q && q[i], nx = q && q[i + 1];
+      if (now && nx && !(this.meta && this.meta.speed) && !Variety.FIXED.has(nx.kind) && (same(now, nx) || (same(q[i - 1], nx) && q.length > i + 3))) {
+        const j = q.findIndex((s, k) => k > i + 1 && !Variety.FIXED.has(s.kind) && !same(s, now) && !same(s, nx) && !same(s, q[i - 1]) && s.kind !== now.kind && !q.slice(i + 1, k).some(x => x.kind === 'peek' && !x.retry && (same(x, s) || s.kind === 'peek' || Variety.words(s).includes(Variety.key(x)))));
+        if (j > 0) q.splice(i + 1, 0, q.splice(j, 1)[0]);
+        else if (same(now, nx) && !nx._gap) {   // nothing left to put between: one quick question about another word
+          const ok = w => w && w.lang === P().lang && Variety.norm(w.t) !== Variety.key(now), w = shuffle(q.slice(0, i).map(s => s.srsId && VOCAB_INDEX[s.srsId]).filter(ok))[0] || shuffle(SRS.weak().slice(0, 20).map(id => VOCAB_INDEX[id]).filter(ok))[0];
+          if (w) { nx._gap = true; q.splice(i + 1, 0, EX[this.noListen ? 'meaning' : 'listenWord'](w, vocabPool(course()))); }
+        }
+      }
+    } catch (e) { /* never break a lesson */ }
+    return _n.apply(this, arguments);
+  };
+}
 
 /* =====================================================================
    CLASSROOM SOUNDS + VIBRATION

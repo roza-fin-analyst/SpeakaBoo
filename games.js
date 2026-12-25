@@ -24,13 +24,13 @@ const Games = {
     const started = c.units.filter(u => (u.words || []).length && unitProgress(p, c.code, u.id) > 0), base = started.length ? started : c.units.filter(u => (u.words || []).length).slice(0, 2);
     const weak = SRS.weak(p).map(id => VOCAB_INDEX[id]).filter(w => w && w.lang === c.code);
     const ok = w => { const k = this.key(w); if (!w.t || !k || k.length > 26 || [...w.t].length > 18 || seenT.has(w.t) || seenE.has(k)) return false; seenT.add(w.t); seenE.add(k); return true; };
-    let out = [...shuffle(weak).slice(0, n), ...shuffle(base.flatMap(u => u.words))].filter(ok);
+    let out = Recent.order([...shuffle(weak).slice(0, n), ...shuffle(base.flatMap(u => u.words))].filter(ok));   // a new round starts with other words
     if (out.length < n) out = out.concat(shuffle(c.units.filter(u => (u.words || []).length).slice(0, 6).flatMap(u => u.words)).filter(ok));
     return out.slice(0, n);
   },
   say(w) { try { Voice.speak(w.t); } catch (e) { /* no voice */ } },
   word(w, small = true) { return `<span class="script gword" ${attrs(course())}>${esc(w.t)}</span>${small && w.r && w.r !== w.t ? `<small class="gr">${esc(w.r)}</small>` : ''}`; },
-  mark(w, ok) { if (w.id) { try { SRS.update(w.id, ok); } catch (e) { /* not tracked */ } } },
+  mark(w, ok) { Recent.add(w.t); if (w.id) { try { SRS.update(w.id, ok); } catch (e) { /* not tracked */ } } },
   stars(id) { const g = (LS().games ||= {}); return g[id] || { stars: 0, best: 0 }; },
 
   /* ---------- the frame every game shares ---------- */

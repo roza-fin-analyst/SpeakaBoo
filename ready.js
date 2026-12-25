@@ -118,7 +118,7 @@ const Ready = (() => {
     on: null,
     open(id) {
       const u = findUnit(id); if (!u || this.on || (u.sentences || []).length < 3) return; closeSheet(); Voice.stop();
-      const S = shuffle(u.sentences.slice()), W = shuffle((u.words || []).filter(w => cleanEn(w.en).length > 1)), pool = S.concat(W), q = pool.slice(0, 6).map((x, i) => ({ x, kind: i % 2 ? 'say' : 'hear' }));
+      const S = Recent.shuffle(u.sentences), W = Recent.shuffle((u.words || []).filter(w => cleanEn(w.en).length > 1)), pool = S.concat(W), q = pool.slice(0, 6).map((x, i) => ({ x, kind: i % 2 ? 'say' : 'hear' }));
       const cast = typeof courseCast === 'function' ? courseCast().filter(k => k !== 'mandu') : [], who = cast[0] || P().mascot, c = course(), ear = Studio.on() || Voice.ranked(c.tts).length > 0;   // a phone with no voice for this language shows the words, at no cost
       const el = document.createElement('div'); el.id = 'dark'; el.className = 'dark'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', T('Lights Out', 'বাতি নেভানো')); document.body.append(el);
       this.on = { u, q, pool: u.sentences.concat(u.words || []), i: 0, good: 0, lit: [], who, el, ear, lock: false }; this.frame(); Alive.bloom(el); this.intro();
