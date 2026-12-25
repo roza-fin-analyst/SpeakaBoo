@@ -6199,11 +6199,13 @@ const Live = {
     if (this.on) return;
     const ph = momentPhrases(); if (!ph.length) return;
     const steps = [];
-    ph.forEach(x => { steps.push({ k: 'learn', x }); steps.push({ k: 'say', x }); });
-    shuffle(ph.slice()).slice(0, 2).forEach(x => steps.push({ k: 'when', x, opts: shuffle(ph.slice()) }));
+    // hear two, then say the first: the same phrase never comes twice in a row
+    const L = ph.length, add = (k, x) => x && steps.push({ k, x, opts: shuffle(ph.slice()) });
+    if (L < 3) { ph.forEach(x => add('learn', x)); ph.forEach(x => add('say', x)); if (L > 1) add('when', ph[0]); }
+    else { add('learn', ph[0]); add('learn', ph[1]); add('say', ph[0]); add('learn', ph[2]); add('say', ph[1]); add('when', ph[0]); add('say', ph[2]); add('when', ph[1]); }
     Object.assign(this, { on: true, ph, steps, i: 0, score: 0 });
     const el = document.createElement('div'); el.id = 'live'; el.className = 'rt live sky-' + skyOf();
-    el.innerHTML = `<div class="rt-top"><button class="icon-btn" id="live-x" aria-label="Close">${ICON.x}</button><div class="adv-title"><small>Live it · ${DAYPARTS[dayPart()].name}</small><b>Your next few hours</b></div><span class="rt-count" id="live-n"></span></div>
+    el.innerHTML = `<div class="rt-top"><button class="icon-btn" id="live-x" aria-label="Close">${ICON.x}</button><div class="adv-title"><small><span>Live it</span> · <span>${DAYPARTS[dayPart()].name}</span></small><b>Your next few hours</b></div><span class="rt-count" id="live-n"></span></div>
       <div class="adv-prog"><i id="live-prog"></i></div><div class="rt-body" id="live-body"></div>`;
     document.body.append(el); requestAnimationFrame(() => el.classList.add('in'));
     $('#live-x').onclick = () => this.close();
@@ -6216,6 +6218,7 @@ const Live = {
     const big = `<div class="live-phrase"><span class="script" ${attrs(c)}>${esc(s.x.t)}</span><small>${esc(s.x.r)}</small><b>${esc(s.x.en)}</b></div>`;
     if (s.k === 'learn') {
       body.innerHTML = `<div class="live-card"><div class="live-boo mascot" id="live-m"></div><p class="live-when">${esc(s.x.when)}</p>${big}
+        <div class="live-meter"></div>
         <div class="live-btns"><button class="btn ghost" data-say="${esc(s.x.t)}" data-rate=".6">${ICON.turtle} Slow</button><button class="btn primary" id="live-ok">Got it</button></div></div>`;
       paintMascot($('#live-m'), p.mascot, 'cheer', true); setTimeout(() => Voice.speak(s.x.t), 300);
       $('#live-ok').onclick = () => this.next();
@@ -6267,8 +6270,8 @@ const Live = {
 };
 
 function skyBooTap() {
-  const p = P(), c = course(), x = pick(momentPhrases()), el = $('[data-sky-boo]'), b = $('#sky-bubble'); if (!x || !el) return;
-  paintMascot(el, p.mascot, pick(['cheer', 'laugh', 'love']), true); React.burst(el, 'hearts', 6); Voice.speak(x.t);
+  const p = P(), c = course(), all = momentPhrases(), x = pick(all.length > 1 ? all.filter(y => y.t !== skyBooTap.last) : all), el = $('[data-sky-boo]'), b = $('#sky-bubble'); if (!x || !el) return;
+  skyBooTap.last = x.t; paintMascot(el, p.mascot, pick(['cheer', 'laugh', 'love']), true); React.burst(el, 'hearts', 6); Voice.speak(x.t);
   if (b) { b.hidden = false; b.innerHTML = `<span class="script" ${attrs(c)}>${esc(x.t)}</span><small>${esc(x.en)}</small>`; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); clearTimeout(skyBooTap.t); skyBooTap.t = setTimeout(() => { b.hidden = true; }, 3200); }
 }
 /* =====================================================================
@@ -8112,9 +8115,8 @@ function renderTalk() {
         <div class="script tk-t" ${attrs(c)}>${esc(L.say.t)}</div>${rom ? `<div class="tk-r">${esc(rom)}</div>` : ''}<div class="tk-en">${esc(L.say.en)}</div>
         <div class="tk-btns"><button class="speaker sm" data-say="${esc(L.say.t)}" data-who="${who}" aria-label="Play">${ICON.speaker}</button><button class="speaker sm slow" data-say="${esc(L.say.t)}" data-who="${who}" data-rate=".55" aria-label="Play slowly">${ICON.turtle}</button></div></div></div>
     <div class="tk-chips">${L.chips.map((ch, k) => `<button class="tk-chip" data-tk-chip="${k}" aria-pressed="${k === cur.sel}"><span class="script" ${attrs(c)}>${esc(ch.t)}</span><small>${ch.r && ch.r !== ch.t ? esc(ch.r) + ' · ' : ''}${esc(ch.en)}</small></button>`).join('')}</div>
-    <div class="tk-act" id="tk-act">${Mic.SR && !Mic.blocked ? `<button class="mic-pill" id="tk-mic" aria-label="Say it">${ICON.mic}<span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>` : `<button class="btn primary big" id="tk-said">I said it</button>`}</div>
-    <p class="tk-st" id="tk-st">${Mic.SR && !Mic.blocked ? 'Tap the mic and say your reply' : 'Say your reply out loud'}</p>
-    <button class="link-btn" id="tk-skip">Skip</button></div>`;
+    <div class="tk-act" id="tk-act">${Mic.SR && !Mic.blocked ? `<button class="mic-pill" id="tk-mic" aria-label="Say it">${ICON.mic}<span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>` : `<button class="btn primary big" id="tk-said">I said it</button>`}<button class="link-btn" id="tk-skip">Skip</button></div>
+    <p class="tk-st" id="tk-st">${Mic.SR && !Mic.blocked ? 'Tap the mic and say your reply' : 'Say your reply out loud'}</p></div>`;
   paintMascot($('#tk-boo'), who, 'happy', true);
   $$('[data-tk-chip]', root).forEach(b => b.onclick = () => { cur.sel = +b.dataset.tkChip; $$('[data-tk-chip]', root).forEach(x => x.setAttribute('aria-pressed', x === b)); const ch = L.chips[cur.sel]; if (ch) Voice.speak(ch.t, c.tts, .9, P().mascot); });
   $('#tk-back').onclick = () => { Voice.stop(); Mic.stop(); T.cur = null; renderTalk(); };
@@ -8325,7 +8327,7 @@ const CREW = {
   horangi: { name: 'Snappy', role: 'Speaking Partner', does: 'We practise speaking together.', hi: 'O-okay. Let’s say it together.',
     good: ['You said it! So brave.', 'Yes! That was clear.', 'That was perfect.'], streak: ['{n} in a row! So brave!'],
     sad: ['It’s okay. I get nervous too.', 'Not yet. It’s “{right}”.'], down: ['I’m still here with you.', 'Slowly. We can do it.'],
-    chat: ['I say every line three times.', 'Being nervous is okay.', 'Open your mouth wide.'] },
+    chat: ['Slowly first. Then a little faster.', 'Being nervous is okay.', 'Open your mouth wide.'] },
   byte: { name: 'Chirpy', role: 'Sentence Stitcher', does: 'I stitch words into sentences.', hi: 'Let’s stitch a sentence!',
     good: ['All stitched up!', 'Yes! Every word fits.', 'Neat work!'], streak: ['{n} in a row! I’ll tell everyone!'],
     sad: ['Check the word order.', 'Nearly! It’s “{right}”.'], down: ['One stitch at a time.', 'Let’s fix it, step by step.'],

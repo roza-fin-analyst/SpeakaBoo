@@ -1708,7 +1708,7 @@ html.sound-first .wt.script { flex-direction: column-reverse; } html.sound-first
 /* ===== Simple mode: fewer buttons while learning ===== */
 .hear.words, .hear-bar .words, .listen-tools [data-sayit], .listen-tools [data-rate], .listen-tools .hear,
 .card-actions, #rt-sayit, .peek-hint, .ask-btn, .gp-ask, .l-inner .star-btn, .story-bubble .star-btn,
-.tk-btns .slow, .report-link, .wd-btns [data-rate], .link-btn#tk-skip { display: none !important; }
+.tk-btns .slow, .report-link, .wd-btns [data-rate] { display: none !important; }
 .listen-tools { gap: 0; } .listen-tools > .btn { flex: 0 0 auto; padding: 0 22px !important; }
 .hear-bar { gap: 0; }
 
@@ -3190,3 +3190,12 @@ html.sound-first .lesson .fb-l small { font-size: 1em; color: var(--ink) !import
 .lesson .tip-wrap { max-width: none; margin: 0; }
 .lesson:has(> .k-read) .l-foot:not(.ok, .bad) { padding-top: 16px; background: linear-gradient(to top, var(--bg) 78%, transparent) !important; }   /* the page scrolls under a clean edge, not behind the button */
 /* ===== end of the lesson kit ===== */
+
+/* ===== ONE SIZE FOR MICS AND LISTEN BUTTONS OUTSIDE LESSONS TOO ===== */
+.mic-big, .call-b, .dr-play { box-sizing: border-box; width: 64px !important; height: 64px !important; }
+.mic-big svg, .dr-play svg, .mic-pill svg { width: 28px !important; height: 28px !important; }
+.lesson .mic-big { width: var(--k-mic) !important; height: var(--k-mic) !important; }
+.live-meter { min-height: 44px; } .live-when { min-height: 2.6em; display: grid; place-items: center; }
+.tk-act { position: relative; align-items: center; min-height: 68px; } .tk-act #tk-skip { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); }
+@media (max-height: 700px) { .tk { gap: 8px; padding-top: 0; } .tk-st { font-size: 14px; } .tk-act { min-height: 66px; } }
+.tk-line { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; } .tk-line > * { grid-column: 2; } .tk-line > .tk-btns { grid-column: 1; grid-row: 1 / span 4; align-self: center; margin: 0; }

@@ -393,7 +393,7 @@ window.BN_UI = {
   'It’s okay. I get nervous too.': 'সমস্যা নেই। আমারও ভয় লাগে।',
   'I’m still here with you.': 'আমি আপনার সাথেই আছি।',
   'Slowly. We can do it.': 'ধীরে ধীরে। আমরা পারব।',
-  'I say every line three times.': 'আমি প্রতিটি লাইন তিনবার বলি।',
+  'Slowly first. Then a little faster.': 'আগে ধীরে। তারপর একটু তাড়াতাড়ি।',
   'Being nervous is okay.': 'একটু ভয় লাগা স্বাভাবিক।',
   'Open your mouth wide.': 'মুখ বড় করে খুলে বলুন।',
   'I stitch words into sentences.': 'আমি শব্দ জুড়ে বাক্য বানাই।',
