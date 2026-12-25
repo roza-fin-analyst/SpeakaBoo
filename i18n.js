@@ -130,6 +130,11 @@
     try {
       const ctx = refs && refs.SCENE_CTX && refs.SCENE_CTX.ar;
       if (ctx) for (const k in ctx) { const v = ctx[k]; if (v && v[2]) v[2] = SCENE_BN[v[2]] || v[2]; }
+      /* The feelings question: how the lines sound, in Bangla letters. */
+      if (refs.TONES && refs.TONES.ar) {
+        const R = { 'bi-GAD': 'বিগাদ', 'ya sa-LAAM': 'ইয়া সালাম', 'kha-LAAS': 'খালাস', 'MAA-shi': 'মাশি', 'EH': 'এহ', 'EH da': 'এহ দা', 'il-HAM-du lil-LAAH': 'আলহামদুলিল্লাহ', 'ya KHA-bar': 'ইয়া খবার' };
+        refs.TONES.ar.forEach(it => it.vars.forEach(v => { const m = /^(.*?)([.!?…]*)$/.exec(v.r); if (R[m[1]]) v.r = R[m[1]] + m[2].replace('.', '।'); }));
+      }
       /* "Your next few hours": standard Arabic (not Egyptian), with harakat and Bangla. */
       if (refs.MOMENTS && refs.MOMENTS.ar) {
         const NP = (t, r, en, when) => ({ t, r, en, when });
@@ -212,7 +217,6 @@
     [/^Hi (.+)! Still waiting on this one:$/, m => `${m[1]}, এটার উত্তর এখনও বাকি:`],
     [/^Scene: (.+)\. Answer in (.+)\.$/, m => `${T(m[1])}। ${T(m[2])} ভাষায় উত্তর দিন।`],
     [/^Pick a scene to practise, like “(.+)”\.$/, m => `অনুশীলনের জন্য একটা বেছে নিন, যেমন “${T(m[1])}”।`],
-    [/^(\d+) wrong pops?\. Ears warming up!$/, m => `${num(m[1])}টি ভুল। কান তৈরি হচ্ছে!`],
     [/^(\d+)\/(\d+)$/, m => `${num(m[1])}/${num(m[2])}`],
     [/^(\d+)\/(\d+) in (\d+)s\. .*$/, m => `${num(m[3])} সেকেন্ডে ${num(m[1])}/${num(m[2])}`],
     [/^(\d+) in a row!?$/, m => `টানা ${num(m[1])}টি সঠিক!`],
@@ -253,17 +257,13 @@
     [/^(\d+) of (\d+) chapters$/, m => `${num(m[2])}টির মধ্যে ${num(m[1])}টি অধ্যায়`],
     [/^Your journey · Chapter (\d+)$/, m => `আপনার যাত্রা · অধ্যায় ${num(m[1])}`],
     [/^Your journey · Part (\d+), chapter (\d+)$/, m => `আপনার যাত্রা · পর্ব ${num(m[1])}, অধ্যায় ${num(m[2])}`],
-    [/^Which one is “(.+)”\?$/, m => `কোনটির অর্থ “${T(m[1])}”?`],
     [/^How do you say “(.+)”\?$/, m => `“${T(m[1])}” কীভাবে বলবেন?`],
-    [/^Pick the word for “(.+)”$/, m => `“${T(m[1])}” এর শব্দটি বাছুন`],
-    [/^“(.+)”… which is it\?$/, m => `“${T(m[1])}”… কোনটি?`],
-    [/^(.+) needs “(.+)”\. Which one\?$/, m => `${T(m[1])} খুঁজছে “${T(m[2])}”। কোনটি?`],
     [/^means “(.+)”$/, m => `মানে “${T(m[1])}”`],
     [/^Repeat after (.+)$/, m => `${T(m[1])} এর পরে বলুন`],
-    [/^Listen! What did (.+) say\?$/, m => `শুনুন! ${T(m[1])} কী বলল?`],
-    [/^(.+) found this word\. What does it mean\?$/, m => `${T(m[1])} এই শব্দটি পেয়েছে। এর মানে কী?`],
-    [/^(.+) is pointing at… what\?$/, m => `${T(m[1])} কী দেখাচ্ছে?`],
+    [/^How does (.+) feel\?$/, m => `${T(m[1])} কেমন বোধ করছে?`],
+    [/^What does (.+) mean\?$/, m => `${T(m[1])} আসলে কী বলতে চাইছে?`],
     [/^Write this in (.+)$/, m => `${L(m[1])} ভাষায় সাজান`],
+    [/^Say this in (.+)$/, m => `${L(m[1])} ভাষায় বলুন`],
     [/^Here’s what people say in (.+) around now\.$/, m => `এই সময়ে ${L(m[1])} ভাষায় মানুষ যা বলে।`],
     [/^Escape the manor · (.+)$/, m => `${L(m[1])} শেখার পথ`],
     [/^Beginner · A0 → A1(?: \(Modern Standard Arabic\))? · (\d+) units( \+ letters)?$/, m => `শুরু থেকে · ${num(m[1])}টি অধ্যায়${m[2] ? ' + বর্ণমালা' : ''}`],
@@ -315,7 +315,6 @@
     [/^(\d+) in a row… I’m awake!$/, m => `টানা ${num(m[1])}টি… ঘুম ভেঙে গেল!`],
     [/^Chapter (\d+) · Mastered$/, m => `অধ্যায় ${num(m[1])} · আয়ত্ত হয়েছে`],
     [/^Catch (.+) out!$/, m => `${T(m[1])}-এর ভুল ধরুন!`],
-    [/^(.+) slipped one wrong word into this sentence\. Tap it\.$/, m => `এই বাক্যে একটা ভুল শব্দ ঢুকে গেছে। সেটিতে চাপ দিন।`],
     [/^Unit “(.+)” complete! New Passport stamp(?:: “(.+)”)?\. The next unit and the trophy test are unlocked\.$/, m => `“${m[1]}” অধ্যায় শেষ! নতুন পাসপোর্ট সিল${m[2] ? `: “${T(m[2])}”` : ''}। পরের অধ্যায় আর ট্রফি পরীক্ষা খুলে গেছে।`],
     [/^Meet the (.+) crew: (.+)$/, m => `${L(m[1])} দলের সাথে পরিচিত হোন: ${m[2].split(', ').map(T).join(', ')}`],
     [/^(.+) hides somewhere new in (\d+)h\.$/, m => `${m[1]} ${num(m[2])} ঘণ্টা পরে নতুন শব্দ নিয়ে আসবে।`],

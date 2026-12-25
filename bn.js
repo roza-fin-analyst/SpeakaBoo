@@ -447,7 +447,7 @@ window.BN_UI = {
   'I’m telling everyone!': 'সবাইকে বলছি!',
   'Slow and right.': 'ধীরে, আর ঠিক।',
   'What a move!': 'কী দারুণ চাল!',
-'I’m so proud.': 'খুব গর্বিত!', 'I can’t stop cheering!': 'খুশিতে আত্মহারা!', 'Show-off.': 'দারুণ!', 'You’re glowing!': 'ঝলমল করছেন!', 'POP POP!': 'শাবাশ!', 'Yay!': 'ইয়ে!', 'Well done!': 'শাবাশ!', 'Pop the word you hear!': 'যে শব্দ শুনলেন সেটি বাছুন!', 'definitely': 'নিশ্চয়ই', 'right this time.”': 'এবার ঠিক বলেছি।”', '“I’m': '“আমি', 'Ooh, nice': 'বাহ, সুন্দর', 'My ears just drooped.': 'একটু মন খারাপ হলো।', 'Let’s rest and try again.': 'একটু থেমে আবার চেষ্টা করি।', 'Oh… that’s okay. Try again soon.': 'ঠিক আছে… আবার চেষ্টা করবেন।', 'ESCAPED': 'শেষ হলো!', 'Seoul': 'সিউল', 'Mexico City': 'মেক্সিকো সিটি', 'Paris': 'প্যারিস', 'Berlin': 'বার্লিন', 'Tokyo': 'টোকিও', 'Shanghai': 'সাংহাই', 'Cairo': 'কায়রো', 'Maya': 'মায়া', 
+'I’m so proud.': 'খুব গর্বিত!', 'I can’t stop cheering!': 'খুশিতে আত্মহারা!', 'Show-off.': 'দারুণ!', 'You’re glowing!': 'ঝলমল করছেন!', 'POP POP!': 'শাবাশ!', 'Yay!': 'ইয়ে!', 'Well done!': 'শাবাশ!', 'Tap the word you hear': 'যে শব্দ শুনলেন, সেটি বাছুন', 'definitely': 'নিশ্চয়ই', 'right this time.”': 'এবার ঠিক বলেছি।”', '“I’m': '“আমি', 'Ooh, nice': 'বাহ, সুন্দর', 'My ears just drooped.': 'একটু মন খারাপ হলো।', 'Let’s rest and try again.': 'একটু থেমে আবার চেষ্টা করি।', 'Oh… that’s okay. Try again soon.': 'ঠিক আছে… আবার চেষ্টা করবেন।', 'ESCAPED': 'শেষ হলো!', 'Seoul': 'সিউল', 'Mexico City': 'মেক্সিকো সিটি', 'Paris': 'প্যারিস', 'Berlin': 'বার্লিন', 'Tokyo': 'টোকিও', 'Shanghai': 'সাংহাই', 'Cairo': 'কায়রো', 'Maya': 'মায়া', 
 'Open me!': 'খুলুন!', 'Quran & prayer': 'কুরআন ও নামাজ বুঝতে', 'Hide': 'লুকান', 'Listening…': 'শুনছি…', 'Tap the mic and say it': 'মাইকে চাপ দিয়ে বলুন', 'I can’t talk right now': 'এখন বলতে পারছি না', 'Please enter a valid email address.': 'সঠিক ইমেইল ঠিকানা দিন।', 'Use at least 8 characters for your password.': 'পাসওয়ার্ডে কমপক্ষে ৮ অক্ষর দিন।', 'Creating your account…': 'অ্যাকাউন্ট খোলা হচ্ছে…', 'Mic unavailable.': 'মাইক পাওয়া যাচ্ছে না।', 'Jamal': 'জামাল', 'Boo': 'বু', 'Sara': 'সারা', 'Ahmed': 'আহমদ', 'Roza': 'রোজা', 'Otto': 'অটো', 'Tabby': 'ট্যাবি', 'Grandpa Yusuf': 'দাদা ইউসুফ',
 // Tabs and navigation
 'Today': 'আজ', 'Manor': 'পাঠ', 'Haunts': 'কথোপকথন', 'Train': 'অনুশীলন', 'Me': 'আমার পাতা', 'Letters': 'বর্ণমালা', 'Passport': 'লক্ষ্য',
@@ -463,24 +463,24 @@ window.BN_UI = {
 'Quit lesson': 'পাঠ ছেড়ে দিন', 'Save to Phrasebook': 'বাক্য-খাতায় রাখুন', 'Peek hint': 'একটু সাহায্য', 'One gone!': 'একটা সরে গেল!', 'Word by word': 'শব্দে শব্দে',
 'Ask Boo a question': 'বু-কে প্রশ্ন করুন', 'Tap Boo': 'বু তে চাপ দিন', 'Boo!': 'বু!', '♪ Sound on': '♪ শব্দ চালু', 'Aa': 'অক্ষর',
 // Lesson prompts
-'Which picture is this?': 'কোন ছবিটি মিলবে?', 'What does this mean?': 'এর মানে কী?', 'Quick! What’s this in English?': 'জলদি! বাংলায় এর মানে কী?',
-'Know this one?': 'এটা কি জানেন?', 'Translate me!': 'আমার মানে বলুন!', 'What do you hear?': 'কী শুনলেন?', 'Ears on! What was that?': 'মন দিয়ে শুনুন! কী বলল?',
-'Catch the word!': 'শব্দটা ধরুন!', 'What is this?': 'এটা কী?', 'Name this one!': 'এটার নাম বলুন!', 'What’s in the picture?': 'ছবিতে কী আছে?',
+'Which picture is this?': 'কোন ছবিটি মিলবে?', 'What does this mean?': 'এর মানে কী?', 
+'What do you hear?': 'কী শুনলেন?', 
+'What is this?': 'এটা কী?', 
 'Tap what you hear': 'যা শুনলেন, সেটি বাছুন', 'Translate this sentence': 'বাক্যটির বাংলা অর্থ সাজান', 'Tap words in order. It checks itself when the sentence is full.': 'শব্দগুলো ঠিক ক্রমে সাজান। বাক্য পূর্ণ হলে নিজেই মিলিয়ে দেখবে।',
 'Fill in the blank': 'খালি জায়গা পূরণ করুন', 'Tap the matching pairs': 'মিলে যাওয়া জোড়াগুলোতে চাপ দিন', 'What sound is this letter?': 'এই বর্ণের উচ্চারণ কী?',
 'Which letter do you hear?': 'কোন বর্ণটি শুনলেন?', 'How do you read this word?': 'এই শব্দটি কীভাবে পড়বেন?', 'Which line did you hear?': 'কোন লাইনটি শুনলেন?',
 'About the story': 'গল্প নিয়ে প্রশ্ন', 'What do you say?': 'আপনি কী বলবেন?', 'Say it out loud': 'মুখে বলুন', 'Say it out loud first, then check.': 'আগে মুখে বলুন, তারপর মিলিয়ে দেখুন।',
-'Say your reply out loud': 'আপনার উত্তর মুখে বলুন', 'Show me the word': 'শব্দটা দেখান', 'Say what you see!': 'যা দেখছেন, তা বলুন!', 'Can’t speak now': 'এখন বলতে পারছি না', 'Can’t listen now': 'এখন শুনতে পারছি না',
+'Say your reply out loud': 'আপনার উত্তর মুখে বলুন', 'Show me the word': 'শব্দটা দেখান', 'Can’t speak now': 'এখন বলতে পারছি না', 'Can’t listen now': 'এখন শুনতে পারছি না',
 'Look at the pictures and guess. No hearts lost.': 'ছবি দেখে আন্দাজ করুন। ভুল হলেও প্রাণ হারাবেন না।', 'Look at the moment and guess. No hearts lost.': 'পরিস্থিতি দেখে আন্দাজ করুন। ভুল হলেও প্রাণ হারাবেন না।',
 'Peek · new word': 'নতুন শব্দ', 'New word': 'নতুন শব্দ', 'Fresh word': 'নতুন শব্দ', 'Word drop': 'নতুন শব্দ', 'New letter': 'নতুন বর্ণ', 'Example': 'উদাহরণ',
-'Previous mistake': 'আগের ভুল', 'Correct answer:': 'সঠিক উত্তর:', 'Your line!': 'এবার আপনার পালা!', 'Fill the bubble': 'বাক্যটি পূর্ণ করুন',
+'Previous mistake': 'আগের ভুল', 'Correct answer:': 'সঠিক উত্তর:', 
 'Shadow it!': 'সাথে সাথে বলুন!', 'Follow the glowing words, then say it with the same rhythm.': 'জ্বলে ওঠা শব্দগুলোর সাথে সাথে একই তালে বলুন।',
 'Say it out loud along with the voice, then rate yourself.': 'আওয়াজের সাথে সাথে মুখে বলুন, তারপর নিজেই যাচাই করুন।', 'I shadowed it': 'সাথে সাথে বলেছি',
 'I said it well': 'ভালোভাবে বলেছি', 'Needs practice': 'আরও অনুশীলন দরকার', 'Did you say it?': 'বলেছেন?', 'I said it out loud!': 'মুখে বলেছি!',
-'Listen to the conversation, then tap the lines in the order you heard them.': 'কথোপকথনটি শুনুন, তারপর যে ক্রমে শুনলেন সেই ক্রমে লাইনগুলোতে চাপ দিন।',
+'Tap the lines in the order you hear them.': 'যে ক্রমে শুনছেন, সেই ক্রমে লাইনগুলোতে চাপ দিন।',
 'Play the conversation': 'কথোপকথন শুনুন', 'Who said what, when?': 'কে কখন কী বলল?', 'Play the whole story': 'পুরো গল্প শুনুন', 'Hide the English (challenge mode)': 'বাংলা অর্থ লুকান (কঠিন পরীক্ষা)',
-'Read along, tap any line to hear it, star the ones you want to keep.': 'সাথে সাথে পড়ুন, যেকোনো লাইনে চাপ দিয়ে শুনুন, পছন্দেরগুলোতে তারা দিন।',
-'Pop slipped one wrong word into this sentence. Tap it.': 'এই বাক্যে একটা ভুল শব্দ ঢুকে গেছে। সেটিতে চাপ দিন।', 'Catch Pop out!': 'ভুলটা ধরুন!',
+'Read along. Tap any line to hear it.': 'সাথে সাথে পড়ুন। যেকোনো লাইনে চাপ দিলে শুনতে পাবেন।',
+'No heart lost this time.': 'এবার কোনো প্রাণ কমেনি।', 'One word in this sentence is wrong. Tap it.': 'এই বাক্যে একটি শব্দ ভুল। সেটিতে চাপ দিন।', 'Catch Pop out!': 'ভুলটা ধরুন!',
 'What does': 'এর মানে কী:', 'mean here?': 'এখানে?', 'Let’s build it, piece by piece.': 'চলুন, ধাপে ধাপে সাজাই।', 'Let’s meet a new word, gently.': 'চলুন, আস্তে আস্তে একটা নতুন শব্দ শিখি।',
 'Let’s fix it, step by step.': 'চলুন, ধাপে ধাপে ঠিক করি।', 'Guess first. It sticks better.': 'আগে আন্দাজ করুন। এভাবে ভালো মনে থাকে।', 'New word! Trust your eyes.': 'নতুন শব্দ! ছবি দেখে বুঝুন।',
 'Peek and guess. Then you say it.': 'দেখে আন্দাজ করুন। তারপর মুখে বলুন।', 'Peek, speak, repeat! Guess the new word, then say it.': 'দেখুন, বলুন, আবার বলুন! নতুন শব্দটা আন্দাজ করুন, তারপর বলুন।',
@@ -588,7 +588,7 @@ window.BN_UI = {
 'Why people pick GabBoo': 'মানুষ কেন GabBoo বেছে নেয়', 'Payment is charged to your Google Play account. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the period.': 'টাকা আপনার Google Play অ্যাকাউন্ট থেকে কাটা হবে। মেয়াদ শেষের অন্তত ২৪ ঘণ্টা আগে বাতিল না করলে নিজে থেকে নবায়ন হবে।',
 // Moods and misc
 'Angry': 'রাগী', 'Sad': 'দুঃখী', 'Sarcastic': 'ঠাট্টার সুরে', 'Excited': 'উত্তেজিত', 'Unsure': 'দ্বিধায়', 'Relieved': 'স্বস্তি', 'Happy': 'খুশি', 'Calm': 'শান্ত',
-'How does Otto feel?': 'অটো কেমন বোধ করছে?', 'Boo is glowing': 'বু খুশিতে জ্বলজ্বল করছে', 'Boo’s secret': 'বু এর গোপন কথা', 'Story Listener': 'গল্প-শ্রোতা', 'Sentence Builder': 'বাক্য-নির্মাতা',
+'Boo is glowing': 'বু খুশিতে জ্বলজ্বল করছে', 'Boo’s secret': 'বু এর গোপন কথা', 'Story Listener': 'গল্প-শ্রোতা', 'Sentence Builder': 'বাক্য-নির্মাতা',
 'Quiz Master': 'কুইজ ওস্তাদ', 'Word Whisperer': 'শব্দের বন্ধু', 'Pop Quiz Pal': 'কুইজের সাথী', 'I make you speak out loud!': 'চলুন, মুখে বলি!', 'I quiz you. No pressure. Maybe.': 'আমি ছোট্ট পরীক্ষা নিই। কোনো চাপ নেই।',
 'I help you build sentences.': 'আমি বাক্য সাজাতে সাহায্য করি।', 'I teach you new words, gently.': 'আমি আস্তে আস্তে নতুন শব্দ শেখাই।', 'Every mistake unlocks a joke from your tutor.': 'প্রতিটি ভুলে শিক্ষক একটু সাহস দেবেন।',
 'Talking to a man or a woman': 'পুরুষ না নারীর সাথে কথা বলছেন', 'Goodbye depends on who is leaving.': 'কে যাচ্ছে তার উপর বিদায়ের কথা বদলায়।', 'Two goodbyes': 'দুই রকম বিদায়',
@@ -1594,8 +1594,8 @@ window.BN_AR = {"The reply flips the greeting: وعليكم السلام.":"উ�
 Object.assign(window.BN_UI, {
   'Tap the mic and repeat.': 'মাইকে চাপ দিয়ে আবার বলুন।',
   'Listen, then speak when the mic glows.': 'শুনুন, মাইক জ্বলে উঠলে বলুন।',
-  'Say your line!': 'এবার আপনি বলুন!',
-  'Your turn to talk!': 'এবার আপনার পালা!',
+  
+  
   'What do you say? Out loud!': 'কী বলবেন? মুখে বলুন!',
   'Think about who you’re talking to, then tap the mic.': 'কার সাথে কথা বলছেন ভাবুন, তারপর মাইকে চাপ দিন।',
   'You’re on a roll.': 'দারুণ চলছে।',
@@ -1738,3 +1738,5 @@ Object.assign(window.BN_UI, {
   'Brilliant!': 'অসাধারণ!', 'Well played!': 'দারুণ খেলেছেন!', 'Good practice!': 'ভালো অনুশীলন!', 'New record!': 'নতুন রেকর্ড!', 'Look again': 'আবার দেখুন', 'Play again': 'আবার খেলুন', 'Done': 'শেষ',
   'Spot the mistake': 'ভুল খুঁজুন', 'One word is wrong': 'একটি শব্দ ভুল', 'Review': 'ঝালাই', 'Words you may forget soon': 'যে শব্দ ভুলে যেতে পারেন'
 });
+/* The feelings question (Arabic lines) */
+Object.assign(window.BN_UI, { 'Sounds right!': 'একদম ঠিক!', 'Listen once more, then say it again.': 'আরেকবার শুনুন, তারপর আবার বলুন।', 'How do you say this?': 'এটা কীভাবে বলবেন?', 'What does this mean here?': 'এখানে এর মানে কী?', 'Sheldon': 'শেলডন', 'Oh really?': 'ও তাই?', 'Seriously!': 'সত্যি বলছি!', 'Seriously…': 'সত্যিই…', 'Okay!': 'আচ্ছা!', 'Fine…': 'আচ্ছা…', 'Thank God!': 'আলহামদুলিল্লাহ!', 'Thank God…': 'আলহামদুলিল্লাহ…', 'Oh my God!': 'হায় আল্লাহ!', 'Oh no…': 'আহা রে…', 'Tap the right picture': 'সঠিক ছবিতে চাপ দিন', 'Really?': 'সত্যি?', 'Seriously! (I mean it)': 'সত্যি বলছি!', 'Seriously… (disappointed)': 'সত্যিই… (মন খারাপ)', 'Wow, wonderful!': 'বাহ, দারুণ!', 'Oh really? (sure…)': 'ও তাই? (বিশ্বাস হচ্ছে না)', 'Enough!': 'থামুন, অনেক হয়েছে!', 'Okay, done.': 'আচ্ছা, শেষ।', 'Done? / Are we good?': 'শেষ? / ঠিক আছে তো?', 'Okay! (sure!)': 'আচ্ছা! (অবশ্যই!)', 'Fine… (reluctant)': 'আচ্ছা… (অনিচ্ছায়)', 'What?': 'কী?', 'What is THIS?!': 'এটা কী?!', 'Thank God! (great news)': 'আলহামদুলিল্লাহ! (খুশির খবর)', 'Thank God… (phew)': 'আলহামদুলিল্লাহ… (স্বস্তি)', 'Oh my God! (shock)': 'হায় আল্লাহ! (চমকে গিয়ে)', 'Oh no… (bad news)': 'আহা রে… (খারাপ খবর)', 'Rises at the end. (Egyptian)': 'শেষে সুর ওঠে। (মিসরীয়)', 'Firm and falling.': 'দৃঢ় গলা, শেষে সুর নামে।', 'Low and slow.': 'নিচু আর ধীর গলা।', 'Bright and rising with delight.': 'আনন্দে গলা উজ্জ্বল, সুর ওঠে।', 'Slow and dry: you don’t believe it.': 'ধীর, শুকনো গলা: বিশ্বাস হচ্ছে না।', 'Sharp and loud.': 'জোরে আর কড়া গলায়।', 'Flat and settled.': 'সমান, শান্ত গলা।', 'Rising at the end.': 'শেষে সুর ওঠে।', 'Quick and cheerful. (Egyptian)': 'চটপটে আর হাসিখুশি। (মিসরীয়)', 'Slow and trailing off.': 'ধীরে ধীরে মিলিয়ে যায়।', 'Short and rising.': 'ছোট, শেষে সুর ওঠে।', 'Jumps high: shock. (Egyptian)': 'হঠাৎ উঁচু: চমক। (মিসরীয়)', 'Bright and full.': 'উজ্জ্বল, ভরাট গলা।', 'A long, relieved breath out.': 'লম্বা স্বস্তির নিশ্বাস।', 'High and sudden.': 'উঁচু আর হঠাৎ।' });
