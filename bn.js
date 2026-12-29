@@ -1693,6 +1693,7 @@ Object.assign(window.BN_UI, {
   'Letters': 'বর্ণমালা', 'Letter drill': 'অক্ষর অনুশীলন', 'Sounds and building': 'ধ্বনি আর শব্দ গড়া',
   'Letter Explorer': 'অক্ষর খোঁজা', 'Find letters in words': 'শব্দের ভেতরে অক্ষর খুঁজুন',
   'Again': 'আবার', 'Another scene': 'অন্য দৃশ্য',
+  'Out and about': 'বাইরে বেরিয়ে', 'Everyday talk': 'রোজকার কথা', 'Answer from memory': 'মন থেকে উত্তর দিন', 'Now from memory': 'এবার মন থেকে', 'Now try it without the words. That is how it stays.': 'এবার লেখা না দেখে বলুন। তাহলেই মনে থাকবে।', 'Nearly there. It comes back tomorrow.': 'প্রায় হয়ে গেছে। কাল আবার আসবে।', 'I said it right': 'ঠিক বলেছি', 'Finish': 'শেষ করুন', 'Just listen': 'শুধু শুনুন', 'Tap to read it': 'পড়তে চাপ দিন',
   'Real Talk is coming to this language soon.': 'এই ভাষার আসল কথাবার্তা শিগগির আসছে।',
   'A story for this language is coming soon.': 'এই ভাষার গল্প শিগগির আসছে।',
   'Letter Explorer needs the Letters course for this language.': 'অক্ষর খোঁজার খেলার জন্য এই ভাষার বর্ণমালা কোর্স লাগবে।',

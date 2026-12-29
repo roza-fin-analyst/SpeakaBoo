@@ -3189,6 +3189,8 @@ if (window.COURSE_EN_BN) {
   COURSES.en = window.COURSE_EN_BN.course;
   COURSES.en.chat.topics.push(...window.COURSE_EN_BN.chat.map(([id, title, en, level, steps, outro]) => scene(id, title, en, level, steps.map(x => st(...x)), outro)));
 }
+/* Everyday conversations (daily.js): the same eleven in every language, each with its own friend. */
+if (window.DAILY) for (const c of Object.values(COURSES)) for (const t of window.DAILY.scenes(c.code, !!(window.I18N && I18N.BN))) { c.chat.topics.push(t); SCENE_NPC[t.id] = t.who; }
 /* The same friend plays the same part in every language: Otto says hello, Tabby runs the café. */
 for (const c of Object.values(COURSES)) for (const t of (c.chat && c.chat.topics) || []) if (!(t.id in SCENE_NPC)) { const k = { intro: 'ori', cafe: 'tokki', restaurant: 'nabi', market: 'byte', shop: 'byte', shopping: 'byte', weekend: 'ori', directions: 'horangi', lost: 'horangi', hotel: 'gom', taxi: 'gom', family: 'nabi', travel: 'gom', station: 'horangi', doctor: 'tokki' }[t.id.replace(/^[a-z]+-/, '')]; if (k) SCENE_NPC[t.id] = k; }
 const EN_OFFERED = c => c.code !== 'en' || !!(window.I18N && I18N.BN);
@@ -3214,13 +3216,16 @@ if (COURSES.en) COURSES.en.romExtra = { ...(window.MORE_ROM_EN || {}), ...(COURS
 const MAIN_SECTION_OF = { 'ko-u8': 0, 'ko-u9': 0, 'ko-u10': 0, 'ko-u11': 1, 'ko-u12': 1, 'ko-u13': 1, 'ko-u14': 1, 'ar-u3': 0, 'ar-u4': 0, 'ar-u5': 0, 'ar-u6': 0, 'ar-u7': 1, 'ar-u8': 1 };
 /* Which chat scene each unit borrows its end-of-unit dialogue from, and who you talk to there. */
 const UNIT_DIALOG = { 'ko-u8': 'intro', 'ko-u9': 'intro', 'ko-u10': 'store', 'ko-u11': 'shopping', 'ko-u12': 'hotel', 'ko-u13': 'weekend', 'ko-u14': 'restaurant', 'ar-u3': 'greet', 'ar-u4': 'ar-intro', 'ar-u5': 'ar-cafe', 'ar-u6': 'ar-souk', 'ar-u7': 'ar-family', 'ar-u8': 'ar-cafe' };
+const DAY_TALK = { 'Meeting people': 'neighbour', 'Time & plans': 'plans', 'Hobbies & free time': 'free', 'My daily routine': 'day', 'Health & feeling sick': 'doctor', 'Phone & messages': 'phone', 'Phone, Wi-Fi & getting help': 'fix', 'Getting around': 'way', 'Home & everyday things': 'guest', 'Family': 'news', 'Opinions': 'rescue',
+  'en-u3': 'free', 'en-t1': 'rescue', 'en-t2': 'way', 'en-d1': 'phone', 'en-u8': 'plans', 'en-m1': 'guest', 'en-m3': 'day' };
 for (const c of Object.values(COURSES)) {
   const all = c.units;
   c.letterSections = c.letterSections || [{ title: c.code === 'ko' ? 'Hangeul: read Korean' : 'The Arabic script', blurb: c.code === 'ko' ? 'Optional. Learn to read the alphabet sound by sound, whenever you like.' : 'Optional. Right to left, letters that join, and dots that change everything.' }];
   c.letterUnits = all.filter(u => u.letters);
   c.units = all.filter(u => !u.letters);
   c.sections = MAIN_SECTIONS[c.code] || c.sections;
-  c.units.forEach(u => { u.s = MAIN_SECTION_OF[u.id] ?? u.s ?? 0; u.dialog = UNIT_DIALOG[u.id] ?? u.dialog; });
+  c.units.forEach(u => { u.s = MAIN_SECTION_OF[u.id] ?? u.s ?? 0; u.dialog = UNIT_DIALOG[u.id] ?? u.dialog;
+    const day = !u.dialog && !u.story && (DAY_TALK[u.id] || DAY_TALK[u.title]), t = day && c.chat && c.chat.topics.find(x => x.key === day); if (t) u.dialog = t.id; });   // a chapter about free time ends in a chat about free time
   /* Traveller's phrasebook sits right after the first season so a new visitor gets the survival phrases early. */
   c.sections = c.sections.slice();
   const insertSection = (idx, sec, key) => { c.sections.splice(idx, 0, sec); c.units.forEach(u => { if (u.s === key) u.s = idx; else if (u.s !== 98 && u.s !== 99 && u.s >= idx) u.s++; }); };
@@ -6411,10 +6416,13 @@ function translateHelp() {
 }
 
 /* ---------- Toasts & confetti ---------- */
+/** Small messages, one at a time. If more are waiting, each one leaves a little sooner. */
 function toast(msg, g) {
+  const box = $('#toasts'), q = (toast.q ||= []), wait = ms => { clearTimeout(toast.t); toast.t = setTimeout(() => { box.replaceChildren(); const n = q.shift(); if (n) toast(...n); }, ms); };
+  if (box.children.length) { if (!q.some(x => x[0] === msg)) q.push([msg, g]); if (q.length > 3) q.shift(); return wait(Math.max(0, 1400 - (Date.now() - toast.at))); }
   const el = document.createElement('div'); el.className = 'toast';
   el.innerHTML = (g ? `<span class="g">${esc(g)}</span>` : '') + `<span>${esc(msg)}</span>`;
-  const box = $('#toasts'); box.append(el); while (box.children.length > ($('#lesson').hidden ? 2 : 1)) box.firstElementChild.remove(); setTimeout(() => el.remove(), 3200);
+  box.append(el); toast.at = Date.now(); wait(q.length ? 1400 : 3200);
 }
 function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -6819,6 +6827,11 @@ function unitDialog(u, n = 5) {
   const t = course().chat.topics.find(x => x.id === u.dialog); if (!t) return [];
   const npc = SCENE_NPC[t.id] || castMember(.3), vars = { name: P().name };
   const steps = t.steps.slice(0, n), out = [];
+  if (t.everyday) {   // new lines: hear and say each answer first, then use it in the conversation
+    const k = steps.length > 3 ? (u.index || 0) % 2 : 0, S = steps.slice(k, k + 3), say = s => fillSay(s.chips[0]), others = s => shuffle(t.steps.filter(x => x !== s)).slice(0, 2).map(say);
+    const learn = S.map(s => Object.assign(EX.speak(say(s), P().mascot), { keep: true })), use = S.map(s => Object.assign(EX.dialog(npc, fillSay(s.say), say(s), others(s)), { after: say(s).t }));
+    return [learn[0], learn[1], use[0], learn[2], use[1], use[2]].filter(Boolean);
+  }
   steps.forEach((s, i) => {
     const reply = { t: fill(s.chips[0].t, vars), r: fill(s.chips[0].r, vars), en: fill(s.chips[0].en, vars) };
     const wrongs = shuffle(t.steps.filter((_, j) => j !== i)).slice(0, 2).map(x => ({ t: fill(x.chips[0].t, vars), r: fill(x.chips[0].r, vars), en: fill(x.chips[0].en, vars) }));
@@ -8056,29 +8069,53 @@ const Talk = {
   cur: null,
   scenes() { return course().chat.topics.filter(t => t.steps && t.steps.length); },
   who(t) { return SCENE_NPC[t.id] || (typeof courseCast === 'function' ? courseCast()[0] : null) || P().mascot; },
-  open(id) {
-    if (!Access.need('talk')) return;
+  /** mem: only the meaning is shown and you find the words yourself. The second round of the same talk is not counted again. */
+  open(id, mem, again) {
+    if (!again && !Access.need('talk')) return;
     const t = this.scenes().find(x => x.id === id); if (!t) return;
-    if (Access.countTalk) Access.countTalk();
-    this.cur = { t, i: 0, good: 0, tries: 0, sel: 0, ok: false, done: false };
+    if (!again && Access.countTalk) Access.countTalk();
+    this.cur = { t, i: 0, good: 0, tries: 0, sel: 0, ok: false, done: false, mem: mem ?? this.level(id) > 0, shown: false, read: false };
+    this.cur.ear = this.cur.mem && this.level(id) > 1 && (Studio.on() || Voice.ranked(course().tts).length > 0);   // a talk you already hold: listen first, like in real life
     renderTalk(); this.hear();
+  },
+  /* Memory: each talk you hold without help comes back later and later (days). */
+  DAYS: [1, 1, 3, 7, 14, 30, 60],
+  log() { return (LS().talks ||= {}); },
+  level(id) { return (this.log()[id] || {}).n || 0; },
+  held() { return this.scenes().filter(t => this.level(t.id) > 1).length; },
+  save(t, mem, good, n) {
+    const L = this.log(), r = (L[t.id] ||= { n: 0, due: 0 }), ok = good >= Math.ceil(n * .6); r.at = Date.now();
+    if (!r.n) r.n = 1; if (mem && ok) r.n = Math.min(this.DAYS.length - 1, r.n + 1);
+    r.days = mem && !ok ? 1 : this.DAYS[r.n]; r.due = new Date(new Date().setHours(3, 0, 0, 0)).getTime() + r.days * DAY; if (mem) LS().talkDay = dayKey(); return r;
+  },
+  /** Today's talk: one that is ready to come back, or else the next new one. First meetings and orders alternate with everyday talk. */
+  today() {
+    const S = this.scenes(), L = this.log(), now = Date.now(), due = S.filter(t => L[t.id] && L[t.id].due <= now).sort((a, b) => L[a.id].due - L[b.id].due)[0]; if (due) return { t: due, back: true };
+    const a = S.filter(t => !t.everyday), b = S.filter(t => t.everyday), order = []; for (let i = 0; i < Math.max(a.length, b.length); i++) order.push(a[i], b[i]);
+    const t = order.find(x => x && !this.level(x.id)); return t ? { t, back: false } : null;
   },
   line() { const st = this.cur.t.steps[this.cur.i]; return { say: fillSay(st.say), chips: (st.chips || []).slice(0, 3).map(fillSay), st }; },
   hear() { if (!this.cur || this.cur.done || !P().autoVoice) return; const c = course(), L = this.line(); const cur = this.cur; setTimeout(() => { if (this.cur === cur && !cur.done) Voice.speak(L.say.t, c.tts, .9, this.who(cur.t)); }, 350); },
   next() {
-    const cur = this.cur; cur.i++; cur.tries = 0; cur.sel = 0; cur.ok = false;
+    const cur = this.cur; cur.i++; cur.tries = 0; cur.sel = 0; cur.ok = false; cur.shown = false; cur.read = false;
     if (cur.i >= cur.t.steps.length) {
       const xp = 5 + cur.good * 3, p = P(); award(xp); p.stats.spoken = (p.stats.spoken || 0) + cur.good; Quests.bump('speak'); Store.save();
-      cur.done = true; cur.xp = xp; Sfx.complete && Sfx.complete(); if (cur.good >= Math.ceil(cur.t.steps.length / 2)) confetti();
+      cur.rec = this.save(cur.t, cur.mem, cur.good, cur.t.steps.length); Store.save();
+      cur.done = true; cur.xp = xp; Sfx.complete && Sfx.complete(); if (cur.mem && cur.good >= Math.ceil(cur.t.steps.length * .6)) confetti();
       return renderTalk();
     }
     renderTalk(); this.hear();
   },
+  /** The words of this turn, when you ask for them or have said them. */
+  reveal() { const cur = this.cur, m = $('#tk-mem'); cur.shown = true; if (m) { m.outerHTML = this.chips(); this.wireChips(); } },
   win() {
-    const cur = this.cur; cur.ok = true; cur.good++; Sfx.correct(); paintMascot($('#tk-boo'), this.who(cur.t), 'cheer', true);
+    const cur = this.cur, L = this.line(); if (cur.mem) this.reveal();
+    if ($('#tk-read')) $('#tk-read').outerHTML = `<div class="script tk-t" ${attrs(course())}>${esc(L.say.t)}</div><div class="tk-en">${esc(L.say.en)}</div>`; cur.ok = true; cur.good++; Sfx.correct(); paintMascot($('#tk-boo'), this.who(cur.t), 'cheer', true);
     $('#tk-st').textContent = 'Great!'; $('#tk-mic')?.classList.remove('on'); $('#tk-act').innerHTML = `<button class="btn primary big" id="tk-next">${cur.i + 1 >= cur.t.steps.length ? 'Finish' : 'Next'}</button>`;
     $('#tk-next').onclick = () => this.next();
   },
+  chips() { const L = this.line(), c = course(), cur = this.cur; return `<div class="tk-chips">${L.chips.map((ch, k) => `<button class="tk-chip" data-tk-chip="${k}" aria-pressed="${k === cur.sel}"><span class="script" ${attrs(c)}>${esc(ch.t)}</span><small>${ch.r && ch.r !== ch.t ? esc(ch.r) + ' · ' : ''}${esc(ch.en)}</small></button>`).join('')}</div>`; },
+  wireChips() { const root = $('#tab-chat'), cur = this.cur, L = this.line(); $$('[data-tk-chip]', root).forEach(b => b.onclick = () => { cur.sel = +b.dataset.tkChip; $$('[data-tk-chip]', root).forEach(x => x.setAttribute('aria-pressed', x === b)); const ch = L.chips[cur.sel]; if (ch) Voice.speak(ch.t, course().tts, .9, P().mascot); }); },
   async say() {
     const cur = this.cur, c = course(), btn = $('#tk-mic'), st = $('#tk-st'); if (!btn || cur.ok) return;
     if (Mic.active) { Mic.stop(); return; }
@@ -8090,7 +8127,8 @@ const Talk = {
       if (best.ok || best.pct >= 60) return this.win();
       Sfx.wrong(); paintMascot($('#tk-boo'), this.who(cur.t), 'think', true);
       st.textContent = `${best.pct}%. Tap the mic to try again.`;
-      if (cur.tries >= 2) $('#tk-act').innerHTML = `<button class="btn ghost" id="tk-next">Next</button>`, ($('#tk-next').onclick = () => this.next());
+      if (cur.mem && cur.tries === 2) this.reveal();
+      if (cur.tries >= (cur.mem ? 3 : 2)) $('#tk-act').innerHTML = `<button class="btn ghost" id="tk-next">Next</button>`, ($('#tk-next').onclick = () => this.next());
     } catch (code) { btn.classList.remove('on'); st.textContent = Mic.explain ? Mic.explain(code) : 'Microphone unavailable.'; }
   }
 };
@@ -8099,7 +8137,7 @@ function renderTalk() {
   const c = course(), T = Talk, cur = T.cur;
   if (!cur) {
     root.innerHTML = `<div class="tk"><h1 class="tk-h">Haunts</h1><p class="tk-sub">Real situations you will face. Boo plays the other person.</p>
-      <div class="tk-list">${T.scenes().map(t => `<button class="tk-card" data-tk-open="${t.id}"><span class="mascot" data-tk-m="${T.who(t)}"></span><span class="tk-ct"><b>${esc(t.title)}</b><small>${esc(t.en)}</small></span><span class="tk-go">›</span></button>`).join('')}</div>
+      ${[['Out and about', T.scenes().filter(t => !t.everyday)], ['Everyday talk', T.scenes().filter(t => t.everyday)]].map(([h, list]) => list.length ? `<h2 class="tk-h2">${h}</h2><div class="tk-list">${list.map(t => `<button class="tk-card" data-tk-open="${t.id}"><span class="mascot" data-tk-m="${T.who(t)}"></span><span class="tk-ct"><b>${esc(t.title)}</b><small>${esc(t.en)}</small></span><span class="tk-go">›</span></button>`).join('')}</div>` : '').join('')}
       <h2 class="tk-h2">More with characters</h2>
       <div class="tk-list"><button class="tk-card" data-realtalk><span class="mascot" data-tk-m="${P().mascot}"></span><span class="tk-ct"><b>Real Talk</b><small>Slang, tone and idioms</small></span><span class="tk-go">›</span></button>
         <button class="tk-card" data-adventure="STORY_ADVENTURE"><span class="mascot" data-tk-m="${P().mascot}"></span><span class="tk-ct"><b>Story adventure</b><small>Choose what to say next</small></span><span class="tk-go">›</span></button></div></div>`;
@@ -8109,9 +8147,10 @@ function renderTalk() {
   if (cur.done) {
     const n = cur.t.steps.length;
     root.innerHTML = `<div class="tk tk-end"><div class="mascot tk-boo" id="tk-boo"></div><h1 class="tk-h">${esc(cur.t.title)}</h1><p class="tk-sub">${cur.good} of ${n} lines said · +${cur.xp} XP</p>
-      <div class="stack"><button class="btn primary big" id="tk-again">Again</button><button class="btn ghost big" id="tk-more">Another scene</button><button class="link-btn" data-share>Share my progress</button></div></div>`;
+      <p class="tk-back">${!cur.mem ? 'Now try it without the words. That is how it stays.' : cur.rec.days > 1 ? `You can do this one from memory! It comes back in ${cur.rec.days} days.` : 'Nearly there. It comes back tomorrow.'}</p>
+      <div class="stack"><button class="btn primary big" id="tk-again">${cur.mem ? 'Again' : 'Now from memory'}</button><button class="btn ghost big" id="tk-more">Another scene</button><button class="link-btn" data-share>Share my progress</button></div></div>`;
     paintMascot($('#tk-boo'), T.who(cur.t), cur.good >= n / 2 ? 'cheer' : 'happy', true);
-    $('#tk-again').onclick = () => T.open(cur.t.id); $('#tk-more').onclick = () => { T.cur = null; renderTalk(); };
+    $('#tk-again').onclick = () => T.open(cur.t.id, true, !cur.mem); $('#tk-more').onclick = () => { T.cur = null; renderTalk(); };
     return;
   }
   const L = T.line(), n = cur.t.steps.length, who = T.who(cur.t), rom = L.say.r && L.say.r !== L.say.t ? L.say.r : '';
@@ -8119,17 +8158,22 @@ function renderTalk() {
     <div class="tk-top"><button class="icon-btn" id="tk-back" aria-label="Back">${ICON.x}</button><div class="tk-bar"><i style="width:${Math.round(cur.i / n * 100)}%"></i></div><span class="tk-n">${cur.i + 1}/${n}</span></div>
     <div class="tk-npc"><div class="mascot tk-boo" id="tk-boo"></div>
       <div class="tk-line"><small class="tk-who">${esc(MASCOTS[who] ? MASCOTS[who].name : '')}</small>
-        <div class="script tk-t" ${attrs(c)}>${esc(L.say.t)}</div>${rom ? `<div class="tk-r">${esc(rom)}</div>` : ''}<div class="tk-en">${esc(L.say.en)}</div>
+        ${cur.ear && !cur.read ? `<button class="tk-listen" id="tk-read"><b>Just listen</b><small>Tap to read it</small></button>` : `<div class="script tk-t" ${attrs(c)}>${esc(L.say.t)}</div>${rom ? `<div class="tk-r">${esc(rom)}</div>` : ''}<div class="tk-en">${esc(L.say.en)}</div>`}
         <div class="tk-btns"><button class="speaker sm" data-say="${esc(L.say.t)}" data-who="${who}" aria-label="Play">${ICON.speaker}</button><button class="speaker sm slow" data-say="${esc(L.say.t)}" data-who="${who}" data-rate=".55" aria-label="Play slowly">${ICON.turtle}</button></div></div></div>
-    <div class="tk-chips">${L.chips.map((ch, k) => `<button class="tk-chip" data-tk-chip="${k}" aria-pressed="${k === cur.sel}"><span class="script" ${attrs(c)}>${esc(ch.t)}</span><small>${ch.r && ch.r !== ch.t ? esc(ch.r) + ' · ' : ''}${esc(ch.en)}</small></button>`).join('')}</div>
+    ${cur.mem && !cur.shown ? `<div class="tk-mem" id="tk-mem"><small>Answer from memory</small><b>${L.chips.slice(0, 1).map(ch => esc(ch.en)).join('')}</b><button class="link-btn" id="tk-show">Show me the words</button></div>` : T.chips()}
     <div class="tk-act" id="tk-act">${Mic.SR && !Mic.blocked ? `<button class="mic-pill" id="tk-mic" aria-label="Say it">${ICON.mic}<span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>` : `<button class="btn primary big" id="tk-said">I said it</button>`}<button class="link-btn" id="tk-skip">Skip</button></div>
     <p class="tk-st" id="tk-st">${Mic.SR && !Mic.blocked ? 'Tap the mic and say your reply' : 'Say your reply out loud'}</p></div>`;
+  if (innerWidth < 900 && $('#tk-st').getBoundingClientRect().bottom + scrollY > innerHeight - 14) $('.tk', root).classList.add('tight');   // long lines on a small phone
   paintMascot($('#tk-boo'), who, 'happy', true);
-  $$('[data-tk-chip]', root).forEach(b => b.onclick = () => { cur.sel = +b.dataset.tkChip; $$('[data-tk-chip]', root).forEach(x => x.setAttribute('aria-pressed', x === b)); const ch = L.chips[cur.sel]; if (ch) Voice.speak(ch.t, c.tts, .9, P().mascot); });
+  T.wireChips(); $('#tk-show') && ($('#tk-show').onclick = () => { Sfx.tap(); T.reveal(); });
+  $('#tk-read') && ($('#tk-read').onclick = () => { Sfx.tap(); cur.read = true; renderTalk(); });
   $('#tk-back').onclick = () => { Voice.stop(); Mic.stop(); T.cur = null; renderTalk(); };
   $('#tk-skip').onclick = () => { Voice.stop(); Mic.stop(); T.next(); };
   $('#tk-mic') && ($('#tk-mic').onclick = () => T.say());
-  $('#tk-said') && ($('#tk-said').onclick = () => T.win());
+  $('#tk-said') && ($('#tk-said').onclick = () => {
+    if (!cur.mem || cur.shown) return T.win();
+    T.reveal(); $('#tk-act').innerHTML = `<div class="tk-self"><button class="btn primary" id="tk-yes">I said it right</button><button class="btn ghost" id="tk-no">Not yet</button></div>`; $('#tk-yes').onclick = () => T.win(); $('#tk-no').onclick = () => T.next();   // no microphone: you check yourself
+  });
 }
 document.addEventListener('click', e => { const o = e.target.closest && e.target.closest('[data-tk-open]'); if (o) Talk.open(o.dataset.tkOpen); });
 renderChat = renderTalk;
@@ -10967,6 +11011,7 @@ const Variety = {
     for (const s of q) {
       if (this.FIXED.has(s.kind)) { if (s._o < f) return false; f = s._o; if (/^story/i.test(s.kind)) { if (st === 2) return false; st = 1; } else if (st === 1) st = 2; } else if (st === 1) st = 2;
       if (s.kind === 'peek' && !s.retry) { if (s._o < p) return false; p = s._o; met.add(s._k); continue; }
+      if (s.after && !q.slice(0, q.indexOf(s)).some(x => x.keep && x.item && x.item.t === s.after)) return false;   // an answer is heard and said before it is asked
       if (news.has(s._k) && !met.has(s._k)) return false;
       if (s._p > 2 && met.size < s._p - 1 && (s.kind === 'tiles' || s.kind === 'speak') && !news.has(s._k)) return false;   // whole sentences wait for their words
       if (s._w.some(k => news.has(k) && !met.has(k))) return false;
@@ -11033,7 +11078,7 @@ const Freshen = {
     };
     for (const f of Object.keys(CAP)) {
       for (let i = out.length - 1; i >= 0 && many(f) > CAP[f]; i--) {
-        const x = out[i]; if (fam(x) !== f || x.stage === 'speak' || x.retry || x.tail) continue;
+        const x = out[i]; if (fam(x) !== f || x.stage === 'speak' || x.keep || x.retry || x.tail) continue;
         const y = spare(x, i); if (y) out[i] = x.stage ? Object.assign(y, { stage: x.stage }) : y; else if (out.length > 12) out.splice(i, 1);
       }
     }

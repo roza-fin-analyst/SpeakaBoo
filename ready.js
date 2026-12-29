@@ -148,13 +148,13 @@ const Ready = (() => {
       const at = o.i; $('#dr-next').onclick = () => { if (this.on === o && o.i === at) { Voice.stop(); o.i++; this.ask(); } };
     },
     end() {
-      const o = this.on, ok = o.good >= 5, R_ = (LS().ready ||= {}), r = (R_[o.u.id] ||= {}), first = ok && !r.ok, slot = Object.keys(CAN).find(s => unitOf(s) === o.u); r.best = Math.max(r.best || 0, o.good); r.at = Date.now(); if (ok) { r.ok = Date.now(); const path = LS().path; if ((path[o.u.id] || 0) < UNIT_LESSONS) path[o.u.id] = UNIT_LESSONS; }   // proved it: the room is yours award(4 + o.good * 2 + (ok ? 6 : 0)); if (first) P().gems += 10; Store.save(); o.done = true;
+      const o = this.on, ok = o.good >= 5, R_ = (LS().ready ||= {}), r = (R_[o.u.id] ||= {}), first = ok && !r.ok, slot = Object.keys(CAN).find(s => unitOf(s) === o.u); r.best = Math.max(r.best || 0, o.good); r.at = Date.now(); if (ok) { r.ok = Date.now(); const path = LS().path; if ((path[o.u.id] || 0) < UNIT_LESSONS) path[o.u.id] = UNIT_LESSONS; }   /* proved it: the room is yours */ award(4 + o.good * 2 + (ok ? 6 : 0)); if (first) P().gems += 10; Store.save(); o.done = true;
       $('#dr-n').textContent = ''; if (ok) { o.el.classList.remove('night'); o.el.style.setProperty('--day', 1); $$('.dw', o.el).forEach((w, i) => setTimeout(() => w.classList.add('on'), i * 90)); }
       $('#dr-body').innerHTML = `<div class="dr-card"><small>${T(`${o.good} of 6 windows`, `৬টির মধ্যে ${N(o.good)}টি জানালা`)}</small><h2>${ok ? (slot ? can(slot) : esc(o.u.title)) : T('Nearly there', 'প্রায় হয়ে গেছে')}</h2><p>${ok ? (first ? T('You did it with no help. +10 gems', 'কোনো সাহায্য ছাড়াই পেরেছেন। +১০ রত্ন') : T('Still sharp. Well done.', 'এখনো মনে আছে। দারুণ।')) : T('Light five windows to pass. Try again whenever you like.', 'পাঁচটি জানালা জ্বললেই হবে। যখন খুশি আবার চেষ্টা করুন।')}</p></div><div class="dr-end"><button class="btn primary big" id="dr-ok">${ok ? T('Continue', 'এগিয়ে যান') : T('Try again', 'আবার চেষ্টা')}</button>${ok ? '' : `<button class="btn ghost big" id="dr-later">${T('Later', 'পরে')}</button>`}</div>`;
       React.play($('#dr-boo'), o.who, ok ? 'love' : 'proud'); if (ok) { Sfx.level(); Haptic.go(Haptic.P.win); confetti(); } else Sfx.pop();
       $('#dr-ok').onclick = () => { const id = o.u.id; this.close(); if (!ok) this.open(id); }; if ($('#dr-later')) $('#dr-later').onclick = () => this.close();
     },
-    close() { const o = this.on; if (!o) return; this.on = null; Voice.stop(); Mic.stop(); const f = Alive.calm() ? null : o.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); if (f) f.onfinish = () => o.el.remove(); else o.el.remove(); renderChrome(); showTab(UI.tab); }
+    close() { const o = this.on; if (!o) return; this.on = null; o.el.style.pointerEvents = 'none'; Voice.stop(); Mic.stop();   /* fading out: no more taps */ const f = Alive.calm() ? null : o.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); if (f) f.onfinish = () => o.el.remove(); else o.el.remove(); renderChrome(); showTab(UI.tab); }
   };
 
   document.addEventListener('click', e => {
@@ -168,7 +168,15 @@ const Ready = (() => {
 /* ---------- where it shows ---------- */
 {
   const { T, N } = Ready;
-  const _now = renderNow; renderNow = function () { const out = _now.apply(this, arguments), t = $('#tab-now'), s = t && $('.sky', t); if (!s || !P()) return out; $$('.journey-card:not(.quran-card)', t).forEach(x => x.remove()); s.insertAdjacentHTML('afterend', Ready.card()); return out; };
+  const _now = renderNow; renderNow = function () { const out = _now.apply(this, arguments), t = $('#tab-now'), s = t && $('.sky', t); if (!s || !P()) return out; $$('.journey-card:not(.quran-card)', t).forEach(x => x.remove()); s.insertAdjacentHTML('afterend', Ready.card() + talkCard()); const m = $('[data-dt-m]', t); if (m) paintMascot(m, m.dataset.dtM, 'happy', true); return out; };
+  /* Today's talk: one short conversation a day, a new one or one that is ready to come back. */
+  function talkCard() {
+    const S = Talk.scenes(); if (!S.length) return ''; const x = Talk.today(), done = LS().talkDay === dayKey() && !(x && x.back), held = Talk.held(), n = x && x.t.steps.length;
+    return `<section class="card dt"><div class="dt-top"><div class="mascot" data-dt-m="${x ? Talk.who(x.t) : 'mandu'}"></div><div><small>${done ? T('Today’s talk is done', 'আজকের কথা শেষ') : x && x.back ? T('Today’s talk · from memory', 'আজকের কথা · মন থেকে') : T(`Today’s talk · ${n} lines`, `আজকের কথা · ${N(n)}টি লাইন`)}</small><h2>${done ? T('See you tomorrow!', 'কাল আবার দেখা হবে!') : esc(x ? x.t.title : T('You know them all!', 'সব কথাই পারেন!'))}</h2></div></div>
+      <div class="dt-bar" role="img" aria-label="${T(`${held} of ${S.length} conversations from memory`, `${N(S.length)}টির মধ্যে ${N(held)}টি কথোপকথন মন থেকে`)}"><i style="width:${Math.round(held / S.length * 100)}%"></i></div><p>${T(`${held} of ${S.length} conversations from memory`, `${N(S.length)}টির মধ্যে ${N(held)}টি কথোপকথন মন থেকে পারেন`)}</p>
+      ${x ? `<button class="btn ${done ? 'ghost' : 'primary'} big" data-dt="${x.t.id}">${done ? T('One more', 'আরেকটি') : T('Start talking', 'কথা শুরু করুন')}</button>` : ''}</section>`;
+  }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-dt]'); if (b) { Sfx.tap(); showTab('chat'); Talk.open(b.dataset.dt); } });
   const _learn = renderLearn; renderLearn = function () { const out = _learn.apply(this, arguments), h = $('#tab-learn .journey-head'); if (!h || !P()) return out; const c = course(), us = unitList(c, 'main'), done = us.filter(u => unitProgress(P(), c.code, u.id) >= UNIT_LESSONS).length; h.outerHTML = Ready.head('', T('The Manor', 'বু-এর বাড়ি'), T(`${done} of ${us.length} rooms lit. Finish one to light the next.`, `${N(us.length)}টির মধ্যে ${N(done)}টি ঘরে আলো জ্বলছে। একটি শেষ করলেই পরেরটি জ্বলবে।`), done, us.length); return out; };
   /* Haunts: a street where every scene you finish keeps its light on. */
   { const _nx = Talk.next; Talk.next = function () { const t = this.cur && this.cur.t, out = _nx.apply(this, arguments); if (t && this.cur && this.cur.done) { (LS().scenes ||= {})[t.id] = Date.now(); Store.save(); } return out; }; }

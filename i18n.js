@@ -195,6 +195,7 @@
   const T = s => translate(s);
   const P = [
     [/^Did you mean (.+)\? Tap again to keep your spelling\.$/, m => `আপনি কি ${m[1]} লিখতে চেয়েছিলেন? আপনার বানানই রাখতে আবার চাপ দিন।`],
+    [/^You can do this one from memory! It comes back in (\d+) days\.$/, m => `এটা এখন মন থেকেই পারেন! ${num(m[1])} দিন পর আবার আসবে।`],
     [/^Hearing: (.*?)…?$/, m => `শুনছি: ${m[1]}`],
     [/^(.+) (\d+)%\. Tap the mic to try again\.$/, m => `${T(m[1])} ${num(m[2])}%। মাইকে চাপ দিয়ে আবার বলুন।`],
     [/^I (?:think I )?heard “(.*?)”(?:, dear)?\. (?:Try|Let’s try|We say|Let’s say) “(.*)”(?: \((.*)\))?\.?$/, m => `শুনলাম “${m[1]}”। বলুন “${m[2]}”${m[3] ? ` (${m[3]})` : ''}।`],
