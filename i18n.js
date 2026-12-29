@@ -194,6 +194,7 @@
   const cache = new Map();
   const T = s => translate(s);
   const P = [
+    [/^Did you mean (.+)\? Tap again to keep your spelling\.$/, m => `আপনি কি ${m[1]} লিখতে চেয়েছিলেন? আপনার বানানই রাখতে আবার চাপ দিন।`],
     [/^Hearing: (.*?)…?$/, m => `শুনছি: ${m[1]}`],
     [/^(.+) (\d+)%\. Tap the mic to try again\.$/, m => `${T(m[1])} ${num(m[2])}%। মাইকে চাপ দিয়ে আবার বলুন।`],
     [/^I (?:think I )?heard “(.*?)”(?:, dear)?\. (?:Try|Let’s try|We say|Let’s say) “(.*)”(?: \((.*)\))?\.?$/, m => `শুনলাম “${m[1]}”। বলুন “${m[2]}”${m[3] ? ` (${m[3]})` : ''}।`],
@@ -388,7 +389,7 @@
     const show = () => {
       if (document.getElementById('ui-pick')) return;
       const d = document.createElement('div'); d.id = 'ui-pick'; d.setAttribute('data-noi18n', '');
-      d.innerHTML = `<div class="uip-card" role="dialog" aria-modal="true" aria-labelledby="uip-h">
+      d.innerHTML = `<div class="uip-boo" aria-hidden="true"></div><div class="uip-card" role="dialog" aria-modal="true" aria-labelledby="uip-h">
         <h1 id="uip-h">অ্যাপটি কোন ভাষায় দেখবেন?<small>Which language should the app use?</small></h1>
         <button class="uip-btn" data-ui="bn"><b>বাংলা</b><small>সব নির্দেশনা বাংলায়</small></button>
         <button class="uip-btn" data-ui="en"><b>English</b><small>Instructions in English</small></button>
@@ -396,8 +397,8 @@
       d.addEventListener('click', e => {
         const b = e.target.closest('[data-ui]'); if (!b) return;
         const code = b.dataset.ui;
-        if (code === ui) { try { localStorage.setItem('gabboo.ui', code); } catch (x) { /* ignore */ } d.classList.add('out'); setTimeout(() => d.remove(), 260); }
-        else I18N.set(code);
+        if (code === ui) { try { localStorage.setItem('gabboo.ui', code); } catch (x) { /* ignore */ } d.classList.add('out'); dispatchEvent(new Event('gabboo:language')); setTimeout(() => d.remove(), 320); }
+        else { try { sessionStorage.removeItem('gabboo.alive'); } catch (x) { /* ignore */ } I18N.set(code); }   // a fresh start, so the opening plays in the new language too
       });
       document.body.appendChild(d);
       const pre = d.querySelector(`[data-ui="${ui}"]`); if (pre) pre.classList.add('pre');

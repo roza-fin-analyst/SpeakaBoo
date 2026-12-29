@@ -579,7 +579,7 @@ window.BN_UI = {
 'At least 8 characters': 'কমপক্ষে ৮ অক্ষর', 'Show password': 'পাসওয়ার্ড দেখান', 'Forgot your password?': 'পাসওয়ার্ড ভুলে গেছেন?', 'Forgot password?': 'পাসওয়ার্ড ভুলে গেছেন?', 'Your password': 'আপনার পাসওয়ার্ড',
 'Your account lives on this phone, so there’s no email to send. Create a new account, or try your password again.': 'আপনার অ্যাকাউন্ট এই ফোনেই আছে, তাই ইমেইল পাঠানোর কিছু নেই। নতুন অ্যাকাউন্ট খুলুন বা আবার পাসওয়ার্ড দিন।',
 'I already have an account': 'আমার অ্যাকাউন্ট আছে', 'Welcome back!': 'আবার স্বাগতম!', 'Sign in to pick up where you left off.': 'যেখানে থেমেছিলেন সেখান থেকে শুরু করতে সাইন ইন করুন।', 'Sign in': 'সাইন ইন', 'Back to sign in': 'সাইন ইনে ফিরে যান',
-'Saved on this phone for now. No confirmation email is sent until GabBoo’s cloud accounts are switched on.': 'আপাতত এই ফোনেই রাখা হলো। অনলাইন অ্যাকাউন্ট চালু না হওয়া পর্যন্ত কোনো ইমেইল যাবে না।',
+'Saved on this phone for now. Confirmation emails aren’t switched on yet.': 'আপাতত এই ফোনেই থাকবে। ইমেইল যাচাই এখনো চালু হয়নি।',
 'Continue without an account': 'অ্যাকাউন্ট ছাড়াই চালিয়ে যান', 'Skip for now': 'এখন থাক',
 // Premium
 'GabBoo Premium': 'GabBoo প্রিমিয়াম', 'Free': 'বিনামূল্যে', 'Trial': 'পরীক্ষামূলক', 'Premium': 'প্রিমিয়াম', 'First 2': 'প্রথম ২টি', 'All of Part 1': 'পর্ব ১ এর সবটা', 'Every chapter': 'সব অধ্যায়',

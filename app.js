@@ -5037,6 +5037,13 @@ function authScreen(mode, msg = '') {
     } catch (err) { $('#au-err').textContent = authError(err); btn.disabled = false; }
   };
 }
+/** A slip in a well-known address (gmial.com) is asked about once; a second tap keeps what was typed. */
+const MAIL_SLIPS = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.cm': 'gmail.com', 'yaho.com': 'yahoo.com', 'yahooo.com': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'hotmial.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'outlok.com': 'outlook.com', 'outlook.con': 'outlook.com', 'iclod.com': 'icloud.com', 'icloud.con': 'icloud.com' };
+function mailSlip(email, box) {
+  const [name, host] = String(email).split('@'), fix = MAIL_SLIPS[host];
+  if (!fix || mailSlip.kept === email) return false;
+  mailSlip.kept = email; box.textContent = `Did you mean ${name}@${fix}? Tap again to keep your spelling.`; return true;
+}
 function authError(e) {
   const c = e && e.code || '';
   return ({ 'auth/email-already-in-use': 'That email already has an account. Try signing in.', 'auth/invalid-email': 'That email doesn’t look right.', 'auth/weak-password': 'Use at least 8 characters for your password.',
@@ -8507,10 +8514,10 @@ renderProfile = function () {
 /** The opening hands over to the first screen: the same Boo glides into his place, so there are never two of him. */
 function leave(el) {
   const g = $('.sp-ghost', el), to = $('#ob-ghost') || $('#tab-now .sky-boo'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, same = to && to.id === 'ob-ghost';
-  if (!g || !to || calm || !to.getClientRects().length) { el.classList.add('out'); setTimeout(() => el.remove(), 600); return; }
+  if (!g || !to || calm || !to.getClientRects().length) { el.classList.add('out'); Onboard2.land(); setTimeout(() => el.remove(), 600); return; }
   const a = g.getBoundingClientRect(), b = to.getBoundingClientRect(), k = Math.max(.2, b.width / a.width); to.style.opacity = '0'; el.classList.add('handoff');
   const fly = g.animate([{ transform: 'none' }, { transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px, ${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${k})` }], { duration: 640, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'forwards' });
-  const end = () => { to.style.opacity = ''; if (same) return el.remove(); el.style.transition = 'opacity .16s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 170); };
+  const end = () => { to.style.opacity = ''; if (same) { el.remove(); return Onboard2.land(); } el.style.transition = 'opacity .16s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 170); };
   fly.onfinish = end; setTimeout(() => { if (el.isConnected) end(); }, 900);
 }
 function splash() {
@@ -8524,18 +8531,20 @@ function splash() {
     <div class="sp-boo"><div class="sp-ghost">${booBookSVG('boo')}</div></div><div class="sp-bubble">Boo!</div>
     <div class="sp-word">${'GabBoo'.split('').map((ch, i) => `<span style="animation-delay:${2.4 + i * .09}s">${ch}</span>`).join('')}</div><div class="sp-tag">Peek. Speak. Repeat.</div>
     <button class="sp-sound" aria-label="Sound" data-state="${sp}">${sp === 'on' ? '♪ Sound on' : 'Sound off'}</button><button class="sp-skip">Skip</button>`;
-  document.body.append(el); document.documentElement.classList.remove('boot');
+  document.body.append(el); document.documentElement.classList.remove('boot'); $('#ob')?.classList.replace('live', 'wait');
   const ghost = $('.sp-ghost', el), face = m => { if (ghost.isConnected) ghost.innerHTML = booBookSVG(m); };
   if (quick) { el.classList.add('quick'); face('happy'); el.getAnimations({ subtree: true }).forEach(a => { try { a.currentTime = 2350; } catch (e) { /* not seekable */ } }); }
-  const T = quick ? [[450, () => Sfx.chime()]] : [[350, () => Sfx.whoosh()], [1250, () => { Sfx.boo(); el.classList.add('sp-flash'); }], [1750, () => el.classList.remove('sp-flash')], [2100, () => { face('giggle'); Sfx.giggle(); }], [2800, () => { face('happy'); Sfx.chime(); }]];
-  const timers = T.map(([ms, fn]) => setTimeout(fn, ms));
+  const T = quick ? [[450, () => Sfx.chime()]] : [[350, () => Sfx.whoosh()], [1250, () => Sfx.boo()], [2100, () => { face('giggle'); Sfx.giggle(); }], [2800, () => { face('happy'); Sfx.chime(); }]];
+  const PACE = 1.4;   // the same film, a little brisker
+  if (!quick) el.getAnimations({ subtree: true }).forEach(a => { const n = a.animationName || ''; if (!/bob|bat/i.test(n)) a.playbackRate = PACE; else if (/ghostBob/.test(n)) a.effect.updateTiming({ delay: a.effect.getTiming().delay / PACE }); });
+  const timers = T.map(([ms, fn]) => setTimeout(fn, quick ? ms : ms / PACE));
   const btn = $('.sp-sound', el);
   btn.onclick = () => { const v = !Sound.on(); Sound.set(v); btn.dataset.state = v ? 'on' : 'off'; btn.textContent = v ? '♪ Sound on' : 'Sound off'; if (v) { Sound.ready(); Sfx.chime(); } };
   document.addEventListener('pointerdown', () => Sound.ready(), { once: true });
   const t0 = Date.now(); let gone = false;
-  const hide = (now) => { if (gone) return; gone = true; timers.forEach(clearTimeout); setTimeout(() => leave(el), now ? 0 : Math.max(0, (quick ? 1500 : 4600) - (Date.now() - t0))); };
+  const hide = (now) => { if (gone) return; gone = true; timers.forEach(clearTimeout); setTimeout(() => leave(el), now ? 0 : Math.max(0, (quick ? 1300 : 3300) - (Date.now() - t0))); };
   $('.sp-skip', el).onclick = () => hide(true);
-  setTimeout(hide, quick ? 2400 : 5600);
+  setTimeout(hide, quick ? 2200 : 4300);
   return hide;
 }
 /* ---- More speaking while learning: every scene ends with out-loud practice ---- */
@@ -8802,7 +8811,9 @@ renderPractice = function () {
 };
 function bootApp() {
   setTimeout(() => document.documentElement.classList.remove('boot'), 6500);
-  const hideSplash = RESUMED ? (() => {}) : splash();   // the opening animation plays only on a fresh launch
+  const pick = $('#ui-pick'); let hide = null, ready = false;   // the opening animation plays only on a fresh launch, and never behind the language question
+  const play = () => { hide = splash(); if (ready) hide(); }, hideSplash = () => { ready = true; if (hide) hide(); };
+  if (pick) { $('.uip-boo', pick).innerHTML = booBookSVG('happy'); document.documentElement.classList.remove('boot'); addEventListener('gabboo:language', play, { once: true }); } else if (!RESUMED) play();
   Store.load(); Voice.init();
   Account.boot(() => {
     Object.values(Store.data.profiles).forEach(upgradeProfile);
@@ -10264,6 +10275,7 @@ authScreen = function (mode, msg = '') {
     if (mode === 'reset' && !Acct.cloud()) return authScreen('signin');
     const email = ($('#au-email')?.value || '').trim().toLowerCase(), pw = $('#au-pw')?.value || '';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = 'Please enter a valid email address.'; return; }
+    if (mode === 'signup' && mailSlip(email, err)) return;
     if (mode !== 'reset' && pw.length < (mode === 'signup' ? 8 : 1)) { err.textContent = 'Use at least 8 characters for your password.'; return; }
     btn.disabled = true; err.textContent = '';
     try {
@@ -10383,127 +10395,171 @@ Billing.buy = async function (sku) { if (!this.available()) { toast('Subscriptio
    (email + password, trial starts) → name, buddy and daily goal.
    ===================================================================== */
 Onboard.shouldShow = () => false;   // the old intro is replaced by this one
+/* =====================================================================
+   THE OPENING
+   One street, one Boo, one button. The scene at the top is drawn once and
+   stays: when you pick a language the skyline behind Boo becomes that city.
+   Only the card below changes, and its button never moves.
+   ===================================================================== */
+const OT = (en, bn) => (window.I18N && I18N.BN ? bn : en);
+/** Boo (or anyone) glides from where he is to his place on the next screen, so nobody blinks out and in. */
+function glide(from, to, ms = 620) {
+  const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(); if (!a.width || !b.width) return;
+  const g = from.cloneNode(true); g.removeAttribute('id'); g.className = 'glide'; g.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`;
+  document.body.append(g); from.style.visibility = 'hidden'; to.style.opacity = '0'; let over = false;
+  const end = () => { if (over) return; over = true; to.style.opacity = ''; g.remove(); };
+  g.animate([{ transform: 'none' }, { transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px, ${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${b.width / a.width})` }], { duration: ms, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'forwards' }).onfinish = end; setTimeout(end, ms + 250);
+}
 const Onboard2 = {
-  step: 0, PROFILE: 7, ACCOUNT: 6, LAST: 7,
+  step: 1, SAY: 2, WHY: 3, KNOWN: 4, ACCOUNT: 6, PROFILE: 7, LAST: 7, FLOW: [1, 2, 3, 4, 6, 7],
   draft: { lang: window.I18N && I18N.BN ? 'ar' : 'ko', why: '', known: null, name: '', mascot: 'mandu', goal: 50, email: '' },
-  open(step = 0) {
-    if (step === 0) step = 1;   // short welcome: skip hide-and-seek
+  langs() { return (COURSES.en && window.I18N && I18N.BN ? ['ar', 'en', 'ko', 'es', 'fr', 'de', 'ja', 'zh'] : ['ko', 'es', 'fr', 'de', 'ja', 'zh', 'ar']).filter(k => COURSES[k] && CITY[k]); },
+  open(step = 1) {
     $('#profiles').hidden = true; $('#auth') && ($('#auth').hidden = true);
-    let el = $('#ob'); if (!el) { el = document.createElement('div'); el.id = 'ob'; el.className = 'ob'; document.body.append(el); }
-    this.step = step; this.show();
+    let el = $('#ob'); if (!el) { el = document.createElement('div'); el.id = 'ob'; document.body.append(el); }
+    this.step = Math.max(1, step); this.show();
   },
-  show() {
-    const el = $('#ob'); if (!el) return; const d = this.draft, g = Onboard.GREET, c = COURSES[d.lang];
-    const S = [
-      () => `<div class="ob-s s-hide"><h1>Psst… Boo is hiding.</h1><p>Can you find him?</p>
-        <div class="ob-spots">${['tree', 'gift', 'umbrella'].map((k, i) => `<button class="ob-spot" data-spot="${i}" style="animation-delay:${i * 120}ms">${artSVG(k)}</button>`).join('')}</div><p class="ob-hint" id="ob-hint">Tap one!</p></div>`,
-      () => `<div class="ob-s ob-welcome"><div class="ob-bubble"><b>Psst… I’m Boo.</b><span>I’ll help you speak a new language. Look at the book, then say it out loud with me.</span></div><div class="ob-ghost ob-ghost-img" id="ob-ghost">${ghostPose('welcome')}<svg class="ob-book" viewBox="0 0 60 44" aria-hidden="true"><g transform="rotate(-6 30 24)"><rect x="8" y="12" width="44" height="28" rx="4" fill="#FFF2E1" stroke="#2B1D14" stroke-width="2.6"/><rect x="5" y="8" width="44" height="28" rx="4" fill="#E4572E" stroke="#2B1D14" stroke-width="2.6"/><path d="M12 8v28" stroke="#2B1D14" stroke-width="2"/><rect x="16" y="13" width="28" height="18" rx="3" fill="#FFF2E1"/><text x="30" y="26" text-anchor="middle" font-size="9" font-weight="900" fill="#2B1D14" font-family="Nunito,system-ui,sans-serif">A 가 ع</text></g></svg></div><button class="btn primary big" data-ob-next>Let’s start</button></div>`,
-      () => `<div class="ob-s ob-story"><h1>Why a ghost?</h1>
-        <div class="story-cards"><div class="sc"><span>1</span><p><b>Boo is a ghost</b> who has haunted every country for 500 years.</p></div>
-        <div class="sc"><span>2</span><p><b>He heard every language</b>, so he knows them all.</p></div>
-        <div class="sc"><span>3</span><p><b>Ghosts only live through voices.</b> So Boo makes you speak.</p></div>
-        <div class="sc"><span>4</span><p><b>Speak the words</b> to open each door and escape the manor.</p></div></div>
-        <button class="btn primary big" data-ob-next>I’m in</button></div>`,
-      () => `<div class="ob-s"><h1>Where are we going?</h1><p>Tap a city to hear it say hello.</p>
-        <div class="ob-cities">${(COURSES.en && window.I18N && I18N.BN ? ['ar', 'en', 'ko', 'es', 'fr', 'de', 'ja', 'zh'] : ['ko', 'es', 'fr', 'de', 'ja', 'zh', 'ar']).map(k => `<button class="ob-city ${d.lang === k ? 'on' : ''}" data-city="${k}"><div class="ob-sky">${skylineSVG(k, 'dusk').replace('xMidYMax slice', 'xMaxYMax slice')}</div><span><b>${esc(CITY[k].city)}</b><small>${esc(COURSES[k].name)} · <span class="script" ${attrs(COURSES[k])}>${esc(g[k][0])}</span></small></span></button>`).join('')}</div>
-        <button class="btn primary big" data-ob-next>Let’s go to ${esc(CITY[d.lang].city)}</button></div>`,
-      () => `<div class="ob-s ob-goal"><h1>Tell Boo about you</h1>
-        <p class="ob-q">Why are you learning ${esc(c.name)}?</p>
-        <div class="ob-opts">${[...(c.code === 'ar' ? [['faith', 'Quran & prayer']] : []), ['travel', 'Travel'], ['people', 'Family & friends'], ['work', 'Work & study'], ['culture', 'Shows & music'], ['fun', 'Just for fun']].map(([k, l]) => `<button class="ob-pill ${d.why === k ? 'on' : ''}" data-why="${k}">${l}</button>`).join('')}</div>
-        <p class="ob-q">Do you already know some ${esc(c.name)}?</p>
-        <div class="ob-opts col">${[['0', 'Not yet', 'Start from the very beginning'], ['1', 'A few words', 'Skip the first greetings'], ['2', 'I can chat a little', 'Skip the easy chapters'], ['3', 'I am quite good', 'Start with harder chapters']].map(([k, l, sub]) => `<button class="ob-pill wide ${String(d.known) === k ? 'on' : ''}" data-known="${k}"><b>${l}</b><small>${sub}</small></button>`).join('')}</div>
-        <button class="btn primary big" data-ob-next ${d.why && d.known != null ? '' : 'disabled'}>Next</button></div>`,
-      () => `<div class="ob-s"><h1>Say your very first word!</h1><p>Listen to Boo, then say it back.</p>
-        <button class="ob-word" data-ob-hear><span class="script" ${attrs(c)}>${esc(g[d.lang][0])}</span><small>${esc(g[d.lang][1])} · ${esc(g[d.lang][2])}</small><em>${ICON.speaker} Hear it</em></button>
-        <div class="ob-boo sm mascot" id="ob-boo"></div>
-        ${Mic.SR && !Mic.blocked ? `<button class="mic-big" id="ob-mic" aria-label="Say it">${ICON.mic}</button><p class="ob-hint" id="ob-hint">Tap the mic and say it</p><button class="link-btn" data-ob-said>I can’t talk right now</button>` : `<button class="btn primary big" data-ob-said>I said it out loud!</button>`}</div>`,
-      () => `<div class="ob-s"><h1>Save your progress</h1><p>Create your account. Your <b>${TRIAL_DAYS}-day free trial</b> starts now, no payment needed.</p>
-        <form class="ob-form" id="ob-acct" novalidate>
-          <input class="input" id="ob-email" type="email" inputmode="email" autocomplete="email" placeholder="Email address" value="${esc(d.email)}">
-          <div class="pw-wrap"><input class="input" id="ob-pw" type="password" autocomplete="new-password" placeholder="Password (8+ characters)"><button type="button" class="pw-eye" id="ob-eye">Show</button></div>
-          <p class="auth-err" id="ob-err" role="alert"></p>
-          <button class="btn primary big" type="submit">Create my account</button></form>
-        <button class="link-btn" data-ob-signin>I already have an account</button>
-        <button class="link-btn" data-ob-guest>Continue without an account</button>
-        <p class="ob-fine">After the trial you keep a free plan, or subscribe monthly or yearly through Google Play. Cancel any time.</p></div>`,
-      () => `<div class="ob-s"><h1>What’s your name?</h1>
-        <input class="input ob-name" id="ob-name" maxlength="20" placeholder="Your name" value="${esc(d.name)}" autocomplete="given-name" enterkeyhint="done">
-        <p class="ob-label">My language <small>(for translations when you get stuck)</small></p><select class="input" id="ob-mylang">${MY_LANGS.map(([c, n]) => `<option value="${c}" ${c === (d.myLang || (window.I18N && I18N.BN ? 'bn' : 'en')) ? 'selected' : ''}>${n}</option>`).join('')}</select>
-        <button class="btn primary big" id="ob-go">Start my journey</button></div>`
-    ];
-    const pct = Math.round(([1, 2, 3, 4, 5, 6, 7].indexOf(this.step) + 1) / 7 * 100);
-    el.innerHTML = `<div class="ob-top"><div class="ob-bar"><i style="width:${pct}%"></i></div>${this.step < this.ACCOUNT ? '<button class="ob-skip" data-ob-skip>Skip</button>' : ''}</div><div class="ob-stage">${S[this.step]()}</div>`;
-    this.wire();
+  /** The street, once. */
+  frame(el) {
+    el.className = 'ob o2' + ($('#splash') ? ' wait' : ' live');
+    el.innerHTML = `<div class="o-scene"><i class="o-stars"></i><i class="o-moon"></i><div class="o-city"></div>
+        <div class="o-cast"><div class="o-boo" id="ob-ghost">${booBookSVG('happy')}</div><div class="o-say" aria-live="polite"><b></b><span></span></div></div></div>
+      <div class="o-top"><button class="icon-btn o-back" aria-label="${OT('Back', 'পেছনে')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="ob-bar" role="progressbar" aria-label="${OT('Setting up', 'শুরুর ধাপ')}" aria-valuemin="0" aria-valuemax="${this.FLOW.length}"><i></i></div><button class="ob-skip" data-ob-skip>Skip</button></div>
+      <div class="o-card"><div class="o-body"></div><div class="o-foot"></div></div>`;
+    $('.o-back', el).onclick = () => { Sfx.tap(); this.step = this.FLOW[Math.max(0, this.FLOW.indexOf(this.step) - 1)]; this.show(-1); };
+    $('[data-ob-skip]', el).onclick = () => { Voice.stop(); Mic.stop(); this.step = Acct.email() ? this.PROFILE : this.ACCOUNT; this.show(); };
+    this.city(this.draft.lang);
   },
-  next() { this.step = Math.min(this.LAST, ({ 1: 2, 2: 3, 3: 4, 4: 5, 5: 6 })[this.step] || this.step + 1); if (this.step === this.ACCOUNT && Acct.email()) this.step = this.PROFILE; Sfx.pop(); this.show(); },
+  /** The film has ended: Boo has landed, so he can talk and the card can come up. */
+  land() { const el = $('#ob'); if (el) { el.classList.remove('wait'); el.classList.add('live'); } },
+  city(k) {
+    const box = $('#ob .o-city'); if (!box || box.dataset.k === k) return; box.dataset.k = k;
+    const old = box.lastElementChild, d = document.createElement('div'); d.innerHTML = skylineSVG(k, 'dusk'); box.append(d);
+    if (old) { d.className = 'in'; old.className = 'gone'; setTimeout(() => old.remove(), 460); }
+  },
+  face(mood, back = 0) { const g = $('#ob-ghost'); if (!g) return; g.innerHTML = booBookSVG(mood); clearTimeout(this._f); if (back) this._f = setTimeout(() => g.isConnected && (g.innerHTML = booBookSVG('happy')), back); },
+  say(big, small, mood, script) {
+    const s = $('#ob .o-say'); if (!s) return; const c = script ? attrs(COURSES[script]) : '';
+    s.innerHTML = `<b ${c}>${esc(big)}</b><span>${esc(small || '')}</span>`; s.classList.toggle('scripted', !!script); s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop');
+    if (mood) this.face(mood, 1600);
+  },
+  pages() {
+    const d = this.draft, g = Onboard.GREET, c = COURSES[d.lang], w = g[d.lang], canMic = Mic.SR && !Mic.blocked, old = Acct.cloud() || Object.keys(DeviceAcct.all()).some(e => e !== GUEST_EMAIL);   // someone could be coming back
+    const go = (label, on = true) => `<button class="btn primary big" data-ob-next ${on ? '' : 'disabled'}>${label}</button>`, link = (attr, label) => `<button class="link-btn" ${attr}>${label}</button>`;
+    const pick = (attr, k, on, inner) => `<button class="o-tile ${on ? 'on' : ''}" ${attr}="${k}" aria-pressed="${on}">${inner}</button>`;
+    const art = k => `<svg viewBox="0 0 48 48" aria-hidden="true">${this.ART[k]}</svg>`, lit = n => `<i class="o-win" aria-hidden="true">${[0, 1, 2, 3].map(i => `<u class="${i < n ? 'on' : ''}"></u>`).join('')}</i>`;
+    return {
+      1: { say: [OT('Hi, I’m Boo!', 'আসসালামু আলাইকুম!'), OT('Pick a language. I’ll take you there.', 'আমি বু। ভাষা বেছে নিন, আমি নিয়ে যাব।')], h: OT('What do you want to speak?', 'কোন ভাষায় কথা বলবেন?'),
+        body: `<div class="o-grid">${this.langs().map(k => pick('data-city', k, d.lang === k, `<i class="o-flag" ${attrs(COURSES[k])}>${esc(COURSES[k].flag)}</i><span><b>${esc(COURSES[k].name)}</b><small>${esc(CITY[k].city)}</small></span>`)).join('')}</div>`,
+        foot: go(`Let’s go to ${esc(CITY[d.lang].city)}`) + (old ? link('data-ob-signin', 'I already have an account') : '') },
+      2: { say: [OT('Your first word!', 'আপনার প্রথম শব্দ!'), OT('Listen, then say it with me.', 'শুনুন, তারপর আমার সাথে বলুন।')], h: OT(`Say hello in ${c.name}`, 'মুখে সালাম দিন'),
+        body: `<div class="o-word"><button class="speaker sm" data-ob-hear aria-label="Play">${ICON.speaker}</button><div><b class="script" ${attrs(c)}>${esc(w[0])}</b><span>${esc(w[1])}</span><small>${esc(w[2])}</small></div><button class="speaker sm slow" data-ob-slow aria-label="Play slowly">${ICON.turtle}</button></div>
+          ${canMic ? `<button class="mic-big" id="ob-mic" aria-label="Say it">${ICON.mic}</button><p class="o-hint" id="ob-hint" role="status">Tap the mic and say it</p>` : `<p class="o-hint" id="ob-hint" role="status">${OT('Say it out loud, then tap the button.', 'মুখে বলুন, তারপর বোতামে চাপ দিন।')}</p>`}`,
+        foot: canMic ? go('Keep going', false) + link('data-ob-said', 'I can’t talk right now') : `<button class="btn primary big" data-ob-said="1">I said it out loud!</button>` },
+      3: { say: [d.spoke ? OT('You sounded great!', 'খুব সুন্দর হয়েছে!') : OT('Nice to meet you!', 'পরিচয় হয়ে ভালো লাগল!'), OT('Now tell me about you.', 'এবার আপনার কথা বলুন।')], h: `Why are you learning ${esc(c.name)}?`,
+        body: `<div class="o-grid">${[...(c.code === 'ar' ? [['faith', 'Quran & prayer']] : []), ['travel', 'Travel'], ['people', 'Family & friends'], ['work', 'Work & study'], ['culture', 'Shows & music'], ['fun', 'Just for fun']].map(([k, l]) => pick('data-why', k, d.why === k, `${art(k)}<span><b>${l}</b></span>`)).join('')}</div>`, foot: go('Next', !!d.why) },
+      4: { say: [OT('No wrong answer!', 'যেটা সত্যি, সেটাই বলুন!'), OT('I’ll start at the right place for you.', 'আপনার জন্য ঠিক জায়গা থেকে শুরু করব।')], h: OT(`How much ${esc(c.name)} do you know?`, `Do you already know some ${esc(c.name)}?`),
+        body: `<div class="o-list">${[['0', 'Not yet', 'Start from the very beginning'], ['1', 'A few words', 'Skip the first greetings'], ['2', 'I can chat a little', 'Skip the easy chapters'], ['3', 'I am quite good', 'Start with harder chapters']].map(([k, l, sub]) => pick('data-known', k, String(d.known) === k, `${lit(+k + 1)}<span><b>${l}</b><small>${sub}</small></span>`)).join('')}</div>`, foot: go('Next', d.known != null) },
+      6: { say: [OT('Let’s keep this safe.', 'এটা যত্ন করে রাখি।'), OT('So no word you learn gets lost.', 'যাতে শেখা কোনো শব্দ না হারায়।')], h: 'Save your progress',
+        body: `<p class="o-sub">${OT(`Free for ${TRIAL_DAYS} days, no payment needed. After that, keep the free plan or subscribe.`, `${I18N.num(TRIAL_DAYS)} দিন সব বিনামূল্যে, টাকা লাগবে না। এরপর বিনামূল্যের সংস্করণ রাখুন বা কিনুন।`)}</p>
+          <form class="ob-form" id="ob-acct" novalidate><input class="input" id="ob-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" aria-label="Email address" placeholder="Email address" value="${esc(d.email)}">
+          <div class="pw-wrap"><input class="input" id="ob-pw" type="password" autocomplete="new-password" enterkeyhint="done" aria-label="Password" placeholder="Password (8+ characters)"><button type="button" class="pw-eye" id="ob-eye">Show</button></div>
+          <p class="auth-err" id="ob-err" role="alert"></p></form>${old ? link('data-ob-signin', 'I already have an account') : ''}`,
+        foot: `<button class="btn primary big" type="submit" form="ob-acct" id="ob-create">Create my account</button>${link('data-ob-guest', 'Continue without an account')}` },
+      7: { say: d.name.trim() ? this.hello(d.name) : [OT('One last thing.', 'শেষ একটা প্রশ্ন।'), OT('What should I call you?', 'আপনাকে কী নামে ডাকব?')], h: 'What’s your name?',
+        body: `<input class="input ob-name" id="ob-name" maxlength="20" placeholder="Your name" value="${esc(d.name)}" autocomplete="given-name" enterkeyhint="done">
+          <label class="o-label" for="ob-mylang">${OT('Show meanings in', 'অর্থ দেখাবে যে ভাষায়')}</label><select class="input" id="ob-mylang">${MY_LANGS.map(([k, n]) => `<option value="${k}" ${k === (d.myLang || (window.I18N && I18N.BN ? 'bn' : 'en')) ? 'selected' : ''}>${n}</option>`).join('')}</select>`,
+        foot: `<button class="btn primary big" id="ob-go">Start my journey</button>` }
+    }[this.step];
+  },
+  hello: n => [OT(`Hi, ${n.trim()}!`, `${n.trim()}, স্বাগতম!`), OT('Lovely to meet you.', 'আপনার সাথে পরিচয় হয়ে ভালো লাগল।')],
+  ART: {
+    faith: '<path d="M8 38V24q0-12 16-17 16 5 16 17v14z" fill="#7458B4"/><path d="M19 38V28q0-5 5-7 5 2 5 7v10z" fill="#FFE29A"/><path d="M5 39h38" stroke="#3B2F6B" stroke-width="3.500" stroke-linecap="round"/>',
+    travel: '<path d="M8 20h32v18a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="#F08A3C"/><path d="M17 20v-6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6" fill="none" stroke="#7A3A0E" stroke-width="3"/><path d="M15 20v21M33 20v21" stroke="#7A3A0E" stroke-width="2.600"/>',
+    people: '<path d="M24 40C10 31 8 23 11 17c3-5 10-5 13 1 3-6 10-6 13-1 3 6 1 14-13 23z" fill="#E5587A"/>',
+    work: '<rect x="8" y="11" width="32" height="22" rx="3" fill="#5B8DC9" stroke="#274C77" stroke-width="2.600"/><path d="M13 18h14M13 24h9" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/><path d="M5 38h38" stroke="#274C77" stroke-width="4" stroke-linecap="round"/>',
+    culture: '<path d="M18 34V12l20-4v22" fill="none" stroke="#7A3A0E" stroke-width="3.200" stroke-linejoin="round"/><ellipse cx="13.500" cy="35" rx="6" ry="4.800" fill="#F5B81F" stroke="#7A3A0E" stroke-width="2.400"/><ellipse cx="33.500" cy="31" rx="6" ry="4.800" fill="#F5B81F" stroke="#7A3A0E" stroke-width="2.400"/>',
+    fun: '<path d="M24 6c8 0 14 6 14 14s-7 15-14 15-14-7-14-15S16 6 24 6z" fill="#2F9C95"/><path d="M17 15q2-4 6-5" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/><path d="M21 35h6l-3 4zM24 38q-4 3 0 6" fill="none" stroke="#1C5F5A" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>'
+  },
+  REPLY: {
+    faith: [OT('A beautiful reason.', 'কত সুন্দর একটা কারণ।'), OT('We’ll go gently, word by word.', 'আমরা ধীরে ধীরে, শব্দ ধরে এগোব।')], travel: [OT('I’ll pack my book!', 'আমি বইটা গুছিয়ে নিই!'), OT('Airport, hotel, food: we’ll practise it all.', 'বিমানবন্দর, হোটেল, খাবার: সব শিখব।')],
+    people: [OT('The sweetest reason.', 'সবচেয়ে মিষ্টি কারণ।'), OT('They’ll be so happy to hear you.', 'তারা শুনে খুব খুশি হবেন।')], work: [OT('Smart move.', 'দারুণ সিদ্ধান্ত।'), OT('You’ll sound ready and polite.', 'আপনি গুছিয়ে, ভদ্রভাবে বলতে পারবেন।')],
+    culture: [OT('No more subtitles!', 'আর সাবটাইটেল লাগবে না!'), OT('You’ll start catching words soon.', 'শিগগিরই শব্দ ধরতে পারবেন।')], fun: [OT('My favourite reason!', 'আমার সবচেয়ে প্রিয় কারণ!'), OT('Let’s enjoy every word.', 'চলুন, মজা করে শিখি।')]
+  },
+  show(dir = 1) {
+    const el = $('#ob'); if (!el) return; if (!$('.o-scene', el)) this.frame(el);
+    const pg = this.pages(), body = $('.o-body', el), at = this.FLOW.indexOf(this.step);
+    $('.ob-bar i', el).style.width = Math.round((at + 1) / this.FLOW.length * 100) + '%'; $('.ob-bar', el).setAttribute('aria-valuenow', at + 1);
+    $('.o-back', el).classList.toggle('off', at < 1 || this.step === this.PROFILE); $('.ob-skip', el).classList.toggle('off', this.step >= this.ACCOUNT);
+    body.innerHTML = `<h1>${pg.h}</h1>${pg.body}`; $('.o-foot', el).innerHTML = pg.foot; body.scrollTop = 0;
+    body.classList.remove('from-l', 'from-r'); void body.offsetWidth; body.classList.add(dir < 0 ? 'from-l' : 'from-r');
+    this.city(this.draft.lang); this.say(pg.say[0], pg.say[1]); this.wire();
+  },
+  next() { this.step = this.FLOW[Math.min(this.FLOW.length - 1, this.FLOW.indexOf(this.step) + 1)]; if (this.step === this.ACCOUNT && Acct.email()) this.step = this.PROFILE; Voice.stop(); Sfx.pop(); this.show(); },
   accountReady() {
     if (Store.data.order && Store.data.order.length) { $('#ob')?.remove(); Starter.go(); return; }   // signed in to an account that already has a learner
     if (this.step <= this.ACCOUNT) { this.step = this.PROFILE; this.show(); }
   },
   wire() {
-    const el = $('#ob'), d = this.draft;
-    $('[data-ob-skip]', el) && ($('[data-ob-skip]', el).onclick = () => { this.step = Acct.email() ? this.PROFILE : this.ACCOUNT; this.show(); });
-    $$('[data-ob-next]', el).forEach(b => b.onclick = () => this.next());
-    const boo = $('#ob-boo', el); if (boo) paintMascot(boo, d.mascot, this.step === 1 ? 'cheer' : 'peek', true);
-    if (this.step === 0) {
-      const right = Math.floor(Math.random() * 3); let tries = 0;
-      $$('[data-spot]', el).forEach(b => b.onclick = () => {
-        tries++;
-        if (+b.dataset.spot === right || tries >= 3) { b.classList.add('found'); b.innerHTML = `<div class="mascot" id="ob-found"></div>`; paintMascot($('#ob-found'), d.mascot, 'laugh', true); Sfx.level(); React.burst(b, 'stars', 12); Voice.speak('Peekaboo!', 'en-US', 1, d.mascot, 'excited'); setTimeout(() => this.next(), 1700); }
-        else { b.classList.add('nope'); b.disabled = true; $('#ob-hint').textContent = pick(['Not here! Try another…', 'Nope, nobody here!', 'Hmm, keep looking!']); Sfx.wrong(); }
-      });
-    }
-    if (this.step === 1) { const f = $('#ob-ghost', el); let n = 0; const t = setInterval(() => { if (!f || !f.isConnected) return clearInterval(t); n++; f.classList.toggle('talk', n % 2 === 1); if (n > 14) { clearInterval(t); f.classList.remove('talk'); } }, 210); }
-    if (false) setTimeout(() => Voice.speak('Psst… I’m Boo. Let’s learn to speak together!', 'en-US', 1, d.mascot, 'happy'), 400);
-    if (this.step === 3) $$('[data-city]', el).forEach(b => b.onclick = () => { d.lang = b.dataset.city; $$('[data-city]', el).forEach(x => x.classList.toggle('on', x === b)); $('[data-ob-next]', el).textContent = `Let’s go to ${CITY[d.lang].city}`; Voice.speak(Onboard.GREET[d.lang][0], COURSES[d.lang].tts, .9, d.mascot, 'happy'); });
-    if (this.step === 4) {
-      const ready = () => { $('[data-ob-next]', el).disabled = !(d.why && d.known != null); };
-      $$('[data-why]', el).forEach(b => b.onclick = () => { d.why = b.dataset.why; $$('[data-why]', el).forEach(x => x.classList.toggle('on', x === b)); ready(); Sfx.tap(); });
-      $$('[data-known]', el).forEach(b => b.onclick = () => { d.known = +b.dataset.known; $$('[data-known]', el).forEach(x => x.classList.toggle('on', x === b)); ready(); Sfx.tap(); });
-    }
-    if (this.step === 5) {
-      const c = COURSES[d.lang], w = Onboard.GREET[d.lang], hear = () => Voice.speakThen(w[0], c.tts, .85, d.mascot, 'happy');
-      $('[data-ob-hear]', el).onclick = hear; setTimeout(hear, 500);
-      const win = said => { Sfx.level(); confetti(); paintMascot($('#ob-boo'), d.mascot, 'love', true); React.rain('hearts', 22); const h = $('#ob-hint'); if (h) h.textContent = ''; $('#ob-mic')?.remove(); $('[data-ob-said]')?.remove();
-        el.querySelector('.ob-s').insertAdjacentHTML('beforeend', `<div class="ob-win"><b>${said ? `You just spoke ${c.name}!` : 'Great start!'}</b><small>${said ? 'That’s more than most people do on day one.' : 'You’ll say it out loud next time.'}</small><button class="btn primary big" data-ob-next>Keep going</button></div>`); $('.ob-win [data-ob-next]', el).onclick = () => this.next(); };
-      $('[data-ob-said]', el) && ($('[data-ob-said]', el).onclick = e => win(e.target.textContent.startsWith('I said')));
-      $('#ob-mic', el) && ($('#ob-mic', el).onclick = async () => {
-        const b = $('#ob-mic', el), h = $('#ob-hint', el); b.classList.add('on'); h.textContent = 'Listening…';
-        try { const alts = await Mic.listen(c.stt, { target: w[0], onInterim: t => { h.textContent = `Hearing: ${t}`; } }); b.classList.remove('on');
-          const r = pronScore(w[0], alts || []); if (r.ok || r.pct >= 50) win(true); else { h.textContent = `I heard “${r.best || '…'}”. Try once more!`; Sfx.wrong(); paintMascot($('#ob-boo'), d.mascot, 'giggle', true); }
+    const el = $('#ob'), d = this.draft, on = (s, fn) => { const b = $(s, el); if (b) b.onclick = fn; };
+    const choose = (sel, fn) => $$(sel, el).forEach(b => b.onclick = () => { $$(sel, el).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); const n = $('[data-ob-next]', el); if (n) n.disabled = false; fn(b); });
+    on('[data-ob-next]', () => this.next());
+    on('[data-ob-signin]', () => { try { localStorage.setItem('speakaboo.intro', '1'); } catch (e) { /* ignore */ } $('#ob')?.remove(); authScreen('signin'); });
+    on('[data-ob-guest]', async e => { e.currentTarget.disabled = true; await startGuest(); this.step = this.PROFILE; this.show(); });
+    choose('[data-city]', b => { d.lang = b.dataset.city; const w = Onboard.GREET[d.lang]; this.city(d.lang); this.say(w[0], w[1] + ' · ' + I18N.t(w[2]), 'cheer', d.lang); $('[data-ob-next]', el).textContent = `Let’s go to ${CITY[d.lang].city}`; Voice.speak(w[0], COURSES[d.lang].tts, .9, d.mascot, 'happy'); });
+    choose('[data-why]', b => { d.why = b.dataset.why; const r = this.REPLY[d.why]; this.say(r[0], r[1], 'cheer'); Sfx.tap(); });
+    choose('[data-known]', b => { d.known = +b.dataset.known; this.say(...(d.known ? [OT('Good to know!', 'জেনে ভালো লাগল!'), OT('We’ll skip what you already know.', 'যা জানেন তা বাদ দেব।')] : [OT('Perfect!', 'খুব ভালো!'), OT('We start from the very first word.', 'একদম প্রথম শব্দ থেকে শুরু করব।')]), 'cheer'); Sfx.tap(); });
+    if (this.step === this.SAY) {
+      const c = COURSES[d.lang], w = Onboard.GREET[d.lang], hear = r => Voice.speakThen(w[0], c.tts, r || .85, d.mascot, 'happy');
+      on('[data-ob-hear]', () => hear()); on('[data-ob-slow]', () => hear(.55)); setTimeout(() => this.step === this.SAY && $('.o-word', el) && hear(), 500);
+      const win = said => {
+        d.spoke = said; Sfx.level(); if (said) React.burst($('#ob-ghost'), 'hearts', 12); Mic.stop();
+        this.say(said ? `You just spoke ${c.name}!` : 'Great start!', said ? 'That’s more than most people do on day one.' : 'You’ll say it out loud next time.', 'love');
+        $('.o-word', el).classList.add('good'); const h = $('#ob-hint', el), m = $('#ob-mic', el); if (h) h.textContent = ''; if (m) { m.disabled = true; m.classList.add('done'); m.innerHTML = ICON.check; }
+        $('.o-foot', el).innerHTML = `<button class="btn primary big" data-ob-next>Keep going</button>`; on('[data-ob-next]', () => this.next());
+      };
+      on('[data-ob-said]', e => win(e.currentTarget.dataset.obSaid === '1'));
+      on('#ob-mic', async () => {
+        if (Mic.active) return Mic.stop();
+        const b = $('#ob-mic', el), h = $('#ob-hint', el); Voice.stop(); b.classList.add('on'); h.textContent = 'Listening…';
+        try { const alts = await Mic.listen(c.stt, { target: w[0], onInterim: t => { h.textContent = `Hearing: ${t}`; } }); b.classList.remove('on'); if (!b.isConnected) return;
+          const r = pronScore(w[0], alts || []); if (r.ok || r.pct >= 50) win(true); else { h.textContent = `I heard “${r.best || '…'}”. Try once more!`; Sfx.wrong(); this.face('giggle', 1400); }
         } catch (code) { b.classList.remove('on'); h.textContent = Mic.explain ? Mic.explain(code) : 'Mic unavailable.'; }
       });
     }
     if (this.step === this.ACCOUNT) {
-      $('#ob-eye', el).onclick = () => { const i = $('#ob-pw'); i.type = i.type === 'password' ? 'text' : 'password'; $('#ob-eye').textContent = i.type === 'password' ? 'Show' : 'Hide'; };
-      $('[data-ob-guest]', el) && ($('[data-ob-guest]', el).onclick = async () => { await startGuest(); this.step = this.PROFILE; this.show(); });
-      $('[data-ob-signin]', el).onclick = () => { try { localStorage.setItem('speakaboo.intro', '1'); } catch (e) { /* ignore */ } $('#ob')?.remove(); authScreen('signin'); };
+      on('#ob-eye', () => { const i = $('#ob-pw'); i.type = i.type === 'password' ? 'text' : 'password'; $('#ob-eye').textContent = i.type === 'password' ? 'Show' : 'Hide'; });
+      $('#ob-email', el).oninput = $('#ob-pw', el).oninput = () => { $('#ob-err').textContent = ''; };   // the red line goes as soon as you start fixing it
       $('#ob-acct', el).onsubmit = async e => {
-        e.preventDefault(); const err = $('#ob-err'), btn = $('#ob-acct button[type=submit]');
+        e.preventDefault(); const err = $('#ob-err'), btn = $('#ob-create');
         const email = $('#ob-email').value.trim().toLowerCase(), pw = $('#ob-pw').value; d.email = email;
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = 'Please enter a valid email address.'; return; }
-        if (pw.length < 8) { err.textContent = 'Use at least 8 characters for your password.'; return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = 'Please enter a valid email address.'; $('#ob-email').focus(); return; }
+        if (mailSlip(email, err)) return;
+        if (pw.length < 8) { err.textContent = 'Use at least 8 characters for your password.'; $('#ob-pw').focus(); return; }
         btn.disabled = true; btn.textContent = 'Creating your account…'; err.textContent = '';
         try { await Acct.signUp(email, pw); if (!Acct.cloud()) { this.step = this.PROFILE; this.show(); } }
         catch (x) { err.textContent = authError(x); btn.disabled = false; btn.textContent = 'Create my account'; }
       };
     }
     if (this.step === this.PROFILE) {
-      const paint = () => $$('[data-ob-art]', el).forEach(x => paintMascot(x, x.dataset.obArt, x.dataset.obArt === d.mascot ? 'cheer' : 'happy', x.dataset.obArt === d.mascot));
-      paint();
-      $('#ob-name', el).oninput = e => { d.name = e.target.value; };
-      $$('[data-buddy]', el).forEach(b => b.onclick = () => { d.mascot = b.dataset.buddy; $$('[data-buddy]', el).forEach(x => x.classList.toggle('on', x === b)); paint(); Voice.speak(pick(['Pick me!', 'Yay!', 'Let’s go!']), 'en-US', 1, d.mascot, 'excited'); });
-      $$('[data-goal]', el).forEach(b => b.onclick = () => { d.goal = +b.dataset.goal; $$('[data-goal]', el).forEach(x => x.classList.toggle('on', x === b)); Sfx.tap(); });
+      const i = $('#ob-name', el); let t = 0;
+      i.oninput = () => { d.name = i.value; clearTimeout(t); t = setTimeout(() => { if (d.name.trim()) this.say(...this.hello(d.name), 'cheer'); }, 550); };
+      i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); i.blur(); $('#ob-go', el).click(); } };
       $('#ob-mylang', el).onchange = e => { d.myLang = e.target.value; };
-      $('#ob-go', el).onclick = () => {
-        const name = d.name.trim(); if (!name) { const i = $('#ob-name', el); i.focus(); i.classList.add('shake'); setTimeout(() => i.classList.remove('shake'), 500); return; }
-        const p = newProfile(name, d.mascot, d.lang); p.dailyGoal = d.goal; p.why = d.why; p.known = d.known || 0; p.myLang = d.myLang || 'en';
+      on('#ob-go', () => {
+        const name = d.name.trim(); if (!name) { i.focus(); i.classList.add('shake'); setTimeout(() => i.classList.remove('shake'), 500); return; }
+        clearTimeout(t); $('#ob-go', el).disabled = true;
+        const p = newProfile(name, d.mascot, d.lang); p.dailyGoal = d.goal; p.why = d.why; p.known = d.known || 0; p.myLang = d.myLang || (window.I18N && I18N.BN ? 'bn' : 'en');
         Store.data.profiles[p.id] = p; Store.data.order.push(p.id); Store.data.introDone = true; Store.save();
         try { localStorage.setItem('speakaboo.intro', '1'); } catch (e) { /* ignore */ }
-        const o = $('#ob'); o.classList.add('out'); setTimeout(() => o.remove(), 600);
         enterApp(p.id); applyKnown(p, d.lang, d.known || 0);
+        const goal = { travel: 'trip', people: 'family' }[d.why]; if (goal && !LS().goal) { LS().goal = { id: goal, date: '', at: Date.now() }; Store.save(); renderNow(); }   // already answered here, so Today doesn’t ask again
+        const o = $('#ob'), boo = $('#ob-ghost'), home = $('#tab-now .sky-boo');
+        if (boo && home && !matchMedia('(prefers-reduced-motion: reduce)').matches) glide(boo, home);
+        o.classList.add('out'); setTimeout(() => o.remove(), 600);
         const s = Access.state(); if (s.mode === 'trial') setTimeout(() => toast(`Your ${TRIAL_DAYS}-day free trial has started!`, '★'), 900);
-      };
+      });
     }
   }
 };
@@ -10511,7 +10567,7 @@ const Onboard2 = {
 const needsVerify = u => !!(Acct.cloud() && u && !u.emailVerified && (u.providerData || []).some(x => x.providerId === 'password'));
 /* Before cloud accounts are connected (config.js has no Firebase project), say plainly that no email is sent. */
 {
-  const note = '<p class="ob-local">Saved on this phone for now. No confirmation email is sent until GabBoo’s cloud accounts are switched on.</p>';
+  const note = '<p class="ob-local">Saved on this phone for now. Confirmation emails aren’t switched on yet.</p>';
   const _obShow = Onboard2.show;
   Onboard2.show = function () { const r = _obShow.apply(this, arguments); if (this.step === this.ACCOUNT && !Acct.cloud()) $('#ob-acct')?.insertAdjacentHTML('afterend', note); return r; };
   const _auth = authScreen;
@@ -10533,10 +10589,11 @@ function inboxFor(email) {
   if (/^(icloud|me|mac)\.com$/.test(d)) return ['Open iCloud Mail', 'https://www.icloud.com/mail'];
   return null;
 }
-Onboard2.verify = function (u) {
+Onboard2.verify = function (u) {   // (its own page: the street comes back if they return to the form)
   $('#auth') && ($('#auth').hidden = true);
   let el = $('#ob'); if (!el) { el = document.createElement('div'); el.id = 'ob'; el.className = 'ob'; document.body.append(el); }
   const inbox = inboxFor(u.email);
+  el.className = 'ob';
   el.innerHTML = `<div class="ob-top"><div class="ob-bar"><i style="width:80%"></i></div></div><div class="ob-stage"><div class="ob-s ob-verify">
     <div class="ov-env" aria-hidden="true"><svg viewBox="0 0 64 48"><rect x="4" y="8" width="56" height="36" rx="7" fill="#FFF3E6" stroke="#E8590C" stroke-width="3"/><path d="M6 12l26 18 26-18" fill="none" stroke="#E8590C" stroke-width="3" stroke-linejoin="round"/></svg></div>
     <h1>Check your email</h1>
@@ -10945,11 +11002,45 @@ const Variety = {
         for (let k = 0; out.length < 14 && ws[k] && k < 5; k++) out.splice(Math.min(out.length, 3 + k * 3), 0, make[(k + level) % 4](ws[k]));
       }
     } catch (e) { /* keep the normal lesson */ }
+    try { if (u && !(u.letters || []).length) out = Freshen.mix(out, u, level); } catch (e) { /* keep the normal lesson */ }
     return Variety.arrange(out);
   };
   const _bt = buildTest; buildTest = function (u) { return Variety.arrange(_bt.call(this, u)); };
   const _bp = buildPractice; buildPractice = function (kind) { const out = _bp.apply(this, arguments); return kind === 'speed' || kind === 'story' ? out : Variety.arrange(out); };
 }
+/* ---- No lesson is one game over and over: each family of question has a limit,
+   and what is over the limit becomes a different game on the same line or word. ---- */
+const Freshen = {
+  FAM: { speak: 'say', shadow: 'say', ctxsay: 'say', saypic: 'say', tiles: 'build', blank: 'build', oops: 'build', order: 'build', mcq: 'pick', ctxpick: 'pick', guess: 'pick', hearWord: 'pick', pics: 'pick' },
+  mix(list, u, level) {
+    const CAP = { say: 3, build: 5, pick: level < 2 ? 3 : 5 }, early = level < 2;
+    const out = list.slice(), c = course(), wp = vocabPool(c), words = (u.words || []).filter(w => w && w.t), sents = (u.sentences || []).filter(x => x && x.t), N = Variety.norm;
+    const fam = x => this.FAM[x.kind], many = f => out.filter(x => fam(x) === f).length, tag = x => Variety.key(x) + ':' + Variety.type(x);
+    const spare = (x, i) => {
+      const k = Variety.key(x), line = sents.find(y => N(y.t) === k), has = new Set(out.map(tag));
+      const met = out.slice(0, i).filter(y => y.kind === 'peek' || y.kind === 'teach').map(y => Variety.key(y)), pool = met.length >= 3 ? words.filter(w => met.includes(N(w.t))) : early ? [] : words;
+      const make = [];
+      if (line && !early) make.push(() => EX.listenTiles(line), () => EX.toEn(line), () => oopsStep(line), () => EX.toKo(line));
+      if (pool.length >= 4 && !out.some(y => y.kind === 'match' && y.fresh)) make.push(() => { const m = EX.matchWords(shuffle(pool.slice()).slice(0, 4)); m.fresh = true; return m.pairs.length >= 3 ? m : null; });
+      if (pool.length >= 3 && !out.some(y => y.kind === 'tf')) make.push(() => EX.tf(pool, wp));
+      if (!early && sents.length >= 3 && !out.some(y => y.kind === 'order')) make.push(() => EX.order(shuffle(sents.slice()).slice(0, 3)));
+      for (const f of shuffle(make)) {
+        let y = null; try { y = f(); } catch (e) { /* try the next one */ }
+        if (!y || (fam(y) && many(fam(y)) >= CAP[fam(y)]) || (Variety.key(y) && has.has(tag(y)))) continue;
+        return y;
+      }
+      return null;
+    };
+    for (const f of Object.keys(CAP)) {
+      for (let i = out.length - 1; i >= 0 && many(f) > CAP[f]; i--) {
+        const x = out[i]; if (fam(x) !== f || x.stage === 'speak' || x.retry || x.tail) continue;
+        const y = spare(x, i); if (y) out[i] = x.stage ? Object.assign(y, { stage: x.stage }) : y; else if (out.length > 12) out.splice(i, 1);
+      }
+    }
+    return out;
+  }
+};
+
 /* While a lesson runs: a missed word comes back once, later, and never straight after itself. */
 {
   const same = (a, b) => { const k = Variety.key(a); return !!k && k === Variety.key(b); };

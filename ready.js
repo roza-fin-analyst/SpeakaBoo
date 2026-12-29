@@ -187,9 +187,4 @@ const Ready = (() => {
     h.insertAdjacentHTML('afterend', `<section class="me-sec cando"><h2>${T('What I can really do', 'আমি সত্যিই যা পারি')}</h2>${slots.length ? `<ul>${slots.map(s => { const u = Ready.unitOf(s), old = Ready.state(u).faded; return `<li class="${old ? 'old' : ''}"><i>${ICON.check}</i><span><b>${Ready.can(s)}</b><small>${old ? T('Worth a refresh', 'আবার ঝালিয়ে নিন') : new Date(r[u.id].ok).toLocaleDateString(T('en-GB', 'bn-BD'), { day: 'numeric', month: 'long' })}</small></span><button class="btn ghost sm" data-rd-dark="${u.id}">${T('Again', 'আবার')}</button></li>`; }).join('')}</ul>` : `<p class="note">${T('Pass Lights Out and it’s written here, in plain words. No points, just proof.', 'বাতি নেভানো পাশ করলে এখানে সহজ কথায় লেখা থাকবে। পয়েন্ট নয়, প্রমাণ।')}</p>${next && !next.pay ? `<button class="btn primary" data-rd-dark="${next.m.u.id}">${T('Try Lights Out', 'বাতি নেভানো চেষ্টা করুন')}</button>` : ''}`}</section>`); return out;
   };
 }
-/* The welcome screen stays in the street where the opening left off. */
-{
-  const dress = () => { const el = $('#ob'), w = el && $('.ob-welcome', el); if (!el) return; el.classList.toggle('ob-dusk', !!w); if (w && !$('.ob-street', el)) el.insertAdjacentHTML('afterbegin', `<div class="dusk-sky">${Ready.sky}</div><div class="ob-street">${Ready.dusk(4, 14)}</div>`); };
-  const _sh = Onboard2.show; Onboard2.show = function () { const out = _sh.apply(this, arguments); dress(); return out; }; dress();   // it may already be open
-}
 renderChrome();
