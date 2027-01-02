@@ -3282,3 +3282,11 @@ body:has(#tab-chat:not([hidden]) :is(#tk-act, .tk-end)) #toasts { bottom: auto; 
 .tk.tight { gap: 6px; } .tk.tight .tk-npc { min-height: 0; } .tk.tight .tk-boo { width: 54px !important; height: 54px !important; } .tk.tight .tk-line { padding: 7px 10px !important; } .tk.tight .tk-t { font-size: 18px !important; line-height: 1.25; } .tk.tight .tk-r, .tk.tight .tk-en { font-size: 13.5px !important; line-height: 1.25; }
 .tk.tight .tk-chips { gap: 6px; } .tk.tight .tk-chip { padding: 5px 12px !important; } .tk.tight .tk-chip .script { font-size: 16.5px !important; line-height: 1.25; } .tk.tight .tk-chip small { font-size: 13px; line-height: 1.25; }  .tk.tight .tk-mem { min-height: 108px; padding: 8px 14px; }
 .lesson .l-stage { overflow-x: hidden !important; }
+
+/* ===== Sign in / sign up: the same dusk street as the opening ===== */
+.auth { background: linear-gradient(180deg, #5B4B9A 0%, #8E68BE 24%, #D793B4 46%, #FFB89A 60%, var(--bg) 100%) no-repeat, var(--bg) !important; padding-top: calc(70px + env(safe-area-inset-top, 0px)); }
+.auth::before { content: ""; position: fixed; left: calc(50% + min(38vw, 150px)); top: calc(28px + env(safe-area-inset-top, 0px)); width: 30px; height: 30px; border-radius: 50%; background: #FFF6D6; box-shadow: 0 0 24px 8px rgb(255 246 214 / .5); }
+.auth-card { box-shadow: 0 14px 34px rgb(40 20 90 / .28); animation: oPop .4s cubic-bezier(.2, .9, .3, 1) both; }
+.auth-card .input { height: 50px; font-size: 17px; } .auth-card .btn.primary { height: 54px; } .auth-card .auth-err:not(:empty) { animation: shake .4s; }
+@media (max-height: 640px) { .auth { padding-top: calc(56px + env(safe-area-inset-top, 0px)); } .auth-boo { width: 92px; height: 92px; margin-top: -66px; } }
+@media (prefers-reduced-motion: reduce) { .auth-card { animation: none; } }
